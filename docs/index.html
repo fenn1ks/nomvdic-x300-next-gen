@@ -54,6 +54,11 @@
   .top { display: flex; align-items: center; gap: 10px; } .heart { white-space: nowrap; text-decoration: none; color: var(--lamp); padding: 8px 14px; border: 1px solid rgba(255, 212, 138, .4); border-radius: 10px; } .heart:hover { background: rgba(255, 212, 138, .12); }
   .brand { display: flex; align-items: center; gap: 12px; } .brand img { width: 34px; border-radius: 0; }
   .all { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; margin-top: 30px; } .all > div { background: var(--plate); border-radius: 18px; padding: 26px 28px; } .all h3 { background: linear-gradient(90deg, #7fabff, #e07bee); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; } .all ul { padding-left: 20px; font-size: 17px; line-height: 1.5; } .all li { padding-left: 2px; } .all li::marker { color: #9a7bf0; }
+  .glow { position: relative; isolation: isolate; margin: 40px 0 74px; padding: 2px; border-radius: 16px; background: linear-gradient(110deg, #4f8df7, #9a63f2, #d24fe3); }
+  .glow::before, .glow::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 40px; filter: blur(64px); will-change: opacity; }
+  .glow::before { background: linear-gradient(110deg, #4f8df7, #8a5cf0 55%, #a653ee); animation: glow 6s ease-in-out infinite alternate; }
+  .glow::after { background: linear-gradient(110deg, #8a5cf0, #d24fe3); animation: glow 6s ease-in-out infinite alternate-reverse; }
+  @keyframes glow { from { opacity: .12; } to { opacity: .62; } }
   .btn.warm { background: var(--lamp); color: var(--ink); } .btn.warm:hover { background: #ffe2ae; }
   .strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 30px; margin-top: 48px; padding: 24px 28px; border-radius: 18px; background: var(--plate); } .strip p { font-size: 20px; }
   .thanks { padding: clamp(30px, 6vw, 68px); border-radius: 26px; border: 1px solid rgba(255, 212, 138, .32); background: radial-gradient(120% 150% at 100% 0, rgba(255, 212, 138, .24), rgba(255, 212, 138, .05) 48%, transparent 75%), var(--plate); }
@@ -63,7 +68,7 @@
   .wide { overflow-x: auto; }
   @media (max-width: 720px) { header { flex-direction: column; align-items: flex-start; gap: 12px; } .top { flex-wrap: wrap; } .top button, .top .heart { font-size: 16px; } }
   @media (max-width: 560px) { td:last-child { font-size: 18px; } td, th { padding-right: 10px; } td:nth-child(2), td:last-child { white-space: normal; } section { padding: 52px 0; } }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .glow::before, .glow::after { animation: none; opacity: .34; } }
 </style>
 </head>
 <body>
@@ -113,8 +118,7 @@
   <section>
     <h2><span lang="en">Before and after</span><span lang="uk">Було і стало</span></h2>
     <p class="soft" style="margin-bottom:22px"><span lang="en">Each function in turn: the old one, the new one, then both side by side.</span><span lang="uk">Кожна функція по черзі: як було, як стало, а потім обидві поруч.</span></p>
-    <span lang="en"><video controls preload="none" src="compare.mp4?v=2" poster="compare.jpg" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" src="compare.uk.mp4?v=2" poster="compare.uk.jpg" width="1920" height="1080"></video></span>
-    <div style="height:34px"></div>
+    <div class="glow"><span lang="en"><video controls preload="none" src="compare.mp4?v=2" poster="compare.jpg" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" src="compare.uk.mp4?v=2" poster="compare.uk.jpg" width="1920" height="1080"></video></span></div>
     <span lang="en"><img src="before-after.jpg" alt="NOMVDIC X300 factory screens next to the new ones" loading="lazy"></span><span lang="uk"><img src="before-after.uk.jpg" alt="Заводські екрани NOMVDIC X300 поруч із новими" loading="lazy"></span>
     <span lang="en"><img class="grid" src="before-after-2.jpg" alt="NOMVDIC X300 before and after: sound, keyboard, applications, speed" loading="lazy"></span><span lang="uk"><img class="grid" src="before-after-2.uk.jpg" alt="NOMVDIC X300, було і стало: звук, клавіатура, застосунки, швидкодія" loading="lazy"></span>
     <p class="soft" style="margin:34px 0 14px"><span lang="en">The factory interface in motion, for comparison. It has no Ukrainian.</span><span lang="uk">Заводський інтерфейс у русі, для порівняння. Української в ньому немає.</span></p>
