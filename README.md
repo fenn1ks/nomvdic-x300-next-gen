@@ -225,4 +225,4 @@ The project is free and has no advertising. If it made your evenings better, you
 
 [MIT](LICENSE)
 
-Music in the videos: "City In The Rearview" by HoliznaCC0, [CC0](https://opengameart.org/content/chill-beats-collection).
+Music in the videos: "City In The Rearview", "Opinions" and "Families" by HoliznaCC0, [CC0](https://opengameart.org/content/chill-beats-collection).

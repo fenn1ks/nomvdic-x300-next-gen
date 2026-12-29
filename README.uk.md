@@ -207,4 +207,4 @@ Lampa ставиться чистою, як її публікують автор
 
 [MIT](LICENSE)
 
-Музика у відео: "City In The Rearview", HoliznaCC0, [CC0](https://opengameart.org/content/chill-beats-collection).
+Музика у відео: "City In The Rearview", "Opinions", "Families", HoliznaCC0, [CC0](https://opengameart.org/content/chill-beats-collection).
