@@ -4,7 +4,7 @@
 
 **[Website](https://fenn1ks.github.io/nomvdic-x300-next-gen/) · [Download](https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest) · [Українська](README.uk.md)**
 
-A light home screen for the **NOMVDIC X300** projector (Android 6), made for the remote control. By [fenn1ks](https://github.com/fenn1ks).
+A new interface for the **NOMVDIC X300** projector (Android 6): faster, tidier and made for the remote. Don’t like it? You can bring the factory one back at any time. By [fenn1ks](https://github.com/fenn1ks).
 
 <p align="center"><a href="https://fenn1ks.github.io/nomvdic-x300-next-gen/#support"><img src="docs/support.svg" alt="Support the project" width="420"></a></p>
 
@@ -14,23 +14,22 @@ A light home screen for the **NOMVDIC X300** projector (Android 6), made for the
 
 ## What you get
 
-- A fast home screen with your applications, sources, files and settings.
-- A side panel on the Settings button, on top of a film: sound, picture, memory, sleep timer.
-- Sound presets and a five-band equalizer.
-- Picture, focus, keystone, lamp and power settings in one place.
-- Files: copy, move, delete, and folders shared by a Windows computer (read only).
-- Wi-Fi and Bluetooth screens, pairing of the remote, Bluetooth speaker mode.
-- A keyboard for the remote: English, Russian, Ukrainian.
-- Updates of several applications from the GitHub pages of their authors.
-- English, Russian and Ukrainian. The language follows the system; any other language gives English.
+- **A fast home screen** with your favourite apps, inputs, files and settings.
+- **Settings without leaving the film.** Press Settings and a panel slides in at the side.
+- **Better sound.** Eight presets, five of them ours, with a simple equalizer.
+- **A remote you don’t have to aim**, once it is paired over Bluetooth.
+- **An on-screen keyboard made for the remote**: just arrows and OK.
+- **Films straight from your computer**, from a shared Windows folder.
+- **App updates in one place**, since there is no Google Play on this projector.
+- **English, Ukrainian and Russian.** The language follows the system.
 
 | Panel | Sound | Updates |
 |---|---|---|
 | ![Panel](docs/panel.jpg) | ![Sound](docs/sound.jpg) | ![Updates](docs/updates.jpg) |
 
-## What got better
+## Before and after
 
-The projector can now be used from the sofa with nothing but the remote. The usual actions take a few presses, the focus is always visible, and every screen says what its buttons do.
+**Video:** [**old and new side by side**](docs/compare.mp4) · [the new interface](docs/new.mp4) · [the factory one](docs/factory.mp4)
 
 ![Before and after](docs/before-after.jpg)
 
@@ -38,100 +37,90 @@ The projector can now be used from the sofa with nothing but the remote. The usu
 
 ![What is new](docs/features.jpg)
 
-**Video:** [**old and new side by side**](docs/compare.mp4) · [the new interface](docs/new.mp4) · [the factory one](docs/factory.mp4)
+## How much faster is it?
 
-Measured on the same projector with the same script, five times each after a restart. The table shows the medians:
+We tested the factory interface and ours on the same projector, five times each. The table shows the typical result (the median):
 
-| | Factory home screen | X300 Next Gen |
+| | Factory | X300 Next Gen |
 |---|---|---|
-| Memory taken by the home screen | 28 MB | 12 MB |
-| Memory freed by compression* | none | about 50 MB |
-| Processor while nothing happens | about 40% of one core | about 0.2% of one core |
-| Late frames while moving the focus | 93% | 5% |
-| Return to the home screen | 86 ms | 77 ms |
+| Choppy frames when you move around the menu | 93% | 5% |
+| Processor load when idle (one core) | about 40% | about 0.2% |
+| Memory used by the home screen | 28 MB | 12 MB |
+| Extra memory from compression* | none | about 50 MB |
+| Time to go back to the home screen | 86 ms | 77 ms |
 
-\* Measured separately, once, after opening several heavy applications: 89 MB of data took 39 MB. The projector has 895 MB in all. Compression (zram) is part of the optional step "Fresh certificates, WebView and memory".
+\* A separate, single test with several heavy apps open: 89 MB of data was squeezed into 39 MB. That matters, because the projector has only 895 MB of memory. Compression (zram) is part of the optional step "Fresh certificates, WebView and memory".
 
-- **Made for the remote.** Your applications are on the first screen, and you choose which ones and in what order.
-- **Settings over the film.** Sound and picture are changed without leaving it.
-- **The remote works over Bluetooth.** It is easy to miss. Out of the box it uses infrared and has to be aimed at the projector. Pair it once and it works from any position: Settings → Power, remote → Connect remote over Bluetooth.
-- **Sound.** Eight presets instead of the factory modes alone, five of them our own: Movie +, Music +, Clear, Punch and Rich, tuned with a measuring microphone and by ear. A visual five-band equalizer (100, 500, 1500, 5000, 10000 Hz) works in each of them; the factory menu offers it only in the User mode. The factory modes are kept for comparison.
-- **Own keyboard for the remote.** Opens by itself in text fields of ordinary applications and in our Wi-Fi screen, and everything is done with the arrows and OK. Three languages, capital letters, moving the cursor, erasing everything with one long press. Applications with their own on-screen keyboard, such as YouTube, keep using it.
-- **Memory.** One press closes everything in the background; it is easy to see what is running.
-- **Updates.** Applications are updated in one place, although there is no Google Play here.
-- **Files from a computer.** Films play from a shared folder without copying.
-- **A real power-off** and a sleep timer with a warning.
-- **Clock.** The factory screens could reset the date to 2021, the new one corrects it.
-- **Own screens** for Wi-Fi, Bluetooth, files, sources and the power menu instead of the factory ones.
-- **The volume bar, the install window and the "no signal" plate** in the same style.
-- **Ten backgrounds** or your own picture.
-- **Fresh certificates and WebView**, so that modern sites open again.
-- **A dark look** without bright white windows in a dark room.
+## Good to know from day one
 
-## Everything it can do
+- **Pair the remote over Bluetooth.** It is easy to miss: out of the box the remote uses infrared, so you have to aim it. Pair it once in Settings → Power, remote → Connect remote over Bluetooth.
+- **Try the sound presets.** Movie +, Music +, Clear, Punch and Rich are ours. Each has five sliders (100, 500, 1500, 5000 and 10000 Hz); the factory menu has them only in User mode. The factory presets are still there to compare.
+- **The keyboard opens by itself** in most apps. Hold a key for a capital letter, hold delete to clear everything. Apps with their own keyboard, such as YouTube, keep using it.
 
-**For the remote**
+## All features
 
-- Your applications on the first screen: one row of 4 or two rows with 9 in all, in any order
-- The remote works over Bluetooth, no need to aim it
-- Own keyboard for the arrows and OK: English, Ukrainian, Russian
-- Every screen says what the buttons do
-- Three interface languages: English, Ukrainian, Russian
+**Home screen and remote**
+
+- Your favourite apps right on the home screen: 4 in one row or 9 in two, in any order
+- The remote works over Bluetooth, so you don’t have to aim it
+- A keyboard made for the remote: English, Ukrainian, Russian
+- On-screen hints show what the buttons do
+- The whole interface in English, Ukrainian or Russian
 
 **While you watch**
 
-- A side panel over the film: sound, picture, memory, timer, sources, Wi-Fi, Bluetooth
-- Brightness, contrast, saturation, sharpness, white tone with a test strip
-- Aspect ratio, HDR and 3D modes
-- The lamp stays in the mode you chose: the factory panel switched Eco back to full
-- Dark install, delete and "no signal" windows and volume bar
+- A side panel over the film: sound, picture, sleep timer, inputs, Wi-Fi, Bluetooth, running apps
+- Brightness, contrast, colour, sharpness and white tone, with a test strip to judge by
+- Picture format, HDR and 3D
+- Eco mode stays on. The factory panel kept switching the lamp back to full brightness
+- Dark volume bar, install windows and “no signal” message: nothing white flashes in a dark room
 
 **Sound**
 
-- Eight presets: Movie +, Music +, Clear, Punch, Rich, two factory ones and User
-- A visual five-band equalizer in every preset of our own
-- Tuned with a measuring recording and by ear
-- Bluetooth speaker for the phone, with its own sound and the screen off
+- Eight presets: Movie +, Music +, Clear, Punch, Rich, two factory ones and your own
+- A five-band equalizer with sliders in each of our presets
+- Tuned with microphone measurements and by ear
+- Use the projector as a Bluetooth speaker for your phone, with the screen off
 
-**Files and applications**
+**Files and apps**
 
-- Copy, move, delete, view pictures, play films and music
-- Shared folders of a Windows computer: films play without copying
-- Install an APK straight from the computer
-- App updates without Google Play: SmartTube, Lampa, DDD Player, Moonlight, Jellyfin, TV Bro and this screen
-- Every update is checked: SHA-256, name and signature
+- Copy, move and delete files, view photos, play films and music
+- Watch films from a shared folder on your Windows computer
+- Install apps (APK files) straight from your computer
+- One screen to update SmartTube, Lampa, DDD Player, Moonlight, Jellyfin, TV Bro and X300 Next Gen itself
+- Every update is checked before installing, so a damaged or swapped file is rejected
 
-**Power and comfort**
+**Power and lamp**
 
-- Real power off, screen off with the sound on, restart
-- Sleep timer from 30 minutes to 12 hours, with a warning a minute before
-- Lamp: full, eco, battery saver; high altitude mode; start when power is supplied
-- Focus and keystone in the same settings
-- Ten backgrounds or your own picture, three brightness levels
+- Full power off, restart, or just turn off the screen and keep listening
+- Sleep timer from 30 minutes to 12 hours. It warns you a minute before, in case you’re still awake
+- Lamp at full, eco or battery saver; high altitude mode; auto start when plugged in
+- Focus and keystone in the same place as everything else
+- Ten backgrounds, or use your own picture
 
-**Speed and system**
+**Speed and extras**
 
-- One press on the broom closes everything in the background
-- Processor and memory on the home screen, a monitor with temperature over any application
-- Compressed memory, fresh certificates and WebView 96: modern sites open again
-- The clock sets itself right after a start with a wrong date
-- Own Wi-Fi and Bluetooth screens with a quick reconnect
-- Developer section: ADB switch, address for a computer
-- Installs from a USB drive without a computer, and removes itself completely
+- Press the broom to close everything running in the background
+- See processor load, memory and temperature, even on top of other apps
+- Websites that stopped opening on old Android work again (new certificates and WebView 96)
+- The clock corrects itself if the projector starts with the wrong date
+- Simple Wi-Fi and Bluetooth screens with a quick reconnect button
+- For tinkerers: an ADB switch and the projector’s network address
+- Installs from a USB stick without a computer and can be removed just as easily
 
-## What the factory does to the sound
+## Why the factory sound is so muffled
 
-We read the filters of the amplifier inside the projector and measured the sound with a microphone. The factory tuning changes it a lot before it reaches the speakers:
+We looked at how the amplifier in the projector is set up and measured the sound with a microphone. The factory settings boost the bass a lot and turn down voices and highs:
 
-| Frequencies | Factory change |
+| | Factory change |
 |---|---|
 | Bass around 80 Hz | +13 dB |
-| Clarity of voices, 1.6–2.5 kHz | −8…−9 dB |
+| Voice clarity, 1.6–2.5 kHz | −8…−9 dB |
 | Highs above 8 kHz | about −9 dB |
 
-- **Already here:** five presets of our own that balance this with the five-band equalizer.
-- **Planned:** twelve bands instead of five, right in the amplifier, and new presets. The first tests on the projector worked; it is not in the released version yet.
-- **Not touched:** the factory limiters that protect the speakers. Part of the cuts may be there for a reason, and small speakers fall off above 8 kHz anyway.
+- **What works now:** five presets that make the sound clearer and more balanced. Pick one and adjust it if you like.
+- **What’s next:** a twelve-band equalizer that works right in the amplifier, plus new presets. The first tests went well, but it’s not in the download yet.
+- **What we leave alone:** the factory protection for the speakers. And no miracles: small speakers are always quieter at the very top.
 
 How to change the background, update applications and use the developer section: **[user guide](docs/GUIDE.md)**.
 

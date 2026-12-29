@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NOMVDIC X300 projector: new home screen, apps and settings | X300 Next Gen</title>
-<meta name="description" content="Free unofficial interface for the NOMVDIC X300 projector (Android 6): fast home screen, sound presets, Bluetooth remote, app updates without Google Play. Новий інтерфейс для проєктора NOMVDIC X300 українською.">
+<meta name="description" content="A free, faster interface for the NOMVDIC X300 projector: better sound, easy control with the remote, app updates without Google Play. Новий інтерфейс для проєктора NOMVDIC X300 українською.">
 <meta name="author" content="fenn1ks">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-48.png" sizes="48x48" type="image/png">
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fenn1ks.github.io/nomvdic-x300-next-gen/">
 <meta property="og:title" content="NOMVDIC X300 Next Gen: new interface for the projector">
-<meta property="og:description" content="A light home screen for the NOMVDIC X300 projector, made for the remote control. Free and open.">
+<meta property="og:description" content="A faster, tidier interface for the NOMVDIC X300 projector, made for the remote. Free and open source.">
 <meta property="og:image" content="https://fenn1ks.github.io/nomvdic-x300-next-gen/home.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
@@ -96,8 +96,8 @@
   <main>
   <section class="hero">
     <div class="first"><div>
-    <h1><span class="mark">NOMVDIC X300</span> <span lang="en">made for the remote</span><span lang="uk">зручний із пультом</span></h1>
-    <p class="soft"><span lang="en">A light home screen for the NOMVDIC X300 projector with Android 6. It replaces the factory one, and everything can be returned.</span><span lang="uk">Легкий головний екран для проєктора NOMVDIC X300 з Android 6. Він замінює заводський, і все можна повернути назад.</span></p>
+    <h1><span class="mark">NOMVDIC X300</span> <span lang="en">finally easy to use</span><span lang="uk">нарешті зручний</span></h1>
+    <p class="soft"><span lang="en">A new interface for your projector: faster, tidier and made for the remote. Don’t like it? Bring the factory one back at any time.</span><span lang="uk">Новий інтерфейс для вашого проєктора: швидший, простіший і зручний із пультом. Не сподобається? Заводський можна повернути будь-коли.</span></p>
     <div class="row">
       <a class="btn main" href="https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest"><span lang="en">Download</span><span lang="uk">Завантажити</span></a>
       <a class="btn warm" href="#support">♥ <span lang="en">Support the author</span><span lang="uk">Підтримати автора</span></a>
@@ -107,133 +107,133 @@
   </section>
 
   <section>
-    <h2><span lang="en">NOMVDIC X300 before and after, measured</span><span lang="uk">NOMVDIC X300: заміри до і після</span></h2>
-    <p class="soft"><span lang="en">The same script, five runs each after a restart. These are the medians.</span><span lang="uk">Та сама програма, по п’ять разів після перезавантаження. Це медіани.</span></p>
+    <h2><span lang="en">How much faster is it?</span><span lang="uk">Наскільки швидше?</span></h2>
+    <p class="soft"><span lang="en">We tested the factory interface and ours on the same NOMVDIC X300, five times each. The table shows the typical result (the median).</span><span lang="uk">Ми перевірили заводський інтерфейс і наш на тому самому NOMVDIC X300, кожен по п’ять разів. У таблиці типовий результат (медіана).</span></p>
     <div class="wide"><table>
       <thead><tr><th></th><th><span lang="en">Factory</span><span lang="uk">Заводський</span></th><th>Next Gen</th></tr></thead>
       <tbody>
-        <tr><th><span lang="en">Late frames while moving the focus</span><span lang="uk">Кадри із затримкою під час руху виділення</span></th><td>93%</td><td>5%</td></tr>
-        <tr><th><span lang="en">Processor while nothing happens, of one core</span><span lang="uk">Процесор, коли нічого не відбувається, від одного ядра</span></th><td>≈ 40%</td><td>≈ <span lang="en">0.2%</span><span lang="uk">0,2%</span></td></tr>
-        <tr><th><span lang="en">Memory taken by the home screen</span><span lang="uk">Оперативна пам’ять, яку займає головний екран</span></th><td>28 <span lang="en">MB</span><span lang="uk">МБ</span></td><td>12 <span lang="en">MB</span><span lang="uk">МБ</span></td></tr>
-        <tr><th><span lang="en">Memory freed by compression*</span><span lang="uk">Оперативна пам’ять, звільнена стисненням*</span></th><td><span lang="en">none</span><span lang="uk">немає</span></td><td>≈ 50 <span lang="en">MB</span><span lang="uk">МБ</span></td></tr>
-        <tr><th><span lang="en">Return to the home screen</span><span lang="uk">Повернення на головний екран</span></th><td>86 <span lang="en">ms</span><span lang="uk">мс</span></td><td>77 <span lang="en">ms</span><span lang="uk">мс</span></td></tr>
+        <tr><th><span lang="en">Choppy frames when you move around the menu</span><span lang="uk">Кадри з ривками, коли гортаєте меню</span></th><td>93%</td><td>5%</td></tr>
+        <tr><th><span lang="en">Processor load when idle (one core)</span><span lang="uk">Навантаження на процесор у спокої (одне ядро)</span></th><td>≈ 40%</td><td>≈ <span lang="en">0.2%</span><span lang="uk">0,2%</span></td></tr>
+        <tr><th><span lang="en">Memory used by the home screen</span><span lang="uk">Скільки пам’яті займає головний екран</span></th><td>28 <span lang="en">MB</span><span lang="uk">МБ</span></td><td>12 <span lang="en">MB</span><span lang="uk">МБ</span></td></tr>
+        <tr><th><span lang="en">Extra memory from compression*</span><span lang="uk">Додаткова пам’ять завдяки стисненню*</span></th><td><span lang="en">none</span><span lang="uk">немає</span></td><td>≈ 50 <span lang="en">MB</span><span lang="uk">МБ</span></td></tr>
+        <tr><th><span lang="en">Time to go back to the home screen</span><span lang="uk">Час повернення на головний екран</span></th><td>86 <span lang="en">ms</span><span lang="uk">мс</span></td><td>77 <span lang="en">ms</span><span lang="uk">мс</span></td></tr>
       </tbody>
     </table></div>
-    <p class="soft" style="margin-top:18px;font-size:16px"><span lang="en">* Measured separately, once, after opening several heavy applications: 89 MB of data took 39 MB. The projector has 895 MB in all. The more is open, the more is compressed.</span><span lang="uk">* Окремий одноразовий замір після запуску кількох важких застосунків: 89 МБ даних зайняли 39 МБ. Усього в проєкторі 895 МБ. Що більше відкрито, то більше стискається.</span></p>
+    <p class="soft" style="margin-top:18px;font-size:16px"><span lang="en">* A separate, single test with several heavy apps open: 89 MB of data was squeezed into 39 MB. That matters, because the projector has only 895 MB of memory.</span><span lang="uk">* Окрема разова перевірка, коли відкрито кілька важких застосунків: 89 МБ даних стиснулися до 39 МБ. Це відчутно, адже всієї пам’яті в проєкторі лише 895 МБ.</span></p>
   </section>
 
   <section>
-    <h2><span lang="en">What changes on the sofa</span><span lang="uk">Що зміниться на дивані</span></h2>
+    <h2><span lang="en">What you get</span><span lang="uk">Що ви отримаєте</span></h2>
     <div class="list">
-      <div><h3><span lang="en">Settings over the film</span><span lang="uk">Налаштування поверх фільму</span></h3><p><span lang="en">The Settings button opens a side panel: sound, picture, memory, sleep timer.</span><span lang="uk">Кнопка «Налаштування» відкриває бічну панель: звук, зображення, пам’ять, таймер сну.</span></p></div>
-      <div><h3><span lang="en">No more aiming the remote</span><span lang="uk">Пульт не треба спрямовувати</span></h3><p><span lang="en">Pair it over Bluetooth once, and it works from any position.</span><span lang="uk">Під’єднайте його через Bluetooth один раз, і він працюватиме з будь-якого положення.</span></p></div>
-      <div><h3><span lang="en">Eight sound presets</span><span lang="uk">Вісім пресетів звуку</span></h3><p><span lang="en">Five of our own, with a visual five-band equalizer in each.</span><span lang="uk">П’ять із них власні, у кожному наочний еквалайзер на п’ять смуг.</span></p></div>
-      <div><h3><span lang="en">A keyboard for arrows and OK</span><span lang="uk">Клавіатура для стрілок та OK</span></h3><p><span lang="en">English, Ukrainian, Russian. No mouse needed.</span><span lang="uk">Українська, англійська, російська. Миша не потрібна.</span></p></div>
-      <div><h3><span lang="en">Films from your computer</span><span lang="uk">Фільми з комп’ютера</span></h3><p><span lang="en">They play from a shared Windows folder without copying.</span><span lang="uk">Грають зі спільної папки Windows без копіювання.</span></p></div>
-      <div><h3><span lang="en">Updates without Google Play</span><span lang="uk">Оновлення без Google Play</span></h3><p><span lang="en">Several applications are updated from one screen, from the pages of their authors.</span><span lang="uk">Кілька застосунків оновлюються з одного екрана, зі сторінок їхніх авторів.</span></p></div>
+      <div><h3><span lang="en">Settings without leaving the film</span><span lang="uk">Налаштування, не виходячи з фільму</span></h3><p><span lang="en">Press Settings and a panel slides in at the side. Change the sound or picture, or set the sleep timer, and keep watching.</span><span lang="uk">Натисніть «Налаштування», і збоку з’явиться панель. Змініть звук чи зображення, поставте таймер сну й дивіться далі.</span></p></div>
+      <div><h3><span lang="en">No need to aim the remote</span><span lang="uk">Пультом не треба цілитися</span></h3><p><span lang="en">Pair it over Bluetooth once and use it from anywhere in the room, even from under a blanket.</span><span lang="uk">Один раз під’єднайте його через Bluetooth і керуйте з будь-якого місця в кімнаті, хоч з‑під ковдри.</span></p></div>
+      <div><h3><span lang="en">Sound to your taste</span><span lang="uk">Звук на ваш смак</span></h3><p><span lang="en">Eight presets to choose from. Five of them are ours, and you can adjust each one with a simple equalizer.</span><span lang="uk">Вісім готових пресетів. П’ять із них наші, і кожен можна підправити в простому еквалайзері.</span></p></div>
+      <div><h3><span lang="en">Typing that doesn’t annoy you</span><span lang="uk">Клавіатура, яка не дратує</span></h3><p><span lang="en">An on-screen keyboard made for the remote: just arrows and OK. English, Ukrainian and Russian.</span><span lang="uk">Екранна клавіатура саме для пульта: лише стрілки та OK. Українська, англійська й російська.</span></p></div>
+      <div><h3><span lang="en">Films straight from your computer</span><span lang="uk">Фільми просто з комп’ютера</span></h3><p><span lang="en">Share a folder in Windows, open it on the projector and press play. Nothing to copy.</span><span lang="uk">Відкрийте спільний доступ до папки у Windows, знайдіть її на проєкторі й вмикайте. Копіювати нічого не треба.</span></p></div>
+      <div><h3><span lang="en">App updates in one place</span><span lang="uk">Оновлення в одному місці</span></h3><p><span lang="en">There is no Google Play on this projector. SmartTube, Lampa and other apps update from one screen, straight from their authors.</span><span lang="uk">Google Play на проєкторі немає. Зате SmartTube, Lampa та інші застосунки оновлюються з одного екрана, напряму від авторів.</span></p></div>
     </div>
     <span lang="en"><img class="grid" src="features.jpg" alt="NOMVDIC X300 projector: screens of the new interface" loading="lazy"></span><span lang="uk"><img class="grid" src="features.uk.jpg" alt="Проєктор NOMVDIC X300: екрани нового інтерфейсу" loading="lazy"></span>
   </section>
 
   <section>
     <h2><span lang="en">Before and after</span><span lang="uk">Було і стало</span></h2>
-    <p class="soft" style="margin-bottom:22px"><span lang="en">Each function in turn: the old one, the new one, then both side by side.</span><span lang="uk">Кожна функція по черзі: як було, як стало, а потім обидві поруч.</span></p>
+    <p class="soft" style="margin-bottom:22px"><span lang="en">First the old screen, then the new one, then both side by side.</span><span lang="uk">Спочатку старий екран, потім новий, а далі обидва поруч.</span></p>
     <div class="glow"><span lang="en"><video controls preload="none" data-len="1:18" src="compare.mp4?v=2" poster="compare.jpg" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" data-len="1:18" src="compare.uk.mp4?v=2" poster="compare.uk.jpg" width="1920" height="1080"></video></span></div>
     <span lang="en"><img src="before-after.jpg" alt="NOMVDIC X300 factory screens next to the new ones" loading="lazy"></span><span lang="uk"><img src="before-after.uk.jpg" alt="Заводські екрани NOMVDIC X300 поруч із новими" loading="lazy"></span>
     <span lang="en"><img class="grid" src="before-after-2.jpg" alt="NOMVDIC X300 before and after: sound, keyboard, applications, speed" loading="lazy"></span><span lang="uk"><img class="grid" src="before-after-2.uk.jpg" alt="NOMVDIC X300, було і стало: звук, клавіатура, застосунки, швидкодія" loading="lazy"></span>
-    <p class="soft" style="margin:34px 0 14px"><span lang="en">The factory interface in motion, for comparison. It has no Ukrainian.</span><span lang="uk">Заводський інтерфейс у русі, для порівняння. Української в ньому немає.</span></p>
+    <p class="soft" style="margin:34px 0 14px"><span lang="en">And this is how the factory interface looks in use.</span><span lang="uk">А так виглядає заводський інтерфейс у роботі. Української мови в ньому немає.</span></p>
     <div class="glow"><video controls preload="none" data-len="0:32" src="factory.mp4?v=2" poster="factory.jpg" width="1920" height="1080"></video></div>
-    <div class="strip"><p><span lang="en">Like the difference? Help the next version appear.</span><span lang="uk">Подобається різниця? Допоможіть з’явитися наступній версії.</span></p><a class="btn warm" href="#support">♥ <span lang="en">Support the project</span><span lang="uk">Підтримати проєкт</span></a></div>
+    <div class="strip"><p><span lang="en">Like the difference? Help make the next version happen.</span><span lang="uk">Подобається різниця? Підтримайте роботу над наступною версією.</span></p><a class="btn warm" href="#support">♥ <span lang="en">Support the project</span><span lang="uk">Підтримати проєкт</span></a></div>
   </section>
 
   <section id="all">
-    <h2><span lang="en">Everything it can do</span><span lang="uk">Усе, що вміє новий екран</span></h2>
+    <h2><span lang="en">All features</span><span lang="uk">Усі можливості</span></h2>
     <div class="all">
-      <div><h3><span lang="en">For the remote</span><span lang="uk">Для пульта</span></h3><ul>
-        <li><span lang="en">Your applications on the first screen: one row of 4 or two rows with 9 in all, in any order</span><span lang="uk">Ваші застосунки на першому екрані: один ряд із 4 або два ряди, разом 9, у будь-якому порядку</span></li>
-        <li><span lang="en">The remote works over Bluetooth, no need to aim it</span><span lang="uk">Пульт працює через Bluetooth, цілитися не треба</span></li>
-        <li><span lang="en">Own keyboard for the arrows and OK: English, Ukrainian, Russian</span><span lang="uk">Власна клавіатура для стрілок та OK: українська, англійська, російська</span></li>
-        <li><span lang="en">Every screen says what the buttons do</span><span lang="uk">Кожен екран підказує, що роблять кнопки</span></li>
-        <li><span lang="en">Three interface languages: English, Ukrainian, Russian</span><span lang="uk">Три мови інтерфейсу: українська, англійська, російська</span></li>
+      <div><h3><span lang="en">Home screen and remote</span><span lang="uk">Головний екран і пульт</span></h3><ul>
+        <li><span lang="en">Your favourite apps right on the home screen: 4 in one row or 9 in two, in any order</span><span lang="uk">Улюблені застосунки одразу на головному екрані: 4 в один ряд або 9 у два, у будь-якому порядку</span></li>
+        <li><span lang="en">The remote works over Bluetooth, so you don’t have to aim it</span><span lang="uk">Пульт працює через Bluetooth, тож цілитися не треба</span></li>
+        <li><span lang="en">A keyboard made for the remote: English, Ukrainian, Russian</span><span lang="uk">Клавіатура, зроблена для пульта: українська, англійська, російська</span></li>
+        <li><span lang="en">On-screen hints show what the buttons do</span><span lang="uk">Підказки на екрані: видно, яка кнопка що робить</span></li>
+        <li><span lang="en">The whole interface in English, Ukrainian or Russian</span><span lang="uk">Увесь інтерфейс українською, англійською або російською</span></li>
       </ul></div>
       <div><h3><span lang="en">While you watch</span><span lang="uk">Під час перегляду</span></h3><ul>
-        <li><span lang="en">A side panel over the film: sound, picture, memory, timer, sources, Wi-Fi, Bluetooth</span><span lang="uk">Бічна панель поверх фільму: звук, зображення, пам’ять, таймер, джерела, Wi-Fi, Bluetooth</span></li>
-        <li><span lang="en">Brightness, contrast, saturation, sharpness, white tone with a test strip</span><span lang="uk">Яскравість, контраст, насиченість, різкість, відтінок білого з тестовою смугою</span></li>
-        <li><span lang="en">Aspect ratio, HDR and 3D modes</span><span lang="uk">Формат кадру, режими HDR і 3D</span></li>
-        <li><span lang="en">The lamp stays in the mode you chose: the factory panel switched Eco back to full</span><span lang="uk">Лампа лишається у вибраному режимі: заводська панель перемикала «Еко» на повну</span></li>
-        <li><span lang="en">Dark install, delete and &quot;no signal&quot; windows and volume bar</span><span lang="uk">Темні вікна встановлення й видалення, табличка «Немає сигналу» та шкала гучності</span></li>
+        <li><span lang="en">A side panel over the film: sound, picture, sleep timer, inputs, Wi-Fi, Bluetooth, running apps</span><span lang="uk">Бічна панель поверх фільму: звук, зображення, таймер сну, входи, Wi-Fi, Bluetooth, запущені застосунки</span></li>
+        <li><span lang="en">Brightness, contrast, colour, sharpness and white tone, with a test strip to judge by</span><span lang="uk">Яскравість, контраст, насиченість, різкість і відтінок білого, з тестовою смугою для перевірки на око</span></li>
+        <li><span lang="en">Picture format, HDR and 3D</span><span lang="uk">Формат кадру, HDR і 3D</span></li>
+        <li><span lang="en">Eco mode stays on. The factory panel kept switching the lamp back to full brightness</span><span lang="uk">Режим «Еко» більше не збивається. Заводська панель щоразу повертала лампу на повну яскравість</span></li>
+        <li><span lang="en">Dark volume bar, install windows and “no signal” message: nothing white flashes in a dark room</span><span lang="uk">Темна шкала гучності, вікна встановлення й напис «Немає сигналу»: ніщо не сліпить у темній кімнаті</span></li>
       </ul></div>
       <div><h3><span lang="en">Sound</span><span lang="uk">Звук</span></h3><ul>
-        <li><span lang="en">Eight presets: Movie +, Music +, Clear, Punch, Rich, two factory ones and User</span><span lang="uk">Вісім пресетів: Фільм +, Музика +, Чистий, Драйв, Об’ємний, два заводські та «Користувач»</span></li>
-        <li><span lang="en">A visual five-band equalizer in every preset of our own</span><span lang="uk">Наочний еквалайзер на п’ять смуг у кожному власному пресеті</span></li>
-        <li><span lang="en">Tuned with a measuring recording and by ear</span><span lang="uk">Підібрано за вимірами й на слух</span></li>
-        <li><span lang="en">Bluetooth speaker for the phone, with its own sound and the screen off</span><span lang="uk">Bluetooth-колонка для телефона: свій звук і вимкнений екран</span></li>
+        <li><span lang="en">Eight presets: Movie +, Music +, Clear, Punch, Rich, two factory ones and your own</span><span lang="uk">Вісім пресетів: «Фільм +», «Музика +», «Чистий», «Драйв», «Об’ємний», два заводські та «Користувач»</span></li>
+        <li><span lang="en">A five-band equalizer with sliders in each of our presets</span><span lang="uk">Еквалайзер із п’ятьма повзунками в кожному нашому пресеті</span></li>
+        <li><span lang="en">Tuned with microphone measurements and by ear</span><span lang="uk">Налаштовано за вимірюваннями мікрофоном і на слух</span></li>
+        <li><span lang="en">Use the projector as a Bluetooth speaker for your phone, with the screen off</span><span lang="uk">Проєктор як Bluetooth-колонка для телефона, з вимкненим екраном</span></li>
       </ul></div>
-      <div><h3><span lang="en">Files and applications</span><span lang="uk">Файли й застосунки</span></h3><ul>
-        <li><span lang="en">Copy, move, delete, view pictures, play films and music</span><span lang="uk">Копіювання, перенесення, видалення, перегляд картинок, фільми й музика</span></li>
-        <li><span lang="en">Shared folders of a Windows computer: films play without copying</span><span lang="uk">Спільні папки комп’ютера з Windows: фільми грають без копіювання</span></li>
-        <li><span lang="en">Install an APK straight from the computer</span><span lang="uk">Встановлення APK просто з комп’ютера</span></li>
-        <li><span lang="en">App updates without Google Play: SmartTube, Lampa, DDD Player, Moonlight, Jellyfin, TV Bro and this screen</span><span lang="uk">Оновлення без Google Play: SmartTube, Lampa, DDD Player, Moonlight, Jellyfin, TV Bro і сам цей екран</span></li>
-        <li><span lang="en">Every update is checked: SHA-256, name and signature</span><span lang="uk">Кожне оновлення перевіряється: SHA-256, назва й підпис</span></li>
+      <div><h3><span lang="en">Files and apps</span><span lang="uk">Файли й застосунки</span></h3><ul>
+        <li><span lang="en">Copy, move and delete files, view photos, play films and music</span><span lang="uk">Копіюйте, переносьте й видаляйте файли, дивіться фото, вмикайте фільми та музику</span></li>
+        <li><span lang="en">Watch films from a shared folder on your Windows computer</span><span lang="uk">Дивіться фільми зі спільної папки на комп’ютері з Windows</span></li>
+        <li><span lang="en">Install apps (APK files) straight from your computer</span><span lang="uk">Встановлюйте застосунки (файли APK) просто з комп’ютера</span></li>
+        <li><span lang="en">One screen to update SmartTube, Lampa, DDD Player, Moonlight, Jellyfin, TV Bro and X300 Next Gen itself</span><span lang="uk">Оновлюйте з одного екрана SmartTube, Lampa, DDD Player, Moonlight, Jellyfin, TV Bro і сам X300 Next Gen</span></li>
+        <li><span lang="en">Every update is checked before installing, so a damaged or swapped file is rejected</span><span lang="uk">Кожне оновлення перевіряється перед встановленням: пошкоджений чи підмінений файл не пройде</span></li>
       </ul></div>
-      <div><h3><span lang="en">Power and comfort</span><span lang="uk">Живлення й зручність</span></h3><ul>
-        <li><span lang="en">Real power off, screen off with the sound on, restart</span><span lang="uk">Справжнє вимкнення, гасіння екрана зі звуком, перезапуск</span></li>
-        <li><span lang="en">Sleep timer from 30 minutes to 12 hours, with a warning a minute before</span><span lang="uk">Таймер сну від 30 хвилин до 12 годин із попередженням за хвилину</span></li>
-        <li><span lang="en">Lamp: full, eco, battery saver; high altitude mode; start when power is supplied</span><span lang="uk">Лампа: повна, еко, економія батареї; висотний режим; увімкнення при подачі живлення</span></li>
-        <li><span lang="en">Focus and keystone in the same settings</span><span lang="uk">Фокус і трапеція в тих самих налаштуваннях</span></li>
-        <li><span lang="en">Ten backgrounds or your own picture, three brightness levels</span><span lang="uk">Десять варіантів тла або своя картинка, три рівні яскравості</span></li>
+      <div><h3><span lang="en">Power and lamp</span><span lang="uk">Живлення й лампа</span></h3><ul>
+        <li><span lang="en">Full power off, restart, or just turn off the screen and keep listening</span><span lang="uk">Повне вимкнення, перезапуск або лише вимкнений екран, поки грає музика</span></li>
+        <li><span lang="en">Sleep timer from 30 minutes to 12 hours. It warns you a minute before, in case you’re still awake</span><span lang="uk">Таймер сну від 30 хвилин до 12 годин. За хвилину попередить, якщо ви ще не спите</span></li>
+        <li><span lang="en">Lamp at full, eco or battery saver; high altitude mode; auto start when plugged in</span><span lang="uk">Лампа: повна, еко або економія батареї; режим для висоти; автозапуск від розетки</span></li>
+        <li><span lang="en">Focus and keystone in the same place as everything else</span><span lang="uk">Фокус і трапеція там само, де й решта налаштувань</span></li>
+        <li><span lang="en">Ten backgrounds, or use your own picture</span><span lang="uk">Десять фонів на вибір або ваша власна картинка</span></li>
       </ul></div>
-      <div><h3><span lang="en">Speed and system</span><span lang="uk">Швидкодія й система</span></h3><ul>
-        <li><span lang="en">One press on the broom closes everything in the background</span><span lang="uk">Одне натискання на мітлу закриває все у фоні</span></li>
-        <li><span lang="en">Processor and memory on the home screen, a monitor with temperature over any application</span><span lang="uk">Процесор і пам’ять на головному екрані, монітор із температурою поверх усього</span></li>
-        <li><span lang="en">Compressed memory, fresh certificates and WebView 96: modern sites open again</span><span lang="uk">Стиснена пам’ять, свіжі сертифікати й WebView 96: сучасні сайти знову відкриваються</span></li>
-        <li><span lang="en">The clock sets itself right after a start with a wrong date</span><span lang="uk">Годинник сам виправляється після запуску з хибною датою</span></li>
-        <li><span lang="en">Own Wi-Fi and Bluetooth screens with a quick reconnect</span><span lang="uk">Власні екрани Wi-Fi і Bluetooth зі швидким перепідключенням</span></li>
-        <li><span lang="en">Developer section: ADB switch, address for a computer</span><span lang="uk">Розділ для розробника: перемикач ADB, адреса для комп’ютера</span></li>
-        <li><span lang="en">Installs from a USB drive without a computer, and removes itself completely</span><span lang="uk">Встановлюється з флешки без комп’ютера й повністю видаляється</span></li>
+      <div><h3><span lang="en">Speed and extras</span><span lang="uk">Швидкість і корисні дрібниці</span></h3><ul>
+        <li><span lang="en">Press the broom to close everything running in the background</span><span lang="uk">Натисніть на мітлу, і все зайве у фоні закриється</span></li>
+        <li><span lang="en">See processor load, memory and temperature, even on top of other apps</span><span lang="uk">Навантаження, пам’ять і температура перед очима, навіть поверх інших застосунків</span></li>
+        <li><span lang="en">Websites that stopped opening on old Android work again (new certificates and WebView 96)</span><span lang="uk">Знову відкриваються сайти, які старий Android уже не тягнув (нові сертифікати й WebView 96)</span></li>
+        <li><span lang="en">The clock corrects itself if the projector starts with the wrong date</span><span lang="uk">Годинник сам виправляється, якщо проєктор увімкнувся з неправильною датою</span></li>
+        <li><span lang="en">Simple Wi-Fi and Bluetooth screens with a quick reconnect button</span><span lang="uk">Прості екрани Wi-Fi і Bluetooth із кнопкою швидкого перепідключення</span></li>
+        <li><span lang="en">For tinkerers: an ADB switch and the projector’s network address</span><span lang="uk">Для тих, хто любить копирсатися: перемикач ADB і адреса проєктора в мережі</span></li>
+        <li><span lang="en">Installs from a USB stick without a computer and can be removed just as easily</span><span lang="uk">Встановлюється з флешки без комп’ютера й так само легко видаляється</span></li>
       </ul></div>
     </div>
   </section>
 
   <section id="sound">
-    <h2><span lang="en">What the factory does to the sound</span><span lang="uk">Що завод робить зі звуком</span></h2>
-    <p><span lang="en">We read the filters of the amplifier inside the NOMVDIC X300 and measured the sound with a microphone. The factory tuning changes it a lot before it reaches the speakers:</span><span lang="uk">Ми прочитали фільтри підсилювача всередині NOMVDIC X300 і виміряли звук мікрофоном. Заводське налаштування сильно змінює його ще до динаміків:</span></p>
+    <h2><span lang="en">Why the factory sound is so muffled</span><span lang="uk">Чому заводський звук такий глухий</span></h2>
+    <p><span lang="en">We looked at how the amplifier in the NOMVDIC X300 is set up and measured the sound with a microphone. The factory settings boost the bass a lot and turn down voices and highs:</span><span lang="uk">Ми подивилися, як налаштовано підсилювач у NOMVDIC X300, і виміряли звук мікрофоном. Виявилося, що завод сильно піднімає бас і приглушує голоси та високі частоти:</span></p>
     <div class="wide"><table>
       <tbody>
         <tr><th><span lang="en">Bass around 80 Hz</span><span lang="uk">Бас близько 80 Гц</span></th><td></td><td>+13 <span lang="en">dB</span><span lang="uk">дБ</span></td></tr>
-        <tr><th><span lang="en">Clarity of voices, 1.6–2.5 kHz</span><span lang="uk">Розбірливість голосу, 1,6–2,5 кГц</span></th><td></td><td>−8…−9 <span lang="en">dB</span><span lang="uk">дБ</span></td></tr>
-        <tr><th><span lang="en">Highs above 8 kHz</span><span lang="uk">Верхні частоти вище 8 кГц</span></th><td></td><td>≈ −9 <span lang="en">dB</span><span lang="uk">дБ</span></td></tr>
+        <tr><th><span lang="en">Voice clarity, 1.6–2.5 kHz</span><span lang="uk">Чіткість голосів, 1,6–2,5 кГц</span></th><td></td><td>−8…−9 <span lang="en">dB</span><span lang="uk">дБ</span></td></tr>
+        <tr><th><span lang="en">Highs above 8 kHz</span><span lang="uk">Високі частоти, понад 8 кГц</span></th><td></td><td>≈ −9 <span lang="en">dB</span><span lang="uk">дБ</span></td></tr>
       </tbody>
     </table></div>
     <div class="list">
-      <div><h3><span lang="en">Already in this version</span><span lang="uk">Уже в цій версії</span></h3><p><span lang="en">Five presets of our own that balance this with the five-band equalizer.</span><span lang="uk">П’ять власних пресетів, які вирівнюють це еквалайзером на п’ять смуг.</span></p></div>
-      <div><h3><span lang="en">Planned next</span><span lang="uk">Далі в планах</span></h3><p><span lang="en">Twelve bands instead of five, right in the amplifier, and new presets. The first tests on the projector worked; it is not in the released version yet.</span><span lang="uk">Дванадцять смуг замість п’яти, просто в підсилювачі, і нові пресети. Перші проби на проєкторі вдалися, у випущеній версії цього ще немає.</span></p></div>
-      <div><h3><span lang="en">What we do not touch</span><span lang="uk">Чого ми не чіпаємо</span></h3><p><span lang="en">The factory limiters that protect the speakers stay. Part of the cuts may be there for a reason, and small speakers fall off above 8 kHz anyway.</span><span lang="uk">Заводські обмежувачі, що захищають динаміки, залишаються. Частина зрізів може мати причину, а вище 8 кГц маленькі динаміки й самі грають тихіше.</span></p></div>
+      <div><h3><span lang="en">What works now</span><span lang="uk">Що вже є</span></h3><p><span lang="en">Five presets that make the sound clearer and more balanced. Pick one and adjust it if you like.</span><span lang="uk">П’ять пресетів, які роблять звук чистішим і рівнішим. Виберіть свій і підправте, якщо хочеться.</span></p></div>
+      <div><h3><span lang="en">What’s next</span><span lang="uk">Що далі</span></h3><p><span lang="en">A twelve-band equalizer that works right in the amplifier, plus new presets. The first tests went well, but it’s not in the download yet.</span><span lang="uk">Еквалайзер на дванадцять смуг, який працює прямо в підсилювачі, і нові пресети. Перші спроби вдалі, але в готовій версії цього ще немає.</span></p></div>
+      <div><h3><span lang="en">What we leave alone</span><span lang="uk">Чого не чіпаємо</span></h3><p><span lang="en">The factory protection for the speakers stays on. And no miracles: small speakers are always quieter at the very top.</span><span lang="uk">Заводський захист динаміків залишається. І без чудес: найвищі частоти маленькі динаміки завжди грають тихіше.</span></p></div>
     </div>
   </section>
 
   <section id="install">
-    <h2><span lang="en">Two ways to install on the NOMVDIC X300</span><span lang="uk">Два способи встановити на NOMVDIC X300</span></h2>
+    <h2><span lang="en">How to install it on your NOMVDIC X300</span><span lang="uk">Як встановити на NOMVDIC X300</span></h2>
     <div class="ways">
-      <div><h3><span lang="en">USB drive, no computer</span><span lang="uk">Флешка, без комп’ютера</span></h3><ol>
-        <li><span lang="en">Copy <b>X300Setup.apk</b> to a drive and open it on the projector.</span><span lang="uk">Скопіюйте <b>X300Setup.apk</b> на флешку й відкрийте на проєкторі.</span></li>
-        <li><span lang="en">Turn on debugging: the application shows where.</span><span lang="uk">Увімкніть налагодження: застосунок покаже де.</span></li>
-        <li><span lang="en">Choose what to install and press OK.</span><span lang="uk">Виберіть, що встановити, і натисніть OK.</span></li></ol></div>
-      <div><h3><span lang="en">Windows computer</span><span lang="uk">Комп’ютер із Windows</span></h3><ol>
-        <li><span lang="en">Download the repository and unpack it.</span><span lang="uk">Завантажте репозиторій і розпакуйте.</span></li>
-        <li><span lang="en">Start <b>install.bat</b> and type the address of the projector.</span><span lang="uk">Запустіть <b>install.bat</b> і введіть адресу проєктора.</span></li>
-        <li><span lang="en">Answer the questions.</span><span lang="uk">Дайте відповіді на запитання.</span></li></ol></div>
+      <div><h3><span lang="en">With a USB stick</span><span lang="uk">З флешки</span></h3><ol>
+        <li><span lang="en">Copy <b>X300Setup.apk</b> to a USB stick and open it on the projector.</span><span lang="uk">Скопіюйте <b>X300Setup.apk</b> на флешку й відкрийте файл на проєкторі.</span></li>
+        <li><span lang="en">Turn on debugging. The app will show you where to find it.</span><span lang="uk">Увімкніть налагодження. Застосунок підкаже, де його шукати.</span></li>
+        <li><span lang="en">Pick what you want and press OK.</span><span lang="uk">Виберіть, що потрібно, і натисніть OK.</span></li></ol></div>
+      <div><h3><span lang="en">From a Windows computer</span><span lang="uk">З комп’ютера на Windows</span></h3><ol>
+        <li><span lang="en">Download the project from GitHub and unzip it.</span><span lang="uk">Завантажте проєкт із GitHub і розпакуйте архів.</span></li>
+        <li><span lang="en">Run <b>install.bat</b> and enter the projector’s IP address.</span><span lang="uk">Запустіть <b>install.bat</b> і введіть IP-адресу проєктора.</span></li>
+        <li><span lang="en">Answer a few questions, and that’s it.</span><span lang="uk">Дайте відповідь на кілька запитань, і все.</span></li></ol></div>
     </div>
     <p><span lang="en"><a href="https://github.com/fenn1ks/nomvdic-x300-next-gen#readme">Full instructions</a> and the <a href="https://github.com/fenn1ks/nomvdic-x300-next-gen/blob/main/docs/GUIDE.md">user guide</a>.</span><span lang="uk"><a href="https://github.com/fenn1ks/nomvdic-x300-next-gen/blob/main/README.uk.md">Повна інструкція</a> та <a href="https://github.com/fenn1ks/nomvdic-x300-next-gen/blob/main/docs/GUIDE.uk.md">посібник</a>.</span></p>
   </section>
 
   <section id="support">
     <div class="thanks">
-      <h2><span lang="en">Your old projector feels new again?</span><span lang="uk">Ваш проєктор знову як новий?</span></h2>
-      <p><span lang="en">X300 Next Gen is free, open and has no advertising. A twelve-band equalizer with new sound presets is planned next.</span><span lang="uk">X300 Next Gen безкоштовний, відкритий і без реклами. Далі в планах еквалайзер на дванадцять смуг і нові пресети звуку.</span></p>
-      <p class="soft" id="gift" hidden><span lang="en">If it made your evenings better, buy the author a coffee. Any amount is a real thank you.</span><span lang="uk">Якщо вечори стали приємнішими, пригостіть автора кавою. Будь-яка сума для нього справжнє «дякую».</span></p>
-      <p class="soft"><span lang="en">A star on GitHub is free and helps other owners find the project.</span><span lang="uk">Зірочка на GitHub нічого не коштує й допомагає іншим власникам знайти проєкт.</span></p>
-      <div class="row" id="ways"><a class="btn plain" href="https://github.com/fenn1ks/nomvdic-x300-next-gen">★ <span lang="en">Star on GitHub</span><span lang="uk">Зірочка на GitHub</span></a></div>
+      <h2><span lang="en">Enjoying your projector again?</span><span lang="uk">Проєктор знову тішить?</span></h2>
+      <p><span lang="en">X300 Next Gen is free, open source and has no ads. Next on the list: a twelve-band equalizer.</span><span lang="uk">X300 Next Gen безкоштовний, з відкритим кодом і без реклами. Далі в планах еквалайзер на дванадцять смуг.</span></p>
+      <p class="soft" id="gift" hidden><span lang="en">If it made your movie nights better, buy me a coffee. Any amount helps, thank you!</span><span lang="uk">Якщо кіновечори стали приємнішими, пригостіть автора кавою. Допоможе будь-яка сума, дякую!</span></p>
+      <p class="soft"><span lang="en">Or leave a star on GitHub. It’s free and helps other X300 owners find the project.</span><span lang="uk">Або поставте зірочку на GitHub. Це безкоштовно й допомагає іншим власникам X300 знайти проєкт.</span></p>
+      <div class="row" id="ways"><a class="btn plain" href="https://github.com/fenn1ks/nomvdic-x300-next-gen">★ <span lang="en">Star on GitHub</span><span lang="uk">Поставити зірочку</span></a></div>
     </div>
   </section>
   </main>
