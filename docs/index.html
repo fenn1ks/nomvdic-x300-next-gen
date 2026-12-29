@@ -89,10 +89,12 @@
       <tbody>
         <tr><th><span lang="en">Late frames while moving the focus</span><span lang="uk">Кадри із затримкою під час руху виділення</span></th><td>93%</td><td>5%</td></tr>
         <tr><th><span lang="en">Processor while nothing happens, of one core</span><span lang="uk">Процесор, коли нічого не відбувається, від одного ядра</span></th><td>≈ 40%</td><td>≈ <span lang="en">0.2%</span><span lang="uk">0,2%</span></td></tr>
-        <tr><th><span lang="en">Memory</span><span lang="uk">Пам’ять</span></th><td>28 <span lang="en">MB</span><span lang="uk">МБ</span></td><td>12 <span lang="en">MB</span><span lang="uk">МБ</span></td></tr>
+        <tr><th><span lang="en">Memory taken by the home screen</span><span lang="uk">Оперативна пам’ять, яку займає головний екран</span></th><td>28 <span lang="en">MB</span><span lang="uk">МБ</span></td><td>12 <span lang="en">MB</span><span lang="uk">МБ</span></td></tr>
+        <tr><th><span lang="en">Memory freed by compression*</span><span lang="uk">Оперативна пам’ять, звільнена стисненням*</span></th><td><span lang="en">none</span><span lang="uk">немає</span></td><td>≈ 50 <span lang="en">MB</span><span lang="uk">МБ</span></td></tr>
         <tr><th><span lang="en">Return to the home screen</span><span lang="uk">Повернення на головний екран</span></th><td>86 <span lang="en">ms</span><span lang="uk">мс</span></td><td>77 <span lang="en">ms</span><span lang="uk">мс</span></td></tr>
       </tbody>
     </table></div>
+    <p class="soft" style="margin-top:18px;font-size:16px"><span lang="en">* Measured separately, once, after opening several heavy applications: 89 MB of data took 39 MB. The projector has 895 MB in all. The more is open, the more is compressed.</span><span lang="uk">* Окремий одноразовий замір після запуску кількох важких застосунків: 89 МБ даних зайняли 39 МБ. Усього в проєкторі 895 МБ. Що більше відкрито, то більше стискається.</span></p>
   </section>
 
   <section>
@@ -114,6 +116,7 @@
     <span lang="en"><video controls preload="none" src="compare.mp4" poster="compare.jpg" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" src="compare.uk.mp4" poster="compare.uk.jpg" width="1920" height="1080"></video></span>
     <div style="height:34px"></div>
     <span lang="en"><img src="before-after.jpg" alt="NOMVDIC X300 factory screens next to the new ones" loading="lazy"></span><span lang="uk"><img src="before-after.uk.jpg" alt="Заводські екрани NOMVDIC X300 поруч із новими" loading="lazy"></span>
+    <span lang="en"><img class="grid" src="before-after-2.jpg" alt="NOMVDIC X300 before and after: sound, keyboard, applications, speed" loading="lazy"></span><span lang="uk"><img class="grid" src="before-after-2.uk.jpg" alt="NOMVDIC X300, було і стало: звук, клавіатура, застосунки, швидкодія" loading="lazy"></span>
     <p class="soft" style="margin:34px 0 14px"><span lang="en">The factory interface in motion, for comparison. It has no Ukrainian.</span><span lang="uk">Заводський інтерфейс у русі, для порівняння. Української в ньому немає.</span></p>
     <video controls preload="none" src="factory.mp4" poster="factory.jpg" width="1920" height="1080"></video>
     <div class="strip"><p><span lang="en">Like the difference? Help the next version appear.</span><span lang="uk">Подобається різниця? Допоможіть з’явитися наступній версії.</span></p><a class="btn warm" href="#support">♥ <span lang="en">Support the project</span><span lang="uk">Підтримати проєкт</span></a></div>
@@ -123,7 +126,7 @@
     <h2><span lang="en">Everything it can do</span><span lang="uk">Усе, що вміє новий екран</span></h2>
     <div class="all">
       <div><h3><span lang="en">For the remote</span><span lang="uk">Для пульта</span></h3><ul>
-        <li><span lang="en">Your applications on the first screen: one row of 4 or two rows of 9, in any order</span><span lang="uk">Ваші застосунки на першому екрані: один ряд із 4 або два ряди з 9, у будь-якому порядку</span></li>
+        <li><span lang="en">Your applications on the first screen: one row of 4 or two rows with 9 in all, in any order</span><span lang="uk">Ваші застосунки на першому екрані: один ряд із 4 або два ряди, разом 9, у будь-якому порядку</span></li>
         <li><span lang="en">The remote works over Bluetooth, no need to aim it</span><span lang="uk">Пульт працює через Bluetooth, цілитися не треба</span></li>
         <li><span lang="en">Own keyboard for the arrows and OK: English, Ukrainian, Russian</span><span lang="uk">Власна клавіатура для стрілок та OK: українська, англійська, російська</span></li>
         <li><span lang="en">Every screen says what the buttons do</span><span lang="uk">Кожен екран підказує, що роблять кнопки</span></li>
@@ -165,6 +168,23 @@
         <li><span lang="en">Developer section: ADB switch, address for a computer</span><span lang="uk">Розділ для розробника: перемикач ADB, адреса для комп’ютера</span></li>
         <li><span lang="en">Installs from a USB drive without a computer, and removes itself completely</span><span lang="uk">Встановлюється з флешки без комп’ютера й повністю видаляється</span></li>
       </ul></div>
+    </div>
+  </section>
+
+  <section id="sound">
+    <h2><span lang="en">What the factory does to the sound</span><span lang="uk">Що завод робить зі звуком</span></h2>
+    <p><span lang="en">We read the filters of the amplifier inside the NOMVDIC X300 and measured the sound with a microphone. The factory tuning changes it a lot before it reaches the speakers:</span><span lang="uk">Ми прочитали фільтри підсилювача всередині NOMVDIC X300 і виміряли звук мікрофоном. Заводське налаштування сильно змінює його ще до динаміків:</span></p>
+    <div class="wide"><table>
+      <tbody>
+        <tr><th><span lang="en">Bass around 80 Hz</span><span lang="uk">Бас близько 80 Гц</span></th><td></td><td>+13 <span lang="en">dB</span><span lang="uk">дБ</span></td></tr>
+        <tr><th><span lang="en">Clarity of voices, 1.6–2.5 kHz</span><span lang="uk">Розбірливість голосу, 1,6–2,5 кГц</span></th><td></td><td>−8…−9 <span lang="en">dB</span><span lang="uk">дБ</span></td></tr>
+        <tr><th><span lang="en">Highs above 8 kHz</span><span lang="uk">Верхні частоти вище 8 кГц</span></th><td></td><td>≈ −9 <span lang="en">dB</span><span lang="uk">дБ</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="list">
+      <div><h3><span lang="en">Already in this version</span><span lang="uk">Уже в цій версії</span></h3><p><span lang="en">Five presets of our own that balance this with the five-band equalizer.</span><span lang="uk">П’ять власних пресетів, які вирівнюють це еквалайзером на п’ять смуг.</span></p></div>
+      <div><h3><span lang="en">Planned next</span><span lang="uk">Далі в планах</span></h3><p><span lang="en">Twelve bands instead of five, right in the amplifier, and new presets. The first tests on the projector worked; it is not in the released version yet.</span><span lang="uk">Дванадцять смуг замість п’яти, просто в підсилювачі, і нові пресети. Перші проби на проєкторі вдалися, у випущеній версії цього ще немає.</span></p></div>
+      <div><h3><span lang="en">What we do not touch</span><span lang="uk">Чого ми не чіпаємо</span></h3><p><span lang="en">The factory limiters that protect the speakers stay. Part of the cuts may be there for a reason, and small speakers fall off above 8 kHz anyway.</span><span lang="uk">Заводські обмежувачі, що захищають динаміки, залишаються. Частина зрізів може мати причину, а вище 8 кГц маленькі динаміки й самі грають тихіше.</span></p></div>
     </div>
   </section>
 

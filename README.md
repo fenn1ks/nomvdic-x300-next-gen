@@ -32,6 +32,8 @@ The projector can now be used from the sofa with nothing but the remote. The usu
 
 ![Before and after](docs/before-after.jpg)
 
+![Before and after: sound, keyboard, applications, speed](docs/before-after-2.jpg)
+
 ![What is new](docs/features.jpg)
 
 **Video:** [**old and new side by side**](docs/compare.mp4) · [the new interface](docs/new.mp4) · [the factory one](docs/factory.mp4)
@@ -40,10 +42,13 @@ Measured on the same projector with the same script, five times each after a res
 
 | | Factory home screen | X300 Next Gen |
 |---|---|---|
-| Memory | 28 MB | 12 MB |
+| Memory taken by the home screen | 28 MB | 12 MB |
+| Memory freed by compression* | none | about 50 MB |
 | Processor while nothing happens | about 40% of one core | about 0.2% of one core |
 | Late frames while moving the focus | 93% | 5% |
 | Return to the home screen | 86 ms | 77 ms |
+
+\* Measured separately, once, after opening several heavy applications: 89 MB of data took 39 MB. The projector has 895 MB in all. Compression (zram) is part of the optional step "Fresh certificates, WebView and memory".
 
 - **Made for the remote.** Your applications are on the first screen, and you choose which ones and in what order.
 - **Settings over the film.** Sound and picture are changed without leaving it.
@@ -65,7 +70,7 @@ Measured on the same projector with the same script, five times each after a res
 
 **For the remote**
 
-- Your applications on the first screen: one row of 4 or two rows of 9, in any order
+- Your applications on the first screen: one row of 4 or two rows with 9 in all, in any order
 - The remote works over Bluetooth, no need to aim it
 - Own keyboard for the arrows and OK: English, Ukrainian, Russian
 - Every screen says what the buttons do
@@ -111,6 +116,20 @@ Measured on the same projector with the same script, five times each after a res
 - Own Wi-Fi and Bluetooth screens with a quick reconnect
 - Developer section: ADB switch, address for a computer
 - Installs from a USB drive without a computer, and removes itself completely
+
+## What the factory does to the sound
+
+We read the filters of the amplifier inside the projector and measured the sound with a microphone. The factory tuning changes it a lot before it reaches the speakers:
+
+| Frequencies | Factory change |
+|---|---|
+| Bass around 80 Hz | +13 dB |
+| Clarity of voices, 1.6–2.5 kHz | −8…−9 dB |
+| Highs above 8 kHz | about −9 dB |
+
+- **Already here:** five presets of our own that balance this with the five-band equalizer.
+- **Planned:** twelve bands instead of five, right in the amplifier, and new presets. The first tests on the projector worked; it is not in the released version yet.
+- **Not touched:** the factory limiters that protect the speakers. Part of the cuts may be there for a reason, and small speakers fall off above 8 kHz anyway.
 
 How to change the background, update applications and use the developer section: **[user guide](docs/GUIDE.md)**.
 
