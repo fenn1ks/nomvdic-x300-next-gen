@@ -44,7 +44,6 @@
   .btn { display: inline-block; padding: 15px 26px; border-radius: 14px; background: var(--plate); text-decoration: none; font-weight: 500; }
   .btn:hover { background: #222426; } .btn.main { background: var(--light); color: var(--ink); } .btn.main:hover { background: #fff; }
   img, video { display: block; width: 100%; height: auto; border-radius: 14px; }
-  .hero video { box-shadow: 0 0 140px rgba(255, 212, 138, .13); }
   table { border-collapse: collapse; width: 100%; margin-top: 26px; font-variant-numeric: tabular-nums; }
   th, td { text-align: left; padding: 15px 16px 15px 0; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: baseline; }
   thead th { color: var(--soft); font-size: 16px; } td:last-child { font-size: 24px; font-weight: 500; white-space: nowrap; } td:nth-child(2) { color: var(--soft); white-space: nowrap; }
@@ -55,6 +54,7 @@
   .top { display: flex; align-items: center; gap: 10px; } .heart { white-space: nowrap; text-decoration: none; color: var(--lamp); padding: 8px 14px; border: 1px solid rgba(255, 212, 138, .4); border-radius: 10px; } .heart:hover { background: rgba(255, 212, 138, .12); }
   .brand { display: flex; align-items: center; gap: 12px; } .brand img { width: 34px; border-radius: 0; }
   .all { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; margin-top: 30px; } .all > div { background: var(--plate); border-radius: 18px; padding: 26px 28px; } .all h3 { background: linear-gradient(90deg, #7fabff, #e07bee); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; } .all ul { padding-left: 20px; font-size: 17px; line-height: 1.5; } .all li { padding-left: 2px; } .all li::marker { color: #9a7bf0; }
+  .row, .strip { position: relative; z-index: 1; }
   .glow { position: relative; isolation: isolate; margin: 40px 0 74px; padding: 2px; border-radius: 16px; background: linear-gradient(110deg, #4f8df7, #9a63f2, #d24fe3); }
   .glow::before, .glow::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 40px; filter: blur(64px); will-change: opacity; }
   .glow::before { background: linear-gradient(110deg, #4f8df7, #8a5cf0 55%, #a653ee); animation: glow 6s ease-in-out infinite alternate; }
@@ -88,7 +88,7 @@
       <a class="btn main" href="https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest"><span lang="en">Download</span><span lang="uk">Завантажити</span></a>
       <a class="btn warm" href="#support">♥ <span lang="en">Support the author</span><span lang="uk">Підтримати автора</span></a>
     </div>
-    <span lang="en"><video controls preload="none" poster="home.jpg" data-len="1:08" src="new.mp4?v=2" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" poster="home.jpg" data-len="1:08" src="new.uk.mp4?v=2" width="1920" height="1080"></video></span>
+    <div class="glow"><span lang="en"><video controls preload="none" poster="home.jpg" data-len="1:08" src="new.mp4?v=2" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" poster="home.jpg" data-len="1:08" src="new.uk.mp4?v=2" width="1920" height="1080"></video></span></div>
   </section>
 
   <section>
@@ -127,7 +127,7 @@
     <span lang="en"><img src="before-after.jpg" alt="NOMVDIC X300 factory screens next to the new ones" loading="lazy"></span><span lang="uk"><img src="before-after.uk.jpg" alt="Заводські екрани NOMVDIC X300 поруч із новими" loading="lazy"></span>
     <span lang="en"><img class="grid" src="before-after-2.jpg" alt="NOMVDIC X300 before and after: sound, keyboard, applications, speed" loading="lazy"></span><span lang="uk"><img class="grid" src="before-after-2.uk.jpg" alt="NOMVDIC X300, було і стало: звук, клавіатура, застосунки, швидкодія" loading="lazy"></span>
     <p class="soft" style="margin:34px 0 14px"><span lang="en">The factory interface in motion, for comparison. It has no Ukrainian.</span><span lang="uk">Заводський інтерфейс у русі, для порівняння. Української в ньому немає.</span></p>
-    <video controls preload="none" data-len="0:32" src="factory.mp4?v=2" poster="factory.jpg" width="1920" height="1080"></video>
+    <div class="glow"><video controls preload="none" data-len="0:32" src="factory.mp4?v=2" poster="factory.jpg" width="1920" height="1080"></video></div>
     <div class="strip"><p><span lang="en">Like the difference? Help the next version appear.</span><span lang="uk">Подобається різниця? Допоможіть з’явитися наступній версії.</span></p><a class="btn warm" href="#support">♥ <span lang="en">Support the project</span><span lang="uk">Підтримати проєкт</span></a></div>
   </section>
 
