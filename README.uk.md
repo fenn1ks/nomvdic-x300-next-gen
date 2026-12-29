@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/projector.webp" width="460" alt="Проєктор NOMVDIC X300, малюнок"></p>
+<p align="center"><img src="docs/nomvdic-x300.webp" width="460" alt="Проєктор NOMVDIC X300, 3D-малюнок"></p>
 
 <h1 align="center">NOMVDIC X300 Next Gen</h1>
 
