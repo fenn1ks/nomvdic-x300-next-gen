@@ -1,0 +1,143 @@
+package local.x300.home;
+
+import android.app.Activity;
+import android.content.*;
+import android.content.pm.*;
+import android.graphics.*;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.*;
+import android.text.*;
+import android.util.Log;
+import android.view.*;
+import java.io.*;
+import java.net.*;
+import java.security.MessageDigest;
+import java.util.*;
+import org.json.*;
+
+/**
+ * New versions of the applications from the pages of their authors on GitHub. Asks the network only while the page is open.
+ * The file is checked three times: SHA-256 published by GitHub, name of the package, the same signature as the installed application. Then the system installer asks the user.
+ */
+public class Updates extends Activity {
+  private static final String TAG = "X300Home", API = "https://api.github.com/repos/"; private static final long FRESH = 600000;
+  private static class App {
+    final String pkg, name, about, path, tag, file; String have, news, url, sum, state = ""; long size; boolean bad; int part = -1; Drawable icon;
+    /** path: page of the API; tag and file: patterns of the wanted release and of its file. */
+    App(String p, String n, String a, String u, String t, String f) { pkg = p; name = n; about = a; path = u; tag = t; file = f; }
+    boolean newer() { return url != null && (have == null || compare(news, have) > 0); }
+  }
+  // TV Bro 1.8.6 is the last one for Android 6. SmartTube publishes test versions in the same list, the usual ones end with "s".
+  private static final App[] APPS = {
+    new App("local.x300.home", "X300 Next Gen", "Этот экран, автор fenn1ks", "fenn1ks/nomvdic-x300-next-gen/releases/latest", ".*", "X300Home\\.apk"),
+    new App("org.smarttube.stable", "SmartTube", "YouTube без рекламы", "yuliskov/SmartTube/releases?per_page=12", "\\d+\\.\\d+s", "(?i).*stable.*arm64-v8a\\.apk"),
+    new App("top.rootu.lampa", "Lampa", "Фильмы и сериалы", "lampa-app/LAMPA/releases/latest", ".*", "app-lite-release\\.apk"),
+    new App("top.rootu.dddplayer", "DDD Player", "Плеер для фильмов и файлов", "usmanec/dddplayer/releases/latest", ".*", "app-release\\.apk"),
+    new App("com.limelight", "Moonlight", "Игры с компьютера", "moonlight-stream/moonlight-android/releases/latest", ".*", "app-nonRoot-release\\.apk"),
+    new App("org.jellyfin.androidtv", "Jellyfin", "Своя медиатека с компьютера", "jellyfin/jellyfin-androidtv/releases/latest", ".*", "jellyfin-androidtv-.*-release\\.apk"),
+    new App("com.phlox.tvwebbrowser", "TV Bro", "Браузер для пульта", "truefedex/tv-bro/releases/tags/v1.8.6", ".*", "(?i)(?!.*gecko).*\\.apk"),
+  };
+  private static long asked;
+  private final Handler ui = new Handler(Looper.getMainLooper()); private Screen view; private volatile boolean checking, stop; private volatile App loading; private String msg = "";
+
+  @Override protected void onCreate(Bundle b) { super.onCreate(b); view = new Screen(this); setContentView(view); view.requestFocus(); }
+  @Override protected void onResume() {
+    super.onResume(); for (App a : APPS) installed(a); if (loading == null) file().delete(); view.invalidate();
+    if (!checking && (asked == 0 || SystemClock.elapsedRealtime() - asked > FRESH)) check();
+  }
+  @Override protected void onDestroy() { stop = true; super.onDestroy(); }
+  @Override public void onBackPressed() { if (loading != null) { stop = true; return; } super.onBackPressed(); }
+
+  private static File file() { return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "x300_update.apk"); }
+  private void installed(App a) {
+    try { a.have = getPackageManager().getPackageInfo(a.pkg, 0).versionName; a.icon = getPackageManager().getApplicationIcon(a.pkg); if (a.part < 0 && !a.newer()) a.state = ""; } catch (PackageManager.NameNotFoundException x) { a.have = null; a.icon = null; }
+  }
+  /** Compares the numbers only: "32.99s" is 32 and 99. */
+  static int compare(String a, String b) {
+    String[] x = a.replaceAll("^\\D+", "").split("\\D+"), y = b.replaceAll("^\\D+", "").split("\\D+");
+    for (int i = 0; i < Math.max(x.length, y.length); i++) { int p = i < x.length ? Hw.num(x[i], 0) : 0, q = i < y.length ? Hw.num(y[i], 0) : 0; if (p != q) return p - q; } return 0;
+  }
+  private void show() { ui.post(() -> view.invalidate()); }
+  private void say(String s) { ui.post(() -> { msg = s; view.invalidate(); }); }
+
+  private static HttpURLConnection open(String u) throws IOException { HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection(); c.setConnectTimeout(12000); c.setReadTimeout(20000); c.setRequestProperty("User-Agent", "Android"); return c; }
+  private void check() {
+    checking = true; say("Проверяю…");
+    new Thread(() -> {
+      int fail = 0; for (int i = 0; i < 20 && !ClockGuard.mark() && !isDestroyed(); i++) { ClockGuard.watch(this); SystemClock.sleep(1000); }
+      for (App a : APPS) { if (isDestroyed()) break; try { ask(a); } catch (Throwable t) { fail++; Log.w(TAG, "updates " + a.name + ": " + t); } show(); }
+      checking = false; if (fail == 0) asked = SystemClock.elapsedRealtime(); say(fail == 0 ? "" : fail == APPS.length ? "Нет связи с сервером. Проверьте интернет" : "Проверено не всё, откройте экран ещё раз");
+    }).start();
+  }
+  private static void ask(App a) throws Exception {
+    HttpURLConnection c = open(API + a.path); StringBuilder b = new StringBuilder();
+    try { if (c.getResponseCode() == 404 && a == APPS[0]) return; if (c.getResponseCode() != 200) throw new IOException("answer " + c.getResponseCode()); try (Reader r = new InputStreamReader(c.getInputStream(), "UTF-8")) { char[] k = new char[8192]; for (int n; (n = r.read(k)) > 0; ) b.append(k, 0, n); } } finally { c.disconnect(); }
+    String s = b.toString(); JSONArray l = s.startsWith("[") ? new JSONArray(s) : new JSONArray().put(new JSONObject(s));
+    for (int i = 0; i < l.length(); i++) {
+      JSONObject r = l.getJSONObject(i); String t = r.getString("tag_name"); if (!t.matches(a.tag)) continue; JSONArray f = r.getJSONArray("assets");
+      for (int k = 0; k < f.length(); k++) { JSONObject o = f.getJSONObject(k); if (!o.getString("name").matches(a.file)) continue; a.news = t.replaceAll("^[^0-9]+|s$", ""); a.size = o.getLong("size"); String d = o.optString("digest", ""); a.sum = d.startsWith("sha256:") ? d.substring(7) : null; a.url = o.getString("browser_download_url"); return; }
+    }
+    throw new IOException("no file");
+  }
+
+  private void load(final App a) {
+    loading = a; stop = false; a.part = 0; a.state = ""; msg = ""; view.invalidate();
+    new Thread(() -> {
+      String bad = null; boolean ok = false; File f = file();
+      try { fetch(a, f); if (!stop) { a.state = "Проверяю файл…"; show(); bad = wrong(a, f); ok = bad == null; } }
+      catch (Throwable t) { Log.e(TAG, "update " + a.name, t); bad = f.getParentFile().getUsableSpace() < a.size * 4 ? "Мало места" : "Не скачалось"; }
+      if (ok) { a.state = "Освобождаю память…"; show(); try { Running.closeAll(this, Running.list(this)); } catch (Throwable t) { Log.e(TAG, "update memory", t); } }
+      final boolean go = ok && !stop; if (!go) f.delete(); a.state = bad == null ? "" : bad; a.part = -1; loading = null;
+      ui.post(() -> { view.invalidate(); if (go && !isDestroyed()) try { startActivity(new Intent(Intent.ACTION_VIEW).setDataAndType(Uri.fromFile(f), "application/vnd.android.package-archive")); } catch (Throwable t) { Log.e(TAG, "installer", t); say("Экран не открылся"); } });
+    }).start();
+  }
+  private void fetch(App a, File f) throws Exception {
+    f.getParentFile().mkdirs(); MessageDigest h = MessageDigest.getInstance("SHA-256"); HttpURLConnection c = open(a.url); long got = 0;
+    try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(f)) {
+      byte[] b = new byte[65536]; for (int n; !stop && (n = in.read(b)) > 0; ) { out.write(b, 0, n); h.update(b, 0, n); got += n; int p = (int) (got * 100 / Math.max(1, a.size)); if (p != a.part) { a.part = p; show(); } }
+    } finally { c.disconnect(); }
+    if (stop) return; StringBuilder s = new StringBuilder(); for (byte x : h.digest()) s.append(String.format("%02x", x)); Log.i(TAG, "update " + a.name + " " + a.news + " " + got + " " + s);
+    if (got != a.size || (a.sum != null && !a.sum.equalsIgnoreCase(s.toString()))) throw new IOException("damaged file");
+  }
+  /** null = the file may be installed. */
+  private String wrong(App a, File f) {
+    PackageManager m = getPackageManager(); PackageInfo n = m.getPackageArchiveInfo(f.getPath(), PackageManager.GET_SIGNATURES);
+    if (n == null) { a.bad = true; return "Не подходит для Android 6"; } if (!a.pkg.equals(n.packageName)) return "Чужой файл, не ставлю";
+    try { Signature[] was = m.getPackageInfo(a.pkg, PackageManager.GET_SIGNATURES).signatures; if (n.signatures == null || !new HashSet<>(Arrays.asList(was)).equals(new HashSet<>(Arrays.asList(n.signatures)))) return "Чужая подпись, не ставлю"; } catch (PackageManager.NameNotFoundException x) { /* first installation */ }
+    return null;
+  }
+
+  // ---- drawing, for a 1920x1080 screen
+
+  private class Screen extends View {
+    int sel; boolean down; final RectF box = new RectF(); final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG); final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG);
+    Screen(Context c) { super(c); setFocusable(true); setFocusableInTouchMode(true); text.setTypeface(Typeface.create("sans-serif-medium", 0)); }
+    void write(Canvas k, String s, float x, float y, float size, int color, float max) { s = T.t(s); text.setTextSize(size); text.setColor(color); if (max > 0) s = TextUtils.ellipsize(s, text, max, TextUtils.TruncateAt.END).toString(); k.drawText(s, x, y, text); }
+    float width(String s, float size) { text.setTextSize(size); return text.measureText(T.t(s)); }
+    void place(int i) { float y = 158 + i * 121; box.set(96, y, 1824, y + 112); }
+    @Override protected void onDraw(Canvas k) {
+      k.drawColor(0xFF060607); k.scale(getWidth() / 1920f, getHeight() / 1080f); write(k, "Обновления", 96, 112, 52, Home.LIGHT, 0); if (!msg.isEmpty()) write(k, msg, 480, 110, 32, Home.LIGHT, 1340);
+      for (int i = 0; i < APPS.length; i++) {
+        App a = APPS[i]; place(i); boolean f = i == sel; int ink = f ? Home.INK : Home.LIGHT, soft = f ? 0xFF55524C : Home.GREY; fill.setColor(f ? Home.LIGHT : Home.DARK); k.drawRoundRect(box, 18, 18, fill);
+        if (a.part >= 0) { fill.setColor(f ? 0xFFD3CDBD : 0xFF2C2F32); k.save(); k.clipRect(box.left, box.top, box.left + box.width() * a.part / 100, box.bottom); k.drawRoundRect(box, 18, 18, fill); k.restore(); }
+        float y = box.top; if (a.icon != null) { a.icon.setBounds(124, (int) y + 16, 204, (int) y + 96); a.icon.draw(k); } else { fill.setColor(f ? 0xFFD9D5CB : 0xFF26282B); k.drawRoundRect(124, y + 16, 204, y + 96, 16, 16, fill); String c = a.name.substring(0, 1); write(k, c, 164 - width(c, 40) / 2, y + 70, 40, ink, 0); }
+        write(k, a.name, 240, y + 50, 36, ink, 0); write(k, a.about, 240, y + 91, 27, soft, 760);
+        String top, low; boolean call = false;
+        if (a.part >= 0) { top = a.state.isEmpty() ? T.t("Скачиваю ") + a.part + "%" : a.state; low = "Назад: отменить"; }
+        else if (!a.state.isEmpty()) { top = a.state; low = a.have == null ? "не установлено" : T.t("Стоит ") + a.have; }
+        else if (a.newer()) { call = true; top = T.t(a.have == null ? "Установить " : "Обновить до ") + a.news; low = (a.have == null ? T.t("не установлено") : T.t("Стоит ") + a.have) + ",  " + (a.size + 524288 >> 20) + T.t(" МБ"); }
+        else { top = a.have == null ? "не установлено" : T.t("Стоит ") + a.have; low = a.url != null ? "Последняя версия" : checking ? "Проверяю…" : "Не проверено"; }
+        write(k, top, 1788 - width(top, 32), y + 49, 32, call || a.part >= 0 ? ink : soft, 0); write(k, low, 1788 - width(low, 27), y + 91, 27, soft, 0);
+      }
+      App a = APPS[sel]; write(k, loading != null ? "Назад: отменить" : a.newer() && !a.bad ? "OK: скачать и установить.  Назад: настройки" : "OK: проверить ещё раз.  Назад: настройки", 96, 1040, 26, Home.GREY, 0);
+    }
+    void ok() { App a = APPS[sel]; if (loading != null) return; if (a.newer() && !a.bad) load(a); else if (!checking) check(); }
+    @Override public boolean onKeyDown(int k, KeyEvent e) {
+      if (PowerMenu.ok(k)) { if (e.getRepeatCount() == 0) down = true; return true; } int d = k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 0; if (d == 0) return super.onKeyDown(k, e);
+      sel = Math.max(0, Math.min(APPS.length - 1, sel + d)); invalidate(); return true;
+    }
+    @Override public boolean onKeyUp(int k, KeyEvent e) { if (!PowerMenu.ok(k)) return super.onKeyUp(k, e); if (down) { down = false; ok(); invalidate(); } return true; }
+    @Override public boolean onTouchEvent(MotionEvent e) { if (e.getAction() != MotionEvent.ACTION_UP) return true; float x = e.getX() * 1920 / getWidth(), y = e.getY() * 1080 / getHeight(); for (int i = 0; i < APPS.length; i++) { place(i); if (box.contains(x, y)) { sel = i; ok(); invalidate(); } } return true; }
+  }
+}

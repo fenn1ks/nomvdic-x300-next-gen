@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <item type="id" name="app_icon"/>
+  <item type="id" name="app_name"/>
+  <item type="id" name="app_snippet"/>
+  <item type="id" name="buttons_panel"/>
+  <item type="id" name="cancel_button"/>
+  <item type="id" name="center_explanation"/>
+  <item type="id" name="center_text"/>
+  <item type="id" name="device_manager_button"/>
+  <item type="id" name="divider"/>
+  <item type="id" name="done_button"/>
+  <item type="id" name="filler"/>
+  <item type="id" name="install_confirm_panel"/>
+  <item type="id" name="install_confirm_question"/>
+  <item type="id" name="launch_button"/>
+  <item type="id" name="leftSpacer"/>
+  <item type="id" name="message"/>
+  <item type="id" name="ok_button"/>
+  <item type="id" name="ok_panel"/>
+  <item type="id" name="pager"/>
+  <item type="id" name="progress_bar"/>
+  <item type="id" name="rightSpacer"/>
+  <item type="id" name="tabscontainer"/>
+  <item type="id" name="top_divider"/>
+  <item type="id" name="uninstall_holder"/>
+  <item type="id" name="uninstalling_scrollview"/>
+  <!-- Only to compile the layouts: same English texts as in the installer, its translations stay in use -->
+  <string name="cancel">Cancel</string>
+  <string name="done">Done</string>
+  <string name="install_confirm_question">Do you want to install this application? It will get access to:</string>
+  <string name="installing">Installing…</string>
+  <string name="launch">Open</string>
+  <string name="manage_device_administrators">Manage device administrators</string>
+  <string name="next">Next</string>
+  <string name="ok">OK</string>
+  <string name="uninstalling">Uninstalling…</string>
+</resources>

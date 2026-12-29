@@ -1,0 +1,97 @@
+# How to use X300 Next Gen
+
+[Українська версія](GUIDE.uk.md) · [Back to the main page](../README.md)
+
+Everything works with the arrows, OK and Back. The line at the bottom of each screen says what the buttons do there.
+
+## Home screen
+
+- **Open** an application: OK.
+- **Move** a tile: hold OK, use the arrows, press OK.
+- **Add or remove** a tile: open **All**, select the application, hold OK.
+- **Two rows, 9 applications**: Settings → System → Apps on the home screen.
+- **Broom** at the top right: closes applications in the background and shows how much memory was freed.
+- **Icon next to the broom**: the factory menu, if you ever need it.
+- Processor and memory load are shown at the top.
+
+## Background
+
+Settings → System → **Background**.
+
+- Ten drawn backgrounds and "No background". Select one and press OK.
+- Up from the first row: brightness of the background, three levels.
+- **Own picture**: press OK and choose a picture from the projector storage or a USB drive. It is copied, so the drive can be removed. To take another picture, press OK on it again.
+
+## Panel over a film
+
+Press the **Settings** button on the remote while watching. Up and down go through the icons, OK or left enters.
+
+| Section | What is there |
+|---|---|
+| Sound | Eight presets and five bands |
+| Picture | Mode, brightness, contrast, aspect ratio, HDR, 3D |
+| Memory | Running applications: OK switches, left closes, or close all in background |
+| More | Sleep timer, focus, monitor |
+
+Below them: sources, files, Wi-Fi, Bluetooth and settings. Press the Settings button again to close the panel.
+
+## Sound
+
+The **Sound** icon on the home screen.
+
+- **Movie +** and **Music +**: improved factory modes. **Clear**, **Punch**, **Rich**: three presets tuned by measurements and by ear.
+- **Movie, factory** and **Music, factory**: the sound as it was.
+- OK turns a preset on. Down opens the bands: 100 Hz, 500 Hz, 1500 Hz, 5 kHz, 10 kHz, up to 5 dB each way. Hold OK to restore the defaults.
+
+## Updating applications
+
+Settings → System → **App updates**.
+
+1. The list shows the installed and the new version.
+2. Press OK on an application: it is downloaded and checked.
+3. The Android window asks to confirm the installation.
+
+The screen itself is the first line in the list. If an application is not installed, OK installs it. TV Bro stays at 1.8.6, the last version for Android 6.
+
+## Files
+
+- Open: films, music, pictures and APK files. Hold OK: copy, move, paste, delete.
+- **Network computers**: folders shared by Windows. Enter the user name and the Windows password (not the PIN). Films play directly from the computer, without copying. An APK from the computer can be installed at once.
+- Hold OK on a computer to change the password or to forget it.
+
+## Debugging: the developer section
+
+Settings → **Debugging**.
+
+| Line | What it does |
+|---|---|
+| Debugging (ADB) | Turns the connection from a computer on and off |
+| Address for a computer | Ready address for `adb connect` |
+| Install from unknown sources | Allows installing APK files |
+| Monitor on top of everything | Processor load, its temperature and memory over any application, in any corner |
+| Developer options | The original Android menu |
+| Apps: stop, uninstall | The original Android list |
+
+Turn ADB off when you do not need it.
+
+## Power and remote
+
+Settings → **Power, remote**: lamp light (full, eco, battery saver), auto power off, sleep timer from 30 minutes to 12 hours, high altitude mode, turning on when power is supplied, pairing the remote over Bluetooth.
+
+**Remote over Bluetooth.** Choose the line, then hold Settings and Back on the remote together for about 3 seconds and keep it near the projector. After that you do not need to aim it. Infrared keeps working too.
+
+The power button opens a menu: power off, turn the screen off (sound keeps playing), restart, Bluetooth speaker.
+
+One minute before the sleep timer ends, a window appears: any button keeps the projector on.
+
+## Bluetooth speaker
+
+Power button → **Bluetooth speaker**, then choose the projector on the phone. The screen turns off by itself, the arrows adjust the sound, Back exits.
+
+## Keyboard
+
+It opens by itself in any text field. It is made for the arrows and OK, a mouse is not needed. Hold OK for a capital letter; hold OK on Delete to erase everything. The Search, Go or Done key finishes the input. Languages: Settings → System → **Keyboard languages**.
+
+## Language
+
+Settings → System → **Язык / Мова / Language**, the first line. It changes the language of the whole system: English, Ukrainian, Russian.

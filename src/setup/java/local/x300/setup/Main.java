@@ -1,0 +1,101 @@
+package local.x300.setup;
+
+import android.app.Activity;
+import android.content.*;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.*;
+import android.net.*;
+import android.os.*;
+import android.provider.Settings;
+import android.util.TypedValue;
+import android.view.*;
+import android.widget.*;
+import java.net.Inet4Address;
+import java.util.*;
+
+/** The screen of the installer. Three views: how to turn on debugging, what to install, how it goes. */
+public class Main extends Activity {
+  private static final int LIGHT = 0xFFF1EEE6, GREY = 0xFFA9A69F, GREEN = 0xFF9BE3A8, RED = 0xFFFFA59B, INK = 0xFF121212;
+  private final Handler ui = new Handler(Looper.getMainLooper()); private final Runnable tick = new Runnable() { public void run() { show(); ui.postDelayed(this, 500); } };
+  private LinearLayout box; private TextView state; private String now = ""; private boolean system = true, look = true, sure; private final Set<Net.App> apps = new LinkedHashSet<>(Arrays.asList(Net.APPS));
+  private static String t(String en, String uk, String ru) { return Work.t(en, uk, ru); }
+
+  @Override protected void onCreate(Bundle b) {
+    super.onCreate(b); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(96, 48, 96, 32); box.setBackgroundColor(0xFF060607); setContentView(box);
+  }
+  @Override protected void onResume() { super.onResume(); tick.run(); }
+  @Override protected void onPause() { ui.removeCallbacks(tick); super.onPause(); }
+  @Override protected void onDestroy() { if (!Work.busy) Work.close(); super.onDestroy(); }
+  @Override public void onBackPressed() { if (Work.busy) return; if (Work.done) { Work.done = false; Work.close(); return; } super.onBackPressed(); }
+
+  private boolean adb() { return Settings.Global.getInt(getContentResolver(), Settings.Global.ADB_ENABLED, 0) == 1; }
+  /** Draws another view only when it is time for it, otherwise just refreshes the texts. */
+  private void show() {
+    String want = Work.busy ? "run" : Work.done ? "end" : adb() ? "choose" : "debug";
+    if (!want.equals(now)) { now = want; sure = false; box.removeAllViews(); add(text("X300 Next Gen", 48, LIGHT), 0); state = text("", 28, GREY); add(state, 14); if (want.equals("debug")) debug(); else if (want.equals("choose")) choose(); else steps(); }
+    if (want.equals("debug") || want.equals("choose")) {
+      String a = address(); boolean on = adb(); state.setTextColor(on && a != null ? GREEN : LIGHT);
+      state.setText(t("Debugging: ", "Налагодження: ", "Отладка: ") + (on ? t("ON", "УВІМКНЕНО", "ВКЛЮЧЕНА") : t("off", "вимкнено", "выключена")) + "     " + (a == null ? t("no network, connect to Wi-Fi", "немає мережі, під’єднайтеся до Wi-Fi", "нет сети, подключитесь к Wi-Fi") : t("address for a computer: ", "адреса для комп’ютера: ", "адрес для компьютера: ") + a));
+    } else progress();
+  }
+
+  private void debug() {
+    note(t("The installer needs debugging (ADB). Turn it on once:", "Встановлювачу потрібне налагодження (ADB). Увімкніть його один раз:", "Установщику нужна отладка (ADB). Включите её один раз:"));
+    View first = button(box, t("1. About: press OK on \"Build\" 7 times", "1. Про пристрій: натисніть OK на «Збірка» 7 разів", "1. Об устройстве: нажмите OK на «Сборка» 7 раз"), () -> open(Settings.ACTION_DEVICE_INFO_SETTINGS));
+    button(box, t("2. Developer options: turn on debugging", "2. Для розробників: увімкніть налагодження", "2. Для разработчиков: включите отладку"), () -> open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
+    button(box, t("All Android settings", "Усі налаштування Android", "Все настройки Android"), () -> open(Settings.ACTION_SETTINGS));
+    note(t("Then come back here with the Back button.", "Потім поверніться сюди кнопкою «Назад».", "Потом вернитесь сюда кнопкой «Назад».")); first.requestFocus();
+  }
+  private void open(String a) { try { startActivity(new Intent(a)); } catch (Exception e) { Toast.makeText(this, t("This screen did not open", "Цей екран не відкрився", "Этот экран не открылся"), Toast.LENGTH_LONG).show(); } }
+
+  private void choose() {
+    note(t("Unofficial, at your own risk. Keep the projector on mains power. OK turns an item on or off.", "Неофіційно, на власний ризик. Тримайте проєктор увімкненим у розетку. OK вмикає або вимикає пункт.", "Неофициально, на свой риск. Держите проектор включённым в розетку. OK включает или выключает пункт."));
+    TextView[] s = new TextView[2];
+    s[0] = button(box, "", () -> { system = !system; s[0].setText(mark(system) + sys()); }); s[0].setText(mark(system) + sys());
+    s[1] = button(box, "", () -> { look = !look; s[1].setText(mark(look) + win()); }); s[1].setText(mark(look) + win());
+    LinearLayout row = null; int i = 0;
+    for (Net.App a : Net.APPS) {
+      if (i++ % 3 == 0) { row = new LinearLayout(this); add(row, 12); }
+      TextView[] v = new TextView[1]; v[0] = button(row, "", () -> { if (Work.has(this, a.pkg)) return; if (!apps.remove(a)) apps.add(a); v[0].setText(mark(apps.contains(a)) + a.name); });
+      boolean has = Work.has(this, a.pkg); v[0].setText(has ? a.name + t(": already there", ": вже є", ": уже есть") : mark(apps.contains(a)) + a.name); v[0].setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1)); if (i % 3 != 1) ((LinearLayout.LayoutParams) v[0].getLayoutParams()).leftMargin = 12;
+    }
+    View go = button(box, t("INSTALL", "ВСТАНОВИТИ", "УСТАНОВИТЬ"), () -> { List<Net.App> l = new ArrayList<>(); for (Net.App a : Net.APPS) if (apps.contains(a) && !Work.has(this, a.pkg)) l.add(a); Work.install(this, system, l, look); show(); });
+    TextView[] u = new TextView[1];
+    u[0] = button(box, t("Remove everything and return the stock screen", "Видалити все й повернути заводський екран", "Удалить всё и вернуть заводской экран"), () -> { if (sure) { Work.remove(this); show(); } else { sure = true; u[0].setText(t("Press OK again to remove", "Натисніть OK ще раз, щоб видалити", "Нажмите OK ещё раз, чтобы удалить")); } });
+    note(t("Applications are downloaded from the GitHub pages of their authors. Stock files are kept, so everything can be returned.", "Застосунки завантажуються зі сторінок авторів на GitHub. Заводські файли зберігаються, тож усе можна повернути.", "Приложения скачиваются со страниц авторов на GitHub. Заводские файлы сохраняются, всё можно вернуть.")); go.requestFocus();
+  }
+  private static String mark(boolean on) { return on ? "☑  " : "☐  "; }
+  private static String sys() { return t("Fresh certificates, WebView and memory (recommended, up to 90 MB)", "Свіжі сертифікати, WebView і пам’ять (рекомендовано, до 90 МБ)", "Свежие сертификаты, WebView и память (рекомендуется, до 90 МБ)"); }
+  private static String win() { return t("Volume bar, install window, \"no signal\" plate", "Шкала гучності, вікно встановлення, «Немає сигналу»", "Шкала громкости, окно установки, «Нет сигнала»"); }
+
+  private TextView[] lines;
+  private void steps() {
+    List<Work.Step> l = Work.steps; lines = new TextView[l.size()]; for (int i = 0; i < lines.length; i++) add(lines[i] = text("", 30, LIGHT), 12); if (!Work.done) return;
+    View first = null; if (!Work.danger && l.get(1).state == Work.OK) first = button(box, t("Restart the projector", "Перезавантажити проєктор", "Перезагрузить проектор"), Work::restart);
+    View back = button(box, t("Back", "Назад", "Назад"), this::onBackPressed); (first == null ? back : first).requestFocus();
+  }
+  private void progress() {
+    List<Work.Step> l = Work.steps; if (lines == null || lines.length != l.size()) return;
+    for (int i = 0; i < lines.length; i++) { Work.Step s = l.get(i); int c = s.state; lines[i].setText((c == Work.OK ? "✓  " : c == Work.FAIL ? "✕  " : c == Work.SKIP ? "–  " : c == Work.RUN ? "▸  " : "·  ") + s.name + (s.note.isEmpty() ? "" : ":  " + s.note)); lines[i].setTextColor(c == Work.OK ? GREEN : c == Work.FAIL ? RED : c == Work.RUN ? LIGHT : GREY); }
+    state.setTextColor(LIGHT);
+    state.setText(!Work.done ? t("Working, up to 15 minutes. Do not switch the projector off.", "Триває робота, до 15 хвилин. Не вимикайте проєктор.", "Идёт работа, до 15 минут. Не выключайте проектор.")
+      : Work.danger ? t("The stock system files were not fully returned. Do NOT restart: go back and choose removal again.", "Заводські файли повернуто не повністю. НЕ перезавантажуйте: поверніться й запустіть видалення ще раз.", "Заводские файлы возвращены не полностью. НЕ перезагружайте: вернитесь и запустите удаление ещё раз.")
+      : Work.good ? t("Done. Restart the projector to finish. This application can be removed afterwards.", "Готово. Перезавантажте проєктор, щоб завершити. Потім цей застосунок можна видалити.", "Готово. Перезагрузите проектор, чтобы закончить. Потом это приложение можно удалить.")
+      : t("Not everything was done, see the lines with ✕. You can start again.", "Зроблено не все, дивіться рядки з ✕. Можна запустити ще раз.", "Сделано не всё, смотрите строки с ✕. Можно запустить ещё раз."));
+  }
+
+  private String address() {
+    ConnectivityManager m = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE); LinkProperties p = m.getActiveNetwork() == null ? null : m.getLinkProperties(m.getActiveNetwork());
+    if (p != null) for (LinkAddress l : p.getLinkAddresses()) if (l.getAddress() instanceof Inet4Address) return l.getAddress().getHostAddress(); return null;
+  }
+  private TextView text(String s, int px, int color) { TextView v = new TextView(this); v.setText(s); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, px); v.setTextColor(color); v.setLineSpacing(6, 1); return v; }
+  private void add(View v, int top) { LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.topMargin = top; box.addView(v, p); }
+  private void note(String s) { add(text(s, 26, GREY), 22); }
+  private static Drawable plate(int c) { GradientDrawable d = new GradientDrawable(); d.setColor(c); d.setCornerRadius(16); return d; }
+  private TextView button(LinearLayout to, String s, Runnable r) {
+    TextView v = text(s, 32, 0); v.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}}, new int[]{INK, LIGHT}));
+    StateListDrawable d = new StateListDrawable(); d.addState(new int[]{android.R.attr.state_focused}, plate(LIGHT)); d.addState(new int[0], plate(0xFF151617)); v.setBackground(d);
+    v.setPadding(32, 22, 32, 22); v.setFocusable(true); v.setClickable(true); v.setOnClickListener(x -> r.run()); LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.topMargin = to == box ? 12 : 0; to.addView(v, p); return v;
+  }
+}

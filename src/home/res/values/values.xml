@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">New screen</string>
+  <string name="keys">Keyboard for the remote</string>
+  <style name="Home" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+    <item name="android:windowBackground">@color/bg</item>
+    <item name="android:windowAnimationStyle">@null</item>
+  </style>
+  <color name="bg">#FF08090A</color>
+</resources>

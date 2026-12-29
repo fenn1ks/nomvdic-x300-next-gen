@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOMVDIC X300 projector: new home screen, apps and settings | X300 Next Gen</title>
+<meta name="description" content="Free unofficial interface for the NOMVDIC X300 projector (Android 6): fast home screen, sound presets, Bluetooth remote, app updates without Google Play. Новий інтерфейс для проєктора NOMVDIC X300 українською.">
+<meta name="author" content="fenn1ks">
+<link rel="canonical" href="https://fenn1ks.github.io/nomvdic-x300-next-gen/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fenn1ks.github.io/nomvdic-x300-next-gen/">
+<meta property="og:title" content="NOMVDIC X300 Next Gen: new interface for the projector">
+<meta property="og:description" content="A light home screen for the NOMVDIC X300 projector, made for the remote control. Free and open.">
+<meta property="og:image" content="https://fenn1ks.github.io/nomvdic-x300-next-gen/home.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"X300 Next Gen for NOMVDIC X300","alternateName":"NOMVDIC X300 Next Gen","description":"Unofficial home screen and settings for the NOMVDIC X300 projector with Android 6.","operatingSystem":"Android 6.0","applicationCategory":"UtilitiesApplication","softwareVersion":"3.31","inLanguage":["en","uk"],"url":"https://fenn1ks.github.io/nomvdic-x300-next-gen/","downloadUrl":"https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest","image":"https://fenn1ks.github.io/nomvdic-x300-next-gen/home.jpg","author":{"@type":"Person","name":"fenn1ks","url":"https://github.com/fenn1ks"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<style>
+  :root { --bg: #060607; --plate: #151617; --line: #2a2b2d; --light: #f1eee6; --soft: #b3afa6; --ink: #121212; --lamp: #ffd48a; }
+  * { box-sizing: border-box; margin: 0; }
+  html { scroll-behavior: smooth; color-scheme: dark; }
+  body { background: var(--bg); color: var(--light); font: 18px/1.6 Roboto, "Segoe UI", system-ui, sans-serif; }
+  html[lang=en] [lang=uk], html[lang=uk] [lang=en] { display: none; }
+  .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
+  header b { font-weight: 500; letter-spacing: .02em; }
+  a { color: var(--light); text-underline-offset: 4px; }
+  :focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+  .lang button { background: none; border: 0; color: var(--soft); font: inherit; padding: 8px 12px; border-radius: 10px; cursor: pointer; }
+  .lang button[aria-pressed=true] { background: var(--plate); color: var(--light); }
+  h1 { font-size: clamp(38px, 6.4vw, 76px); line-height: 1.05; font-weight: 500; letter-spacing: -.025em; max-width: 17ch; margin: 44px 0 22px; text-wrap: balance; }
+  h2 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.15; font-weight: 500; letter-spacing: -.015em; margin-bottom: 18px; text-wrap: balance; }
+  h3 { font-size: 21px; font-weight: 500; margin-bottom: 6px; }
+  p { max-width: 64ch; } .soft { color: var(--soft); }
+  section { padding: 72px 0; border-top: 1px solid var(--line); }
+  .hero { padding: 0 0 72px; border: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; margin: 30px 0 48px; }
+  .btn { display: inline-block; padding: 15px 26px; border-radius: 14px; background: var(--plate); text-decoration: none; font-weight: 500; }
+  .btn:hover { background: #222426; } .btn.main { background: var(--light); color: var(--ink); } .btn.main:hover { background: #fff; }
+  img, video { display: block; width: 100%; height: auto; border-radius: 14px; }
+  .hero video { box-shadow: 0 0 140px rgba(255, 212, 138, .13); }
+  table { border-collapse: collapse; width: 100%; margin-top: 26px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 15px 16px 15px 0; border-bottom: 1px solid var(--line); font-weight: 400; vertical-align: baseline; }
+  thead th { color: var(--soft); font-size: 16px; } td:last-child { font-size: 24px; font-weight: 500; white-space: nowrap; } td:nth-child(2) { color: var(--soft); white-space: nowrap; }
+  .list { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 34px 44px; margin-top: 34px; } .list p { color: var(--soft); font-size: 17px; }
+  .grid { margin-top: 44px; }
+  ol { padding-left: 24px; max-width: 64ch; } li { margin: 9px 0; padding-left: 6px; }
+  .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin: 30px 0; } .ways > div { background: var(--plate); border-radius: 18px; padding: 28px; }
+  .top { display: flex; align-items: center; gap: 10px; } .heart { white-space: nowrap; text-decoration: none; color: var(--lamp); padding: 8px 14px; border: 1px solid rgba(255, 212, 138, .4); border-radius: 10px; } .heart:hover { background: rgba(255, 212, 138, .12); }
+  .btn.warm { background: var(--lamp); color: var(--ink); } .btn.warm:hover { background: #ffe2ae; }
+  .strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 30px; margin-top: 48px; padding: 24px 28px; border-radius: 18px; background: var(--plate); } .strip p { font-size: 20px; }
+  .thanks { padding: clamp(30px, 6vw, 68px); border-radius: 26px; border: 1px solid rgba(255, 212, 138, .32); background: radial-gradient(120% 150% at 100% 0, rgba(255, 212, 138, .24), rgba(255, 212, 138, .05) 48%, transparent 75%), var(--plate); }
+  .thanks h2 { font-size: clamp(32px, 4.6vw, 54px); } .thanks p { font-size: 20px; margin-bottom: 12px; } .thanks .row { margin: 30px 0 0; } .thanks .btn { font-size: 20px; padding: 18px 32px; } .thanks .btn.plain { background: #242628; } .thanks .btn.plain:hover { background: #303235; }
+  [hidden] { display: none !important; }
+  footer { border-top: 1px solid var(--line); padding: 34px 0 60px; color: var(--soft); font-size: 16px; } footer p { max-width: 90ch; }
+  .wide { overflow-x: auto; }
+  @media (max-width: 720px) { header { flex-direction: column; align-items: flex-start; gap: 12px; } .top { flex-wrap: wrap; } .top button, .top .heart { font-size: 16px; } }
+  @media (max-width: 560px) { td:last-child { font-size: 18px; } td, th { padding-right: 10px; } td:nth-child(2), td:last-child { white-space: normal; } section { padding: 52px 0; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><b>NOMVDIC X300 Next Gen</b><div class="top"><a class="heart" href="#support">♥ <span lang="en">Support</span><span lang="uk">Підтримати</span></a><div class="lang"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="uk" aria-pressed="false">Українська</button></div></div></header>
+
+  <main>
+  <section class="hero">
+    <h1><span lang="en">NOMVDIC X300, made for the remote</span><span lang="uk">NOMVDIC X300, зручний із пультом</span></h1>
+    <p class="soft"><span lang="en">A light home screen for the NOMVDIC X300 projector with Android 6. It replaces the factory one, and everything can be returned.</span><span lang="uk">Легкий головний екран для проєктора NOMVDIC X300 з Android 6. Він замінює заводський, і все можна повернути назад.</span></p>
+    <div class="row">
+      <a class="btn main" href="https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest"><span lang="en">Download</span><span lang="uk">Завантажити</span></a>
+      <a class="btn warm" href="#support">♥ <span lang="en">Support the author</span><span lang="uk">Підтримати автора</span></a>
+    </div>
+    <span lang="en"><video controls preload="none" poster="home.jpg" src="new.mp4" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" poster="home.jpg" src="new.uk.mp4" width="1920" height="1080"></video></span>
+  </section>
+
+  <section>
+    <h2><span lang="en">NOMVDIC X300 before and after, measured</span><span lang="uk">NOMVDIC X300: заміри до і після</span></h2>
+    <p class="soft"><span lang="en">The same script, five runs each after a restart. These are the medians.</span><span lang="uk">Та сама програма, по п’ять разів після перезавантаження. Це медіани.</span></p>
+    <div class="wide"><table>
+      <thead><tr><th></th><th><span lang="en">Factory</span><span lang="uk">Заводський</span></th><th>Next Gen</th></tr></thead>
+      <tbody>
+        <tr><th><span lang="en">Late frames while moving the focus</span><span lang="uk">Кадри із затримкою під час руху виділення</span></th><td>93%</td><td>5%</td></tr>
+        <tr><th><span lang="en">Processor while nothing happens, of one core</span><span lang="uk">Процесор, коли нічого не відбувається, від одного ядра</span></th><td>≈ 40%</td><td>≈ <span lang="en">0.2%</span><span lang="uk">0,2%</span></td></tr>
+        <tr><th><span lang="en">Memory</span><span lang="uk">Пам’ять</span></th><td>28 <span lang="en">MB</span><span lang="uk">МБ</span></td><td>12 <span lang="en">MB</span><span lang="uk">МБ</span></td></tr>
+        <tr><th><span lang="en">Return to the home screen</span><span lang="uk">Повернення на головний екран</span></th><td>86 <span lang="en">ms</span><span lang="uk">мс</span></td><td>77 <span lang="en">ms</span><span lang="uk">мс</span></td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2><span lang="en">What changes on the sofa</span><span lang="uk">Що зміниться на дивані</span></h2>
+    <div class="list">
+      <div><h3><span lang="en">Settings over the film</span><span lang="uk">Налаштування поверх фільму</span></h3><p><span lang="en">The Settings button opens a side panel: sound, picture, memory, sleep timer.</span><span lang="uk">Кнопка «Налаштування» відкриває бічну панель: звук, зображення, пам’ять, таймер сну.</span></p></div>
+      <div><h3><span lang="en">No more aiming the remote</span><span lang="uk">Пульт не треба спрямовувати</span></h3><p><span lang="en">Pair it over Bluetooth once, and it works from any position.</span><span lang="uk">Під’єднайте його через Bluetooth один раз, і він працюватиме з будь-якого положення.</span></p></div>
+      <div><h3><span lang="en">Eight sound presets</span><span lang="uk">Вісім пресетів звуку</span></h3><p><span lang="en">Five of our own, with a visual five-band equalizer in each.</span><span lang="uk">П’ять із них власні, у кожному наочний еквалайзер на п’ять смуг.</span></p></div>
+      <div><h3><span lang="en">A keyboard for arrows and OK</span><span lang="uk">Клавіатура для стрілок та OK</span></h3><p><span lang="en">English, Ukrainian, Russian. No mouse needed.</span><span lang="uk">Українська, англійська, російська. Миша не потрібна.</span></p></div>
+      <div><h3><span lang="en">Films from your computer</span><span lang="uk">Фільми з комп’ютера</span></h3><p><span lang="en">They play from a shared Windows folder without copying.</span><span lang="uk">Грають зі спільної папки Windows без копіювання.</span></p></div>
+      <div><h3><span lang="en">Updates without Google Play</span><span lang="uk">Оновлення без Google Play</span></h3><p><span lang="en">Several applications are updated from one screen, from the pages of their authors.</span><span lang="uk">Кілька застосунків оновлюються з одного екрана, зі сторінок їхніх авторів.</span></p></div>
+    </div>
+    <span lang="en"><img class="grid" src="features.jpg" alt="NOMVDIC X300 projector: screens of the new interface" loading="lazy"></span><span lang="uk"><img class="grid" src="features.uk.jpg" alt="Проєктор NOMVDIC X300: екрани нового інтерфейсу" loading="lazy"></span>
+  </section>
+
+  <section>
+    <h2><span lang="en">Before and after</span><span lang="uk">Було і стало</span></h2>
+    <span lang="en"><img src="before-after.jpg" alt="NOMVDIC X300 factory screens next to the new ones" loading="lazy"></span><span lang="uk"><img src="before-after.uk.jpg" alt="Заводські екрани NOMVDIC X300 поруч із новими" loading="lazy"></span>
+    <p class="soft" style="margin:34px 0 14px"><span lang="en">The factory interface in motion, for comparison. It has no Ukrainian.</span><span lang="uk">Заводський інтерфейс у русі, для порівняння. Української в ньому немає.</span></p>
+    <video controls preload="none" src="factory.mp4" poster="factory.jpg" width="1920" height="1080"></video>
+    <div class="strip"><p><span lang="en">Like the difference? Help the next version appear.</span><span lang="uk">Подобається різниця? Допоможіть з’явитися наступній версії.</span></p><a class="btn warm" href="#support">♥ <span lang="en">Support the project</span><span lang="uk">Підтримати проєкт</span></a></div>
+  </section>
+
+  <section id="install">
+    <h2><span lang="en">Two ways to install on the NOMVDIC X300</span><span lang="uk">Два способи встановити на NOMVDIC X300</span></h2>
+    <div class="ways">
+      <div><h3><span lang="en">USB drive, no computer</span><span lang="uk">Флешка, без комп’ютера</span></h3><ol>
+        <li><span lang="en">Copy <b>X300Setup.apk</b> to a drive and open it on the projector.</span><span lang="uk">Скопіюйте <b>X300Setup.apk</b> на флешку й відкрийте на проєкторі.</span></li>
+        <li><span lang="en">Turn on debugging: the application shows where.</span><span lang="uk">Увімкніть налагодження: застосунок покаже де.</span></li>
+        <li><span lang="en">Choose what to install and press OK.</span><span lang="uk">Виберіть, що встановити, і натисніть OK.</span></li></ol></div>
+      <div><h3><span lang="en">Windows computer</span><span lang="uk">Комп’ютер із Windows</span></h3><ol>
+        <li><span lang="en">Download the repository and unpack it.</span><span lang="uk">Завантажте репозиторій і розпакуйте.</span></li>
+        <li><span lang="en">Start <b>install.bat</b> and type the address of the projector.</span><span lang="uk">Запустіть <b>install.bat</b> і введіть адресу проєктора.</span></li>
+        <li><span lang="en">Answer the questions.</span><span lang="uk">Дайте відповіді на запитання.</span></li></ol></div>
+    </div>
+    <p><span lang="en"><a href="https://github.com/fenn1ks/nomvdic-x300-next-gen#readme">Full instructions</a> and the <a href="https://github.com/fenn1ks/nomvdic-x300-next-gen/blob/main/docs/GUIDE.md">user guide</a>.</span><span lang="uk"><a href="https://github.com/fenn1ks/nomvdic-x300-next-gen/blob/main/README.uk.md">Повна інструкція</a> та <a href="https://github.com/fenn1ks/nomvdic-x300-next-gen/blob/main/docs/GUIDE.uk.md">посібник</a>.</span></p>
+  </section>
+
+  <section id="support">
+    <div class="thanks">
+      <h2><span lang="en">Your old projector feels new again?</span><span lang="uk">Ваш проєктор знову як новий?</span></h2>
+      <p><span lang="en">X300 Next Gen is free, open and has no advertising. A twelve-band equalizer with new sound presets is planned next.</span><span lang="uk">X300 Next Gen безкоштовний, відкритий і без реклами. Далі в планах еквалайзер на дванадцять смуг і нові пресети звуку.</span></p>
+      <p class="soft" id="gift" hidden><span lang="en">If it made your evenings better, buy the author a coffee. Any amount is a real thank you.</span><span lang="uk">Якщо вечори стали приємнішими, пригостіть автора кавою. Будь-яка сума для нього справжнє «дякую».</span></p>
+      <p class="soft"><span lang="en">A star on GitHub is free and helps other owners find the project.</span><span lang="uk">Зірочка на GitHub нічого не коштує й допомагає іншим власникам знайти проєкт.</span></p>
+      <div class="row" id="ways"><a class="btn plain" href="https://github.com/fenn1ks/nomvdic-x300-next-gen">★ <span lang="en">Star on GitHub</span><span lang="uk">Зірочка на GitHub</span></a></div>
+    </div>
+  </section>
+  </main>
+
+  <footer><p><span lang="en">Unofficial project by <a href="https://github.com/fenn1ks">fenn1ks</a>. Not made, approved or supported by NOMVDIC or ViewSonic. Use it at your own risk: it may affect the warranty. Names belong to their owners.</span><span lang="uk">Неофіційний проєкт, автор <a href="https://github.com/fenn1ks">fenn1ks</a>. NOMVDIC і ViewSonic його не створювали, не схвалювали й не підтримують. Встановлюєте на власний ризик: він може вплинути на гарантію. Назви належать їхнім власникам.</span></p></footer>
+</div>
+<script>
+  // Links for donations: put the address between the quotes. A button appears only when there is an address.
+  const SUPPORT = [
+    ["", "Monobank", "Банка Monobank"],
+    ["", "Buy Me a Coffee", "Buy Me a Coffee"],
+    ["", "Ko-fi", "Ko-fi"]
+  ];
+  const ways = document.getElementById("ways");
+  for (const [url, en, uk] of SUPPORT.slice().reverse()) {
+    if (!url.startsWith("https://")) continue;
+    const a = document.createElement("a"); a.className = "btn warm"; a.href = url; a.rel = "noopener";
+    for (const [l, s] of [["en", en], ["uk", uk]]) { const t = document.createElement("span"); t.lang = l; t.textContent = s; a.append(t); }
+    ways.prepend(a); document.getElementById("gift").hidden = false;
+  }
+  const set = l => { document.documentElement.lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); };
+  document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { set(b.dataset.lang); try { localStorage.lang = b.dataset.lang; } catch (e) {} });
+  let saved; try { saved = localStorage.lang; } catch (e) {}
+  set(saved === "uk" || saved === "en" ? saved : navigator.language.startsWith("uk") ? "uk" : "en");
+</script>
+</body>
+</html>

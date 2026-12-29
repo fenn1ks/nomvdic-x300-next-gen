@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.x300.home" android:versionCode="34" android:versionName="3.31">
+  <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="23"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.INTERNET"/>
+  <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+  <uses-permission android:name="com.mstar.android.permissionn.ACCESS_TV_DATA"/>
+  <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+  <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
+  <uses-feature android:name="android.software.leanback" android:required="false"/>
+  <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
+  <uses-permission android:name="android.permission.CHANGE_CONFIGURATION"/>
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+  <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES"/>
+  <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+  <uses-permission android:name="android.permission.BLUETOOTH"/>
+  <uses-permission android:name="android.permission.BLUETOOTH_ADMIN"/>
+  <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <application android:label="@string/app" android:icon="@drawable/app" android:allowBackup="false" android:theme="@style/Home">
+    <activity android:name=".Home" android:exported="true" android:launchMode="singleTask" android:screenOrientation="landscape"
+        android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+        <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+      </intent-filter>
+    </activity>
+    <!-- Off until the user agrees to replace the stock home screen: pm enable local.x300.home/.AsHome -->
+    <activity-alias android:name=".AsHome" android:targetActivity=".Home" android:enabled="false" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.HOME"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+    </activity-alias>
+    <receiver android:name=".PowerReceiver" android:exported="true">
+      <intent-filter><action android:name="com.proj.proj.battery.mode"/></intent-filter>
+    </receiver>
+    <receiver android:name=".ClockGuard" android:exported="true">
+      <intent-filter><action android:name="android.intent.action.TIME_SET"/><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+    </receiver>
+    <activity android:name=".Files" android:label="@string/app" android:exported="false" android:launchMode="singleTask" android:taskAffinity="local.x300.files" android:excludeFromRecents="true" android:screenOrientation="landscape" android:windowSoftInputMode="adjustNothing"
+        android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
+    <activity android:name=".Backs" android:label="@string/app" android:exported="false" android:screenOrientation="landscape"
+        android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
+    <activity android:name=".Updates" android:label="@string/app" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape"
+        android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
+    <activity android:name=".Net" android:label="@string/app" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape" android:windowSoftInputMode="adjustNothing"
+        android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
+    <activity android:name=".Remote" android:label="@string/app" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape"
+        android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
+    <activity android:name=".Speaker" android:label="@string/app" android:exported="false" android:launchMode="singleTask" android:taskAffinity="local.x300.speaker" android:excludeFromRecents="true" android:screenOrientation="landscape"
+        android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
+    <receiver android:name=".SleepTimer" android:exported="false"/>
+    <service android:name=".FileWork" android:exported="false"/>
+    <service android:name=".PcPlay" android:exported="false"/>
+    <receiver android:name=".KeyWindows" android:exported="true">
+      <intent-filter><action android:name="com.proj.hobby.source.select.view"/><action android:name="com.proj.hobby.focus.key"/><action android:name="com.proj.hobby.settingAudioMode"/></intent-filter>
+    </receiver>
+    <receiver android:name=".PhoneSound" android:exported="true">
+      <intent-filter><action android:name="android.bluetooth.a2dp-sink.profile.action.PLAYING_STATE_CHANGED"/><action android:name="android.bluetooth.a2dp-sink.profile.action.CONNECTION_STATE_CHANGED"/></intent-filter>
+    </receiver>
+    <receiver android:name=".PowerMenu" android:exported="true">
+      <intent-filter><action android:name="com.proj.Finish"/></intent-filter>
+    </receiver>
+    <service android:name=".Monitor" android:exported="false"/>
+    <service android:name=".Keys" android:label="@string/keys" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
+      <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
+      <meta-data android:name="android.view.im" android:resource="@xml/keys"/>
+    </service>
+  </application>
+</manifest>

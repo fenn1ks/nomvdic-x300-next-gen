@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <item type="id" name="linearlayout_power_dialog"/>
+  <item type="id" name="power_turn_off"/>
+  <item type="id" name="text_turn_off"/>
+  <item type="id" name="power_restart"/>
+  <item type="id" name="text_restart"/>
+  <item type="id" name="power_bluetooth_speaker"/>
+  <item type="id" name="text_bluetooth_speaker"/>
+  <item type="id" name="power_turn_light_source_off"/>
+  <item type="id" name="text_turn_light_source_off"/>
+  <item type="id" name="wrapper_seekbar_indicator"/>
+  <item type="id" name="img_seekbar_indicator"/>
+  <item type="id" name="txt_seekbar_indicated_progress"/>
+  <item type="id" name="seekbar"/>
+  <item type="id" name="volume_dialog_row"/>
+  <item type="id" name="volume_row_header"/>
+  <item type="id" name="volume_row_icon"/>
+  <item type="id" name="volume_value"/>
+  <item type="id" name="volume_row_slider"/>
+  <item type="id" name="volume_settings_button"/>
+  <item type="id" name="volume_layout1"/>
+  <item type="id" name="audio_volume_seekbar"/>
+  <!-- Only to compile the layout: translations of SystemUI stay in use -->
+  <string name="power_turn_off">Turn Off</string><string name="power_restart">Restart</string><string name="power_bluetooth_speaker">Bluetooth Speaker Mode</string><string name="power_turn_light_source_off">Turn Light Source Off</string>
+</resources>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every id of the original stays: the code of the installer looks for all of them. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+  <TextView android:id="@id/install_confirm_question" android:textColor="#FFD9D5CB" android:textSize="34px" android:lineSpacingExtra="8px" android:fontFamily="sans-serif" android:text="@string/install_confirm_question" android:maxLines="5" android:ellipsize="end" android:layout_marginTop="12px" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+  <ImageView android:id="@id/divider" android:visibility="gone" android:layout_width="match_parent" android:layout_height="1px"/>
+  <FrameLayout android:id="@id/filler" android:visibility="gone" android:layout_width="match_parent" android:layout_height="0px" android:layout_weight="1"/>
+  <TabHost android:id="@android:id/tabhost" android:layout_width="match_parent" android:layout_height="0px" android:layout_weight="1">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="match_parent">
+      <HorizontalScrollView android:id="@id/tabscontainer" android:scrollbars="none" android:fillViewport="true" android:layout_width="match_parent" android:layout_height="wrap_content">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+          <TabWidget android:id="@android:id/tabs" android:orientation="horizontal" android:layout_gravity="center" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        </FrameLayout>
+      </HorizontalScrollView>
+      <FrameLayout android:id="@android:id/tabcontent" android:layout_width="0px" android:layout_height="0px" android:layout_weight="0"/>
+      <android.support.v4.view.ViewPager android:id="@id/pager" android:layout_width="match_parent" android:layout_height="0px" android:layout_weight="1"/>
+    </LinearLayout>
+  </TabHost>
+  <!-- Right to left, so that Install is the first child and gets the focus -->
+  <LinearLayout android:layoutDirection="rtl" android:orientation="horizontal" android:layout_marginTop="24px" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:id="@id/leftSpacer" android:visibility="gone" android:layout_width="0px" android:layout_height="1px"/>
+    <Button android:id="@id/ok_button" android:background="@drawable/dlg_high_btn_style" android:textColor="@drawable/dlg_high_text_style" android:textSize="34px" android:fontFamily="sans-serif-medium" android:textAllCaps="false" android:stateListAnimator="@null" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:focusable="true" android:layout_width="0px" android:layout_height="96px" android:layout_weight="1" android:text="@string/next" android:filterTouchesWhenObscured="true"/>
+    <Button android:id="@id/cancel_button" android:background="@drawable/dlg_high_btn_style" android:textColor="@drawable/dlg_high_text_style" android:textSize="34px" android:fontFamily="sans-serif-medium" android:textAllCaps="false" android:stateListAnimator="@null" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:focusable="true" android:layout_width="0px" android:layout_height="96px" android:layout_weight="1" android:text="@string/cancel" android:layout_marginStart="28px"/>
+    <LinearLayout android:id="@id/rightSpacer" android:visibility="gone" android:layout_width="0px" android:layout_height="1px"/>
+  </LinearLayout>
+</LinearLayout>

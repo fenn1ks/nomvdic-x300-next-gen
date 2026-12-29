@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android" android:background="#FF060607" android:layout_width="match_parent" android:layout_height="match_parent">
+  <LinearLayout android:orientation="vertical" android:background="@drawable/dlg_high_altitude" android:paddingLeft="64px" android:paddingRight="64px" android:paddingTop="56px" android:paddingBottom="56px" android:layout_width="1120px" android:layout_height="680px" android:layout_centerInParent="true">
+    <include android:id="@id/app_snippet" layout="@layout/app_details" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+    <include android:id="@id/install_confirm_panel" layout="@layout/install_confirm" android:layout_width="match_parent" android:layout_height="0px" android:layout_weight="1"/>
+  </LinearLayout>
+</RelativeLayout>

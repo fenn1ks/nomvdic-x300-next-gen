@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v23 and minSdk 4 in the manifest: otherwise the stock picture (hdpi-v4) is considered a better match and stays.
+     The player always gives the text a 600x73 box; left/right of a layer make the visible plate narrower and do not become padding. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:left="165px" android:right="155px">
+    <shape android:shape="rectangle"><solid android:color="#F0151617"/><stroke android:width="1px" android:color="#FF34373A"/><corners android:radius="16px"/></shape>
+  </item>
+</layer-list>

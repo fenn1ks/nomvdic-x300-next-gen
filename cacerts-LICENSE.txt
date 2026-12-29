@@ -1,0 +1,3 @@
+The files in cacerts are root certificates from the Mozilla CA list, taken from https://curl.se/docs/caextract.html
+(certificate data from Mozilla as of 3 December 2026). They are available under the Mozilla Public License 2.0:
+https://mozilla.org/MPL/2.0/

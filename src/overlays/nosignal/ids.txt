@@ -1,0 +1,2 @@
+local.x300.nosignal:drawable/bg_input_image = 0x7f020006
+local.x300.nosignal:string/str_no_siganl = 0x7f0a050a

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Names and numbers (ids.txt) are those of SystemUI. The hidden views are required by its code. -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@id/volume_dialog_row" android:layout_width="800px" android:layout_height="102px">
+  <TextView android:id="@id/volume_row_header" android:visibility="gone" android:maxLines="1" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+  <com.android.keyguard.AlphaOptimizedImageButton android:id="@id/volume_row_icon" android:visibility="gone" android:soundEffectsEnabled="false" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+  <TextView android:id="@id/volume_value" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+  <SeekBar android:id="@id/volume_row_slider" android:visibility="gone" android:focusable="true" android:focusableInTouchMode="true" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+  <com.android.keyguard.AlphaOptimizedImageButton android:id="@id/volume_settings_button" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+  <LinearLayout android:id="@id/volume_layout1" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/toast_volume_new" android:layout_width="600px" android:layout_height="102px">
+    <ImageView android:background="@drawable/volmue_right" android:layout_width="50px" android:layout_height="50px" android:layout_marginStart="34px"/>
+    <com.android.systemui.volume.SeekBarIndicated xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@id/audio_volume_seekbar" android:background="@null" android:layout_width="490px" android:layout_height="match_parent" android:layout_marginStart="26px" app:seekbar_min="0" app:seekbar_max="50"/>
+  </LinearLayout>
+</RelativeLayout>

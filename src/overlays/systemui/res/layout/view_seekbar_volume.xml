@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The first group is the bubble with the number that followed the bar: hidden. The code needs the number inside a RelativeLayout; it has its own place now. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+  <RelativeLayout android:id="@id/wrapper_seekbar_indicator" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content"><ImageView android:id="@id/img_seekbar_indicator" android:layout_width="1px" android:layout_height="1px"/></RelativeLayout>
+  <RelativeLayout android:layout_width="match_parent" android:layout_height="match_parent">
+  <SeekBar android:id="@id/seekbar" android:layout_width="380px" android:layout_height="wrap_content" android:layout_centerVertical="true" android:paddingStart="0px" android:paddingEnd="0px" android:minHeight="14px" android:maxHeight="14px" android:indeterminate="false" android:background="@null" android:focusable="false" android:splitTrack="false" android:thumb="@android:color/transparent" android:thumbOffset="0px" android:progressDrawable="@drawable/progressbar_drawable_new"/>
+  <TextView android:id="@id/txt_seekbar_indicated_progress" android:layout_width="96px" android:layout_height="wrap_content" android:layout_centerVertical="true" android:layout_alignParentEnd="true" android:gravity="center" android:textSize="46px" android:textColor="#FFF1EEE6" android:fontFamily="sans-serif-medium" android:includeFontPadding="false"/>
+  </RelativeLayout>
+</merge>

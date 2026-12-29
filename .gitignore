@@ -1,0 +1,9 @@
+keys/
+build/
+platform-tools/
+platform-tools.zip
+previous_keyboard.txt
+*.jks
+*.idsig
+downloads/
+my_apps/
