@@ -6,6 +6,10 @@
 <title>NOMVDIC X300 projector: new home screen, apps and settings | X300 Next Gen</title>
 <meta name="description" content="Free unofficial interface for the NOMVDIC X300 projector (Android 6): fast home screen, sound presets, Bluetooth remote, app updates without Google Play. Новий інтерфейс для проєктора NOMVDIC X300 українською.">
 <meta name="author" content="fenn1ks">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-48.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#060607">
 <link rel="canonical" href="https://fenn1ks.github.io/nomvdic-x300-next-gen/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fenn1ks.github.io/nomvdic-x300-next-gen/">
@@ -48,6 +52,8 @@
   ol { padding-left: 24px; max-width: 64ch; } li { margin: 9px 0; padding-left: 6px; }
   .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; margin: 30px 0; } .ways > div { background: var(--plate); border-radius: 18px; padding: 28px; }
   .top { display: flex; align-items: center; gap: 10px; } .heart { white-space: nowrap; text-decoration: none; color: var(--lamp); padding: 8px 14px; border: 1px solid rgba(255, 212, 138, .4); border-radius: 10px; } .heart:hover { background: rgba(255, 212, 138, .12); }
+  .brand { display: flex; align-items: center; gap: 12px; } .brand img { width: 34px; border-radius: 0; }
+  .all { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; margin-top: 30px; } .all > div { background: var(--plate); border-radius: 18px; padding: 26px 28px; } .all h3 { background: linear-gradient(90deg, #7fabff, #e07bee); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content; } .all ul { padding-left: 20px; font-size: 17px; line-height: 1.5; } .all li { padding-left: 2px; } .all li::marker { color: #9a7bf0; }
   .btn.warm { background: var(--lamp); color: var(--ink); } .btn.warm:hover { background: #ffe2ae; }
   .strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 30px; margin-top: 48px; padding: 24px 28px; border-radius: 18px; background: var(--plate); } .strip p { font-size: 20px; }
   .thanks { padding: clamp(30px, 6vw, 68px); border-radius: 26px; border: 1px solid rgba(255, 212, 138, .32); background: radial-gradient(120% 150% at 100% 0, rgba(255, 212, 138, .24), rgba(255, 212, 138, .05) 48%, transparent 75%), var(--plate); }
@@ -62,7 +68,7 @@
 </head>
 <body>
 <div class="wrap">
-  <header><b>NOMVDIC X300 Next Gen</b><div class="top"><a class="heart" href="#support">♥ <span lang="en">Support</span><span lang="uk">Підтримати</span></a><div class="lang"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="uk" aria-pressed="false">Українська</button></div></div></header>
+  <header><b class="brand"><img src="icon.svg" alt="" width="34" height="34">NOMVDIC X300 Next Gen</b><div class="top"><a class="heart" href="#support">♥ <span lang="en">Support</span><span lang="uk">Підтримати</span></a><div class="lang"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="uk" aria-pressed="false">Українська</button></div></div></header>
 
   <main>
   <section class="hero">
@@ -104,10 +110,62 @@
 
   <section>
     <h2><span lang="en">Before and after</span><span lang="uk">Було і стало</span></h2>
+    <p class="soft" style="margin-bottom:22px"><span lang="en">Each function in turn: the old one, the new one, then both side by side.</span><span lang="uk">Кожна функція по черзі: як було, як стало, а потім обидві поруч.</span></p>
+    <span lang="en"><video controls preload="none" src="compare.mp4" poster="compare.jpg" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" src="compare.uk.mp4" poster="compare.uk.jpg" width="1920" height="1080"></video></span>
+    <div style="height:34px"></div>
     <span lang="en"><img src="before-after.jpg" alt="NOMVDIC X300 factory screens next to the new ones" loading="lazy"></span><span lang="uk"><img src="before-after.uk.jpg" alt="Заводські екрани NOMVDIC X300 поруч із новими" loading="lazy"></span>
     <p class="soft" style="margin:34px 0 14px"><span lang="en">The factory interface in motion, for comparison. It has no Ukrainian.</span><span lang="uk">Заводський інтерфейс у русі, для порівняння. Української в ньому немає.</span></p>
     <video controls preload="none" src="factory.mp4" poster="factory.jpg" width="1920" height="1080"></video>
     <div class="strip"><p><span lang="en">Like the difference? Help the next version appear.</span><span lang="uk">Подобається різниця? Допоможіть з’явитися наступній версії.</span></p><a class="btn warm" href="#support">♥ <span lang="en">Support the project</span><span lang="uk">Підтримати проєкт</span></a></div>
+  </section>
+
+  <section id="all">
+    <h2><span lang="en">Everything it can do</span><span lang="uk">Усе, що вміє новий екран</span></h2>
+    <div class="all">
+      <div><h3><span lang="en">For the remote</span><span lang="uk">Для пульта</span></h3><ul>
+        <li><span lang="en">Your applications on the first screen: one row of 4 or two rows of 9, in any order</span><span lang="uk">Ваші застосунки на першому екрані: один ряд із 4 або два ряди з 9, у будь-якому порядку</span></li>
+        <li><span lang="en">The remote works over Bluetooth, no need to aim it</span><span lang="uk">Пульт працює через Bluetooth, цілитися не треба</span></li>
+        <li><span lang="en">Own keyboard for the arrows and OK: English, Ukrainian, Russian</span><span lang="uk">Власна клавіатура для стрілок та OK: українська, англійська, російська</span></li>
+        <li><span lang="en">Every screen says what the buttons do</span><span lang="uk">Кожен екран підказує, що роблять кнопки</span></li>
+        <li><span lang="en">Three interface languages: English, Ukrainian, Russian</span><span lang="uk">Три мови інтерфейсу: українська, англійська, російська</span></li>
+      </ul></div>
+      <div><h3><span lang="en">While you watch</span><span lang="uk">Під час перегляду</span></h3><ul>
+        <li><span lang="en">A side panel over the film: sound, picture, memory, timer, sources, Wi-Fi, Bluetooth</span><span lang="uk">Бічна панель поверх фільму: звук, зображення, пам’ять, таймер, джерела, Wi-Fi, Bluetooth</span></li>
+        <li><span lang="en">Brightness, contrast, saturation, sharpness, white tone with a test strip</span><span lang="uk">Яскравість, контраст, насиченість, різкість, відтінок білого з тестовою смугою</span></li>
+        <li><span lang="en">Aspect ratio, HDR and 3D modes</span><span lang="uk">Формат кадру, режими HDR і 3D</span></li>
+        <li><span lang="en">The lamp stays in the mode you chose: the factory panel switched Eco back to full</span><span lang="uk">Лампа лишається у вибраному режимі: заводська панель перемикала «Еко» на повну</span></li>
+        <li><span lang="en">Dark install, delete and &quot;no signal&quot; windows and volume bar</span><span lang="uk">Темні вікна встановлення й видалення, табличка «Немає сигналу» та шкала гучності</span></li>
+      </ul></div>
+      <div><h3><span lang="en">Sound</span><span lang="uk">Звук</span></h3><ul>
+        <li><span lang="en">Eight presets: Movie +, Music +, Clear, Punch, Rich, two factory ones and User</span><span lang="uk">Вісім пресетів: Фільм +, Музика +, Чистий, Драйв, Об’ємний, два заводські та «Користувач»</span></li>
+        <li><span lang="en">A visual five-band equalizer in every preset of our own</span><span lang="uk">Наочний еквалайзер на п’ять смуг у кожному власному пресеті</span></li>
+        <li><span lang="en">Tuned with a measuring recording and by ear</span><span lang="uk">Підібрано за вимірами й на слух</span></li>
+        <li><span lang="en">Bluetooth speaker for the phone, with its own sound and the screen off</span><span lang="uk">Bluetooth-колонка для телефона: свій звук і вимкнений екран</span></li>
+      </ul></div>
+      <div><h3><span lang="en">Files and applications</span><span lang="uk">Файли й застосунки</span></h3><ul>
+        <li><span lang="en">Copy, move, delete, view pictures, play films and music</span><span lang="uk">Копіювання, перенесення, видалення, перегляд картинок, фільми й музика</span></li>
+        <li><span lang="en">Shared folders of a Windows computer: films play without copying</span><span lang="uk">Спільні папки комп’ютера з Windows: фільми грають без копіювання</span></li>
+        <li><span lang="en">Install an APK straight from the computer</span><span lang="uk">Встановлення APK просто з комп’ютера</span></li>
+        <li><span lang="en">App updates without Google Play: SmartTube, Lampa, DDD Player, Moonlight, Jellyfin, TV Bro and this screen</span><span lang="uk">Оновлення без Google Play: SmartTube, Lampa, DDD Player, Moonlight, Jellyfin, TV Bro і сам цей екран</span></li>
+        <li><span lang="en">Every update is checked: SHA-256, name and signature</span><span lang="uk">Кожне оновлення перевіряється: SHA-256, назва й підпис</span></li>
+      </ul></div>
+      <div><h3><span lang="en">Power and comfort</span><span lang="uk">Живлення й зручність</span></h3><ul>
+        <li><span lang="en">Real power off, screen off with the sound on, restart</span><span lang="uk">Справжнє вимкнення, гасіння екрана зі звуком, перезапуск</span></li>
+        <li><span lang="en">Sleep timer from 30 minutes to 12 hours, with a warning a minute before</span><span lang="uk">Таймер сну від 30 хвилин до 12 годин із попередженням за хвилину</span></li>
+        <li><span lang="en">Lamp: full, eco, battery saver; high altitude mode; start when power is supplied</span><span lang="uk">Лампа: повна, еко, економія батареї; висотний режим; увімкнення при подачі живлення</span></li>
+        <li><span lang="en">Focus and keystone in the same settings</span><span lang="uk">Фокус і трапеція в тих самих налаштуваннях</span></li>
+        <li><span lang="en">Ten backgrounds or your own picture, three brightness levels</span><span lang="uk">Десять варіантів тла або своя картинка, три рівні яскравості</span></li>
+      </ul></div>
+      <div><h3><span lang="en">Speed and system</span><span lang="uk">Швидкодія й система</span></h3><ul>
+        <li><span lang="en">One press on the broom closes everything in the background</span><span lang="uk">Одне натискання на мітлу закриває все у фоні</span></li>
+        <li><span lang="en">Processor and memory on the home screen, a monitor with temperature over any application</span><span lang="uk">Процесор і пам’ять на головному екрані, монітор із температурою поверх усього</span></li>
+        <li><span lang="en">Compressed memory, fresh certificates and WebView 96: modern sites open again</span><span lang="uk">Стиснена пам’ять, свіжі сертифікати й WebView 96: сучасні сайти знову відкриваються</span></li>
+        <li><span lang="en">The clock sets itself right after a start with a wrong date</span><span lang="uk">Годинник сам виправляється після запуску з хибною датою</span></li>
+        <li><span lang="en">Own Wi-Fi and Bluetooth screens with a quick reconnect</span><span lang="uk">Власні екрани Wi-Fi і Bluetooth зі швидким перепідключенням</span></li>
+        <li><span lang="en">Developer section: ADB switch, address for a computer</span><span lang="uk">Розділ для розробника: перемикач ADB, адреса для комп’ютера</span></li>
+        <li><span lang="en">Installs from a USB drive without a computer, and removes itself completely</span><span lang="uk">Встановлюється з флешки без комп’ютера й повністю видаляється</span></li>
+      </ul></div>
+    </div>
   </section>
 
   <section id="install">
@@ -136,7 +194,7 @@
   </section>
   </main>
 
-  <footer><p><span lang="en">Unofficial project by <a href="https://github.com/fenn1ks">fenn1ks</a>. Not made, approved or supported by NOMVDIC or ViewSonic. Use it at your own risk: it may affect the warranty. Names belong to their owners.</span><span lang="uk">Неофіційний проєкт, автор <a href="https://github.com/fenn1ks">fenn1ks</a>. NOMVDIC і ViewSonic його не створювали, не схвалювали й не підтримують. Встановлюєте на власний ризик: він може вплинути на гарантію. Назви належать їхнім власникам.</span></p></footer>
+  <footer><p><span lang="en">Unofficial project by <a href="https://github.com/fenn1ks">fenn1ks</a>. Not made, approved or supported by NOMVDIC or ViewSonic. Use it at your own risk: it may affect the warranty. Names belong to their owners. Music in the videos: “City In The Rearview” by HoliznaCC0 (CC0).</span><span lang="uk">Неофіційний проєкт, автор <a href="https://github.com/fenn1ks">fenn1ks</a>. NOMVDIC і ViewSonic його не створювали, не схвалювали й не підтримують. Встановлюєте на власний ризик: він може вплинути на гарантію. Назви належать їхнім власникам. Музика у відео: “City In The Rearview”, HoliznaCC0 (CC0).</span></p></footer>
 </div>
 <script>
   // Links for donations: put the address between the quotes. A button appears only when there is an address.

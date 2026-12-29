@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="104" viewBox="0 0 520 104" role="img" aria-label="Підтримати проєкт">
+<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a8"/><stop offset="1" stop-color="#ffb84d"/></linearGradient></defs>
+<rect x="2" y="2" width="516" height="100" rx="26" fill="url(#a)"/>
+<path d="M68 76C50 63 38 53 38 41c0-9 7-15 15-15 6 0 11 3 15 9 4-6 9-9 15-9 8 0 15 6 15 15 0 12-12 22-30 35z" fill="#e0365f"/>
+<text x="126" y="49" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="32" font-weight="700" fill="#1b1407">Підтримати проєкт</text>
+<text x="126" y="79" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif" font-size="21" fill="#4d3a12">Подякувати автору</text>
+</svg>

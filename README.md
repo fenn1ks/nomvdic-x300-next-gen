@@ -1,10 +1,10 @@
-# NOMVDIC X300 Next Gen
+# <img src="docs/icon.svg" width="36" alt=""> NOMVDIC X300 Next Gen
 
-**[Website](https://fenn1ks.github.io/nomvdic-x300-next-gen/) · [Download](https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest) · [♥ Support the project](https://fenn1ks.github.io/nomvdic-x300-next-gen/#support)**
+**[Website](https://fenn1ks.github.io/nomvdic-x300-next-gen/) · [Download](https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest) · [Українська](README.uk.md)**
 
 A light home screen for the **NOMVDIC X300** projector (Android 6), made for the remote control. By [fenn1ks](https://github.com/fenn1ks).
 
-[Українська версія](README.uk.md)
+<p align="center"><a href="https://fenn1ks.github.io/nomvdic-x300-next-gen/#support"><img src="docs/support.svg" alt="Support the project" width="420"></a></p>
 
 ![Home screen](docs/home.jpg)
 
@@ -34,7 +34,7 @@ The projector can now be used from the sofa with nothing but the remote. The usu
 
 ![What is new](docs/features.jpg)
 
-**Video:** [the new interface](docs/new.mp4) · [the factory one](docs/factory.mp4)
+**Video:** [**old and new side by side**](docs/compare.mp4) · [the new interface](docs/new.mp4) · [the factory one](docs/factory.mp4)
 
 Measured on the same projector with the same script, five times each after a restart. The table shows the medians:
 
@@ -60,6 +60,57 @@ Measured on the same projector with the same script, five times each after a res
 - **Ten backgrounds** or your own picture.
 - **Fresh certificates and WebView**, so that modern sites open again.
 - **A dark look** without bright white windows in a dark room.
+
+## Everything it can do
+
+**For the remote**
+
+- Your applications on the first screen: one row of 4 or two rows of 9, in any order
+- The remote works over Bluetooth, no need to aim it
+- Own keyboard for the arrows and OK: English, Ukrainian, Russian
+- Every screen says what the buttons do
+- Three interface languages: English, Ukrainian, Russian
+
+**While you watch**
+
+- A side panel over the film: sound, picture, memory, timer, sources, Wi-Fi, Bluetooth
+- Brightness, contrast, saturation, sharpness, white tone with a test strip
+- Aspect ratio, HDR and 3D modes
+- The lamp stays in the mode you chose: the factory panel switched Eco back to full
+- Dark install, delete and "no signal" windows and volume bar
+
+**Sound**
+
+- Eight presets: Movie +, Music +, Clear, Punch, Rich, two factory ones and User
+- A visual five-band equalizer in every preset of our own
+- Tuned with a measuring recording and by ear
+- Bluetooth speaker for the phone, with its own sound and the screen off
+
+**Files and applications**
+
+- Copy, move, delete, view pictures, play films and music
+- Shared folders of a Windows computer: films play without copying
+- Install an APK straight from the computer
+- App updates without Google Play: SmartTube, Lampa, DDD Player, Moonlight, Jellyfin, TV Bro and this screen
+- Every update is checked: SHA-256, name and signature
+
+**Power and comfort**
+
+- Real power off, screen off with the sound on, restart
+- Sleep timer from 30 minutes to 12 hours, with a warning a minute before
+- Lamp: full, eco, battery saver; high altitude mode; start when power is supplied
+- Focus and keystone in the same settings
+- Ten backgrounds or your own picture, three brightness levels
+
+**Speed and system**
+
+- One press on the broom closes everything in the background
+- Processor and memory on the home screen, a monitor with temperature over any application
+- Compressed memory, fresh certificates and WebView 96: modern sites open again
+- The clock sets itself right after a start with a wrong date
+- Own Wi-Fi and Bluetooth screens with a quick reconnect
+- Developer section: ADB switch, address for a computer
+- Installs from a USB drive without a computer, and removes itself completely
 
 How to change the background, update applications and use the developer section: **[user guide](docs/GUIDE.md)**.
 
@@ -145,6 +196,14 @@ No firmware, no stock applications and no third-party applications. The NOMVDIC 
 
 NOMVDIC, ViewSonic, Android, YouTube and other names belong to their owners and are used only to say what the project works with.
 
+## Support
+
+The project is free and has no advertising. If it made your evenings better, you can thank the author. A star on GitHub is free and helps other owners find it.
+
+<p align="center"><a href="https://fenn1ks.github.io/nomvdic-x300-next-gen/#support"><img src="docs/support.svg" alt="Support the project" width="420"></a></p>
+
 ## License
 
 [MIT](LICENSE)
+
+Music in the videos: "City In The Rearview" by HoliznaCC0, [CC0](https://opengameart.org/content/chill-beats-collection).
