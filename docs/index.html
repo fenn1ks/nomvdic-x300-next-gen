@@ -25,6 +25,7 @@
   * { box-sizing: border-box; margin: 0; }
   html { scroll-behavior: smooth; color-scheme: dark; }
   body { background: var(--bg); color: var(--light); font: 18px/1.6 Roboto, "Segoe UI", system-ui, sans-serif; }
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url(lines.svg) center / cover no-repeat, radial-gradient(52% 58% at 96% 6%, rgba(166, 72, 214, .2), transparent), radial-gradient(48% 56% at 2% 62%, rgba(62, 104, 226, .17), transparent), radial-gradient(56% 46% at 74% 104%, rgba(122, 72, 220, .15), transparent); }
   html[lang=en] [lang=uk], html[lang=uk] [lang=en] { display: none; }
   .wrap { width: min(1120px, 100% - 40px); margin: 0 auto; }
   header { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; }
@@ -59,6 +60,10 @@
   .glow::before { background: linear-gradient(110deg, #4f8df7, #8a5cf0 55%, #a653ee); animation: glow 6s ease-in-out infinite alternate; }
   .glow::after { background: linear-gradient(110deg, #8a5cf0, #d24fe3); animation: glow 6s ease-in-out infinite alternate-reverse; }
   @keyframes glow { from { opacity: .12; } to { opacity: .62; } }
+  .player { position: relative; display: block; }
+  .play { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 14px; background: rgba(6, 6, 10, .46); color: #fff; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+  .play i { width: clamp(68px, 9vw, 112px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #4f8df7, #d24fe3); box-shadow: 0 0 0 10px rgba(255, 255, 255, .1), 0 10px 60px rgba(160, 80, 240, .6); transition: transform .2s; } .play:hover i { transform: scale(1.08); }
+  .play svg { width: 42%; margin-left: 9%; fill: #fff; } .play b { font-weight: 500; font-size: clamp(16px, 2vw, 22px); padding: 6px 18px; border-radius: 999px; background: rgba(6, 6, 10, .74); }
   .btn.warm { background: var(--lamp); color: var(--ink); } .btn.warm:hover { background: #ffe2ae; }
   .strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 30px; margin-top: 48px; padding: 24px 28px; border-radius: 18px; background: var(--plate); } .strip p { font-size: 20px; }
   .thanks { padding: clamp(30px, 6vw, 68px); border-radius: 26px; border: 1px solid rgba(255, 212, 138, .32); background: radial-gradient(120% 150% at 100% 0, rgba(255, 212, 138, .24), rgba(255, 212, 138, .05) 48%, transparent 75%), var(--plate); }
@@ -83,7 +88,7 @@
       <a class="btn main" href="https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest"><span lang="en">Download</span><span lang="uk">Завантажити</span></a>
       <a class="btn warm" href="#support">♥ <span lang="en">Support the author</span><span lang="uk">Підтримати автора</span></a>
     </div>
-    <span lang="en"><video controls preload="none" poster="home.jpg" src="new.mp4?v=2" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" poster="home.jpg" src="new.uk.mp4?v=2" width="1920" height="1080"></video></span>
+    <span lang="en"><video controls preload="none" poster="home.jpg" data-len="1:08" src="new.mp4?v=2" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" poster="home.jpg" data-len="1:08" src="new.uk.mp4?v=2" width="1920" height="1080"></video></span>
   </section>
 
   <section>
@@ -118,11 +123,11 @@
   <section>
     <h2><span lang="en">Before and after</span><span lang="uk">Було і стало</span></h2>
     <p class="soft" style="margin-bottom:22px"><span lang="en">Each function in turn: the old one, the new one, then both side by side.</span><span lang="uk">Кожна функція по черзі: як було, як стало, а потім обидві поруч.</span></p>
-    <div class="glow"><span lang="en"><video controls preload="none" src="compare.mp4?v=2" poster="compare.jpg" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" src="compare.uk.mp4?v=2" poster="compare.uk.jpg" width="1920" height="1080"></video></span></div>
+    <div class="glow"><span lang="en"><video controls preload="none" data-len="1:18" src="compare.mp4?v=2" poster="compare.jpg" width="1920" height="1080"></video></span><span lang="uk"><video controls preload="none" data-len="1:18" src="compare.uk.mp4?v=2" poster="compare.uk.jpg" width="1920" height="1080"></video></span></div>
     <span lang="en"><img src="before-after.jpg" alt="NOMVDIC X300 factory screens next to the new ones" loading="lazy"></span><span lang="uk"><img src="before-after.uk.jpg" alt="Заводські екрани NOMVDIC X300 поруч із новими" loading="lazy"></span>
     <span lang="en"><img class="grid" src="before-after-2.jpg" alt="NOMVDIC X300 before and after: sound, keyboard, applications, speed" loading="lazy"></span><span lang="uk"><img class="grid" src="before-after-2.uk.jpg" alt="NOMVDIC X300, було і стало: звук, клавіатура, застосунки, швидкодія" loading="lazy"></span>
     <p class="soft" style="margin:34px 0 14px"><span lang="en">The factory interface in motion, for comparison. It has no Ukrainian.</span><span lang="uk">Заводський інтерфейс у русі, для порівняння. Української в ньому немає.</span></p>
-    <video controls preload="none" src="factory.mp4?v=2" poster="factory.jpg" width="1920" height="1080"></video>
+    <video controls preload="none" data-len="0:32" src="factory.mp4?v=2" poster="factory.jpg" width="1920" height="1080"></video>
     <div class="strip"><p><span lang="en">Like the difference? Help the next version appear.</span><span lang="uk">Подобається різниця? Допоможіть з’явитися наступній версії.</span></p><a class="btn warm" href="#support">♥ <span lang="en">Support the project</span><span lang="uk">Підтримати проєкт</span></a></div>
   </section>
 
@@ -234,8 +239,19 @@
     for (const [l, s] of [["en", en], ["uk", uk]]) { const t = document.createElement("span"); t.lang = l; t.textContent = s; a.append(t); }
     ways.prepend(a); document.getElementById("gift").hidden = false;
   }
+  // A large play button on every video, so that it does not look like a picture. Without scripts the usual controls stay.
+  const videos = [...document.querySelectorAll("video")];
+  for (const v of videos) {
+    const box = document.createElement("span"); box.className = "player"; v.replaceWith(box);
+    const b = document.createElement("button"); b.type = "button"; b.className = "play";
+    b.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v17a1 1 0 0 0 1.500.86l14-8.500a1 1 0 0 0 0-1.720l-14-8.500A1 1 0 0 0 5 3.500z"/></svg></i><b><span lang="en">Watch the video</span><span lang="uk">Дивитися відео</span> · ' + v.dataset.len + '</b>';
+    v.controls = false; box.append(v, b);
+    b.onclick = () => { v.controls = true; b.hidden = true; v.play(); v.focus(); };
+    v.onplay = () => videos.forEach(o => o !== v && o.pause());
+    v.onended = () => { v.controls = false; b.hidden = false; v.load(); };
+  }
   const set = l => { document.documentElement.lang = l; document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l)); };
-  document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { set(b.dataset.lang); try { localStorage.lang = b.dataset.lang; } catch (e) {} });
+  document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { set(b.dataset.lang); videos.forEach(v => v.pause()); try { localStorage.lang = b.dataset.lang; } catch (e) {} });
   let saved; try { saved = localStorage.lang; } catch (e) {}
   set(saved === "uk" || saved === "en" ? saved : navigator.language.startsWith("uk") ? "uk" : "en");
 </script>
