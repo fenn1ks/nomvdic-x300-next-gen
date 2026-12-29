@@ -2,11 +2,11 @@
 
 <h1 align="center">NOMVDIC X300 Next Gen</h1>
 
-**[Сайт](https://fenn1ks.github.io/nomvdic-x300-next-gen/) · [Завантажити](https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest) · [English](README.md)**
+**[Сайт](https://fenn1ks.github.io/nomvdic-x300-next-gen/uk/) · [Завантажити](https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest) · [English](README.md)**
 
 Новий інтерфейс для проєктора **NOMVDIC X300** (Android 6): швидший, простіший і зручний із пультом. Не сподобається? Заводський можна повернути будь-коли. Автор: [fenn1ks](https://github.com/fenn1ks).
 
-<p align="center"><a href="https://fenn1ks.github.io/nomvdic-x300-next-gen/#support"><img src="docs/support.uk.svg" alt="Підтримати проєкт" width="420"></a></p>
+<p align="center"><a href="https://fenn1ks.github.io/nomvdic-x300-next-gen/uk/#support"><img src="docs/support.uk.svg" alt="Підтримати проєкт" width="420"></a></p>
 
 ![Головний екран](docs/home.jpg)
 
@@ -188,11 +188,25 @@ Lampa ставиться чистою, як її публікують автор
 
 Немає прошивки, заводських і чужих застосунків. Логотипа NOMVDIC у репозиторії теж немає: екран читає його із самого проєктора. Назви NOMVDIC, ViewSonic, Android, YouTube та інші належать їхнім власникам і вказані лише для того, щоб пояснити, з чим працює проєкт.
 
+## Часті запитання про NOMVDIC X300
+
+**Чи є на NOMVDIC X300 Google Play?** Ні. Застосунки встановлюють з APK-файлів. X300 Next Gen може сам поставити SmartTube, Lampa, DDD Player, TV Bro, Moonlight і Jellyfin, а потім оновлювати їх з одного екрана.
+
+**Чи працює на ньому Netflix?** Напряму ні: у проєкторі немає Widevine, захисту, на який покладається Netflix, і версія, яку ми пробували, не запрацювала. X300 Next Gen цього не змінить. Найпростіше під’єднати ТВ-приставку до HDMI.
+
+**Чи можна оновити Android на X300?** Новішого Android для нього ми не знайшли, тож залишається Android 6. X300 Next Gen замінює повільний інтерфейс, а не сам Android.
+
+**Чи можна повернути заводський інтерфейс?** Так. Той самий встановлювач видалить X300 Next Gen і поверне заводський екран.
+
+**Чи підійде для інших проєкторів?** Він створений лише для NOMVDIC X300 і перевірений на одному такому проєкторі. На інші моделі його краще не ставити.
+
+**Це безкоштовно? Як допомогти?** Так, безкоштовно й з відкритим кодом. Якщо сподобалося, [підтримайте автора](https://fenn1ks.github.io/nomvdic-x300-next-gen/uk/#support) або розкажіть іншому власникові X300.
+
 ## Підтримати
 
 Проєкт безкоштовний і без реклами. Якщо вечори стали приємнішими, можна подякувати автору. Зірочка на GitHub нічого не коштує й допомагає іншим власникам знайти проєкт.
 
-<p align="center"><a href="https://fenn1ks.github.io/nomvdic-x300-next-gen/#support"><img src="docs/support.uk.svg" alt="Підтримати проєкт" width="420"></a></p>
+<p align="center"><a href="https://fenn1ks.github.io/nomvdic-x300-next-gen/uk/#support"><img src="docs/support.uk.svg" alt="Підтримати проєкт" width="420"></a></p>
 
 ## Ліцензія
 

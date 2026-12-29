@@ -1,0 +1,22 @@
+# NOMVDIC X300 Next Gen
+
+> Free, open-source (MIT) replacement for the slow factory interface of the NOMVDIC X300 projector (Android 6). Unofficial project by fenn1ks, not affiliated with NOMVDIC or ViewSonic.
+
+What it adds: a fast home screen, a settings panel that opens over the film, five sound presets of its own, an on-screen keyboard for the remote, films from a shared Windows folder, app updates without Google Play. The interface is in English, Ukrainian and Russian.
+
+Measured on one NOMVDIC X300, factory interface and Next Gen: choppy frames in the menu 93% and 5%, processor load when idle about 40% and 0.2% of one core, home screen memory 28 MB and 12 MB.
+
+Limits: made only for the NOMVDIC X300 and tested on one projector (firmware 04.20.010.00.00). It stays on Android 6 and does not add Netflix (the projector has no Widevine). It may affect the warranty. The factory interface can be restored with the same installer.
+
+Installation: from a USB stick with X300Setup.apk, or from a Windows computer with install.bat. ADB should be turned off afterwards.
+
+Price: free, no ads. The project accepts voluntary support; the current ways are listed in the Support section of the website.
+
+## Links
+
+- [Website, English](https://fenn1ks.github.io/nomvdic-x300-next-gen/)
+- [Website, Ukrainian](https://fenn1ks.github.io/nomvdic-x300-next-gen/uk/)
+- [Download](https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest)
+- [Installation and full description](https://github.com/fenn1ks/nomvdic-x300-next-gen/blob/main/README.md)
+- [User guide](https://github.com/fenn1ks/nomvdic-x300-next-gen/blob/main/docs/GUIDE.md)
+- [Support the project](https://fenn1ks.github.io/nomvdic-x300-next-gen/#support)

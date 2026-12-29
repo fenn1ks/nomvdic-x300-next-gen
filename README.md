@@ -206,6 +206,20 @@ No firmware, no stock applications and no third-party applications. The NOMVDIC 
 
 NOMVDIC, ViewSonic, Android, YouTube and other names belong to their owners and are used only to say what the project works with.
 
+## Common questions about the NOMVDIC X300
+
+**Does the NOMVDIC X300 have Google Play?** No. Apps are installed from APK files. X300 Next Gen can install SmartTube, Lampa, DDD Player, TV Bro, Moonlight and Jellyfin for you, and later update them from one screen.
+
+**Can I watch Netflix on it?** Not directly: the projector has no Widevine, the copy protection Netflix relies on, and the version we tried didn’t work. X300 Next Gen can’t change that. The simple way is a TV stick or box in the HDMI port.
+
+**Can I update Android on the X300?** We haven’t found a newer Android for it, so it stays on Android 6. X300 Next Gen replaces the slow interface, not Android itself.
+
+**Can I go back to the factory interface?** Yes. The same installer removes X300 Next Gen and brings the factory screen back.
+
+**Will it work on other projectors?** It is made only for the NOMVDIC X300 and has been tested on one. Please don’t install it on other models.
+
+**Is it free? How can I help?** Yes, it’s free and open source. If you like it, [support the author](https://fenn1ks.github.io/nomvdic-x300-next-gen/#support) or tell another X300 owner about it.
+
 ## Support
 
 The project is free and has no advertising. If it made your evenings better, you can thank the author. A star on GitHub is free and helps other owners find it.
