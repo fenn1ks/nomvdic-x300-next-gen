@@ -2,6 +2,8 @@
 
 > Free, open-source (MIT) replacement for the slow factory interface of the NOMVDIC X300 projector (Android 6). Unofficial project by fenn1ks, not affiliated with NOMVDIC or ViewSonic.
 
+It is not a full firmware image: it installs on top of the factory firmware, without flashing. The latest factory firmware found is 1.01 (May 2023). For people looking for new or custom NOMVDIC X300 firmware, this is an alternative.
+
 What it adds: a fast home screen, a settings panel that opens over the film, five sound presets of its own, an on-screen keyboard for the remote, films from a shared Windows folder, app updates without Google Play. The interface is in English, Ukrainian and Russian.
 
 Measured on one NOMVDIC X300, factory interface and Next Gen: choppy frames in the menu 93% and 5%, processor load when idle about 40% and 0.2% of one core, home screen memory 28 MB and 12 MB.

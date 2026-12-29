@@ -4,7 +4,7 @@
 
 **[Website](https://fenn1ks.github.io/nomvdic-x300-next-gen/) · [Download](https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest) · [Українська](README.uk.md)**
 
-A new interface for the **NOMVDIC X300** projector (Android 6): faster, tidier and made for the remote. Don’t like it? You can bring the factory one back at any time. By [fenn1ks](https://github.com/fenn1ks).
+A new interface for the **NOMVDIC X300** projector (Android 6): faster, tidier and made for the remote. It works on top of the factory firmware, so there is nothing to flash. Don’t like it? You can bring the factory one back at any time. By [fenn1ks](https://github.com/fenn1ks).
 
 <p align="center"><a href="https://fenn1ks.github.io/nomvdic-x300-next-gen/#support"><img src="docs/support.svg" alt="Support the project" width="420"></a></p>
 
@@ -208,11 +208,11 @@ NOMVDIC, ViewSonic, Android, YouTube and other names belong to their owners and 
 
 ## Common questions about the NOMVDIC X300
 
+**Is there new firmware for the NOMVDIC X300?** The latest factory firmware we’ve found is version 1.01 from May 2023, still on Android 6. X300 Next Gen is not a full firmware: it’s an update on top of the factory one. You get a new interface and better sound without flashing the projector.
+
 **Does the NOMVDIC X300 have Google Play?** No. Apps are installed from APK files. X300 Next Gen can install SmartTube, Lampa, DDD Player, TV Bro, Moonlight and Jellyfin for you, and later update them from one screen.
 
 **Can I watch Netflix on it?** Not directly: the projector has no Widevine, the copy protection Netflix relies on, and the version we tried didn’t work. X300 Next Gen can’t change that. The simple way is a TV stick or box in the HDMI port.
-
-**Can I update Android on the X300?** We haven’t found a newer Android for it, so it stays on Android 6. X300 Next Gen replaces the slow interface, not Android itself.
 
 **Can I go back to the factory interface?** Yes. The same installer removes X300 Next Gen and brings the factory screen back.
 
