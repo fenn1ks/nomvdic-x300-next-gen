@@ -1,4 +1,6 @@
-# <img src="docs/icon.svg" width="36" alt=""> NOMVDIC X300 Next Gen
+<p align="center"><img src="docs/projector.webp" width="460" alt="NOMVDIC X300 projector, drawing"></p>
+
+<h1 align="center">NOMVDIC X300 Next Gen</h1>
 
 **[Website](https://fenn1ks.github.io/nomvdic-x300-next-gen/) · [Download](https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest) · [Українська](README.uk.md)**
 
