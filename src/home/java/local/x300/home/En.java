@@ -298,7 +298,7 @@ final class En {
     "Выбор клавиатуры", "Choose keyboard",
     "Да", "Yes",
     "Нет", "No",
-    "Дата и время", "Date and time",
+    "Дата и время", "Date and time", "Прошивка", "Firmware",
     "Дата не открылась", "Date did not open",
     "Добавлено на главный экран", "Added to the home screen",
     "другой", "other",

@@ -210,6 +210,12 @@ public class Home extends Activity {
   }
   interface IntGet { int get() throws Exception; }
   interface IntSet { void set(int v) throws Exception; }
+  /** "1.01 NEXT GEN 3.32, Android 6.0": the factory version, then ours */
+  private String firmware() throws Exception {
+    String v = (String) Class.forName("android.os.SystemProperties").getMethod("get", String.class, String.class).invoke(null, "ro.customer.version.user", "");
+    if (v.startsWith("V")) v = v.substring(1);
+    return (v + " NEXT GEN " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName).trim() + ", Android " + android.os.Build.VERSION.RELEASE;
+  }
   private Row press(String name, String value, Runnable p) { Row r = new Row(name); r.value = value; r.press = p; return r; }
   private Row pic(String name, final int item) { Row r = range(name, 0, 100, () -> Hw.call(Hw.picture(), "getVideoItem", item), v -> Hw.call(Hw.picture(), "setVideoItem", item, v)); r.bar = true; return r; }
   private Row sys(String name, String[] names, final String col) { return list(name, names, () -> Hw.db(this, Hw.SYSTEM, col), v -> Hw.db(this, Hw.SYSTEM, col, v)); }
@@ -256,6 +262,7 @@ public class Home extends Activity {
       Row h = new Row("Лампа проработала"); h.read = () -> Hw.num(Hw.env("EnvTime"), 0) / 60 + T.t(" ч"); l.add(h);
       Row m = new Row("Память, запущенные приложения"); m.press = () -> QuickMenu.show(this, QuickMenu.MEMORY); m.read = () -> { android.app.ActivityManager.MemoryInfo i = new android.app.ActivityManager.MemoryInfo(); ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(i); return T.t("свободно ") + i.availMem / 1048576 + T.t(" из ") + i.totalMem / 1048576 + T.t(" МБ"); }; l.add(m);
       l.add(list("Языки клавиатуры", Keys.SET_NAMES, () -> Keys.set(this), v -> Keys.set(this, v)));
+      Row f = new Row("Прошивка"); f.read = () -> firmware(); l.add(f);
       l.add(press("Дата и время", "", () -> open(new Intent(Settings.ACTION_DATE_SETTINGS), "Дата не открылась")));
       l.add(press("Все настройки Android", "", () -> open(new Intent(Settings.ACTION_SETTINGS), "Настройки не открылись")));
       l.add(list("Приложения на главном экране", new String[]{"Один ряд, 4", "Два ряда, 9"}, () -> two() ? 1 : 0, v -> { prefs.edit().putInt("rows", v + 1).apply(); loadFav(); }));
@@ -507,7 +514,7 @@ public class Home extends Activity {
     void middle(Canvas k, String s, float x, float base, float size, int ink, Typeface f) { s = T.t(s); text.setTypeface(f); text.setTextSize(size); write(k, s, x - text.measureText(s) / 2, base, size, ink, f, 0); }
     void right(Canvas k, String s, float x, float base, float size, int ink, Typeface f) { s = T.t(s); text.setTypeface(f); text.setTextSize(size); write(k, s, x - text.measureText(s), base, size, ink, f, 0); }
     void placeTab(int i, RectF o) { float y = 200 + i * 112; o.set(L, y, 500, y + 96); }
-    void placeRow(int i, RectF o) { int n = set.size(), step = n > 8 ? 88 : n > 7 ? 98 : 112; float y = 200 + i * step; o.set(560, y, L + W, y + step - (n > 7 ? 13 : 16)); }
+    void placeRow(int i, RectF o) { int n = set.size(), step = n > 9 ? 80 : n > 8 ? 88 : n > 7 ? 98 : 112; float y = 200 + i * step; o.set(560, y, L + W, y + step - (n > 7 ? 13 : 16)); }
     void drawSet(Canvas k) {
       write(k, "Настройки", L, 122, 52, LIGHT, medium, 0);
       for (int i = 0; i < TABS.length; i++) {

@@ -93,7 +93,17 @@ public class Keys extends InputMethodService {
   }
   private static boolean ok(int k) { return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER; }
 
+  // The stock HDMI and USB-C player asks "exit?" on Back and then opens the stock home screen by name. That one is off, so the
+  // player crashed. Keys pass through the keyboard first, also in windows without text: leave the player as the Home button does.
+  private boolean leaving;
+  private boolean player() { EditorInfo i = getCurrentInputEditorInfo(); return i != null && "com.mstar.tv.tvplayer.ui".equals(i.packageName) && !isInputViewShown(); }
+
   @Override public boolean onKeyDown(int k, KeyEvent e) {
+    if (k == KeyEvent.KEYCODE_BACK && player()) {
+      if (e.getRepeatCount() > 0) return true;
+      try { startActivity(new android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); return leaving = true; }
+      catch (RuntimeException x) { android.util.Log.e("X300Home", "leave the player", x); }
+    }
     // Events with FLAG_SOFT_KEYBOARD are our own cursor keys on their way to the text field.
     if (view == null || !isInputViewShown() || (e.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return super.onKeyDown(k, e);
     if (ok(k)) {
@@ -110,6 +120,7 @@ public class Keys extends InputMethodService {
     return super.onKeyDown(k, e);
   }
   @Override public boolean onKeyUp(int k, KeyEvent e) {
+    if (k == KeyEvent.KEYCODE_BACK && leaving) { leaving = false; return true; }
     if (view == null || !isInputViewShown() || (e.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return super.onKeyUp(k, e);
     if (ok(k)) { ui.removeCallbacks(hold); boolean press = down && !held; down = false; if (press) type(code(r, c), false); return true; }
     if (k >= KeyEvent.KEYCODE_DPAD_UP && k <= KeyEvent.KEYCODE_DPAD_RIGHT) return true;
