@@ -40,20 +40,39 @@ public class Updates extends Activity {
     new App("org.xbmc.kodi", "Kodi", "Фильмотека и плеер", "https://mirrors.kodi.tv/releases/android/arm64-v8a/", null, "href=\"(kodi-(\\d+(?:\\.\\d+)+)-[A-Za-z]+-arm64-v8a\\.apk)\""),
     new App("com.phlox.tvwebbrowser", "TV Bro", "Браузер для пульта", "truefedex/tv-bro/releases/tags/v1.8.6", ".*", "(?i)(?!.*gecko).*\\.apk"),
   };
-  private static long asked;
+  /** These start together with the projector until the installer switches that off: they are updated here, but never offered. */
+  private static final Set<String> HEAVY = new HashSet<>(Arrays.asList("org.jellyfin.androidtv", "org.xbmc.kodi"));
+  private static volatile App[] list = APPS; private static long asked;
   private final Handler ui = new Handler(Looper.getMainLooper()); private Screen view; private volatile boolean checking, stop; private volatile App loading; private String msg = "";
 
-  @Override protected void onCreate(Bundle b) { super.onCreate(b); view = new Screen(this); setContentView(view); view.requestFocus(); }
+  /** GitHub allows 60 questions an hour: the answers live in a file for 10 minutes, because the process does not. */
+  private void keep() {
+    try { JSONObject o = new JSONObject().put("time", SystemClock.elapsedRealtime()); for (App a : list) if (a.url != null) o.put(a.pkg, new JSONObject().put("news", a.news).put("url", a.url).put("sum", a.sum).put("size", a.size)); getSharedPreferences("updates", 0).edit().putString("last", o.toString()).apply(); } catch (JSONException e) { Log.w(TAG, "updates keep", e); }
+  }
+  private void recall() {
+    try {
+      JSONObject o = new JSONObject(getSharedPreferences("updates", 0).getString("last", "{}")); long t = o.optLong("time", 0), now = SystemClock.elapsedRealtime(); if (t == 0 || t > now || now - t > FRESH) return;
+      for (App a : list) { JSONObject x = o.optJSONObject(a.pkg); if (x == null) return; a.news = x.getString("news"); a.url = x.getString("url"); a.sum = x.has("sum") ? x.getString("sum") : null; a.size = x.getLong("size"); } asked = t;
+    } catch (JSONException e) { Log.w(TAG, "updates recall", e); }
+  }
+  @Override protected void onCreate(Bundle b) { super.onCreate(b); refresh(); recall(); view = new Screen(this); setContentView(view); view.requestFocus(); }
   @Override protected void onResume() {
-    super.onResume(); for (App a : APPS) installed(a); if (loading == null) file().delete(); view.invalidate();
+    super.onResume(); ui.removeCallbacks(leave); refresh(); view.fit(); if (loading == null) file().delete(); view.invalidate();
     if (!checking && (asked == 0 || SystemClock.elapsedRealtime() - asked > FRESH)) check();
   }
-  @Override protected void onDestroy() { stop = true; super.onDestroy(); }
+  // This screen has its own process: when it closes, the memory of the network goes back at once and the home screen stays small.
+  private final Runnable leave = () -> { if (loading == null) finish(); };
+  @Override protected void onPause() { super.onPause(); ui.postDelayed(leave, 120000); }
+  @Override protected void onDestroy() { stop = true; ui.removeCallbacks(leave); super.onDestroy(); if (isFinishing()) ui.postDelayed(() -> android.os.Process.killProcess(android.os.Process.myPid()), 700); }
   @Override public void onBackPressed() { if (loading != null) { stop = true; return; } super.onBackPressed(); }
 
   private static File file() { return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "x300_update.apk"); }
   private void installed(App a) {
     try { a.have = getPackageManager().getPackageInfo(a.pkg, 0).versionName; a.icon = getPackageManager().getApplicationIcon(a.pkg); if (a.part < 0 && !a.newer()) a.state = ""; } catch (PackageManager.NameNotFoundException x) { a.have = null; a.icon = null; }
+  }
+  private void refresh() {
+    List<App> l = new ArrayList<>(); for (App a : APPS) { installed(a); if (a.have != null || !HEAVY.contains(a.pkg)) l.add(a); }
+    if (l.size() > list.length) asked = 0; list = l.toArray(new App[0]);
   }
   /** Compares the numbers only: "32.99s" is 32 and 99. */
   static int compare(String a, String b) {
@@ -84,8 +103,8 @@ public class Updates extends Activity {
     checking = true; say("Проверяю…");
     new Thread(() -> {
       int fail = 0; for (int i = 0; i < 20 && !ClockGuard.mark() && !isDestroyed(); i++) { ClockGuard.watch(this); SystemClock.sleep(1000); }
-      for (App a : APPS) { if (isDestroyed()) break; try { ask(a); } catch (Throwable t) { fail++; Log.w(TAG, "updates " + a.name + ": " + t); } show(); }
-      checking = false; if (fail == 0) asked = SystemClock.elapsedRealtime(); say(fail == 0 ? "" : fail == APPS.length ? "Нет связи с сервером. Проверьте интернет" : "Проверено не всё, откройте экран ещё раз");
+      for (App a : list) { if (isDestroyed()) break; try { ask(a); } catch (Throwable t) { fail++; Log.w(TAG, "updates " + a.name + ": " + t); } show(); }
+      checking = false; if (fail == 0) { asked = SystemClock.elapsedRealtime(); keep(); } say(fail == 0 ? "" : fail == list.length ? "Нет связи с сервером. Проверьте интернет" : "Проверено не всё, откройте экран ещё раз");
     }).start();
   }
   private static void ask(App a) throws Exception {
@@ -95,7 +114,7 @@ public class Updates extends Activity {
     String s = b.toString(); JSONArray l = s.startsWith("[") ? new JSONArray(s) : new JSONArray().put(new JSONObject(s));
     for (int i = 0; i < l.length(); i++) {
       JSONObject r = l.getJSONObject(i); String t = r.getString("tag_name"); if (!t.matches(a.tag)) continue; JSONArray f = r.getJSONArray("assets");
-      for (int k = 0; k < f.length(); k++) { JSONObject o = f.getJSONObject(k); if (!o.getString("name").matches(a.file)) continue; a.news = t.replaceAll("^[^0-9]+|s$", ""); a.size = o.getLong("size"); String d = o.optString("digest", ""); a.sum = d.startsWith("sha256:") ? d.substring(7) : null; a.url = o.getString("browser_download_url"); return; }
+      for (int k = 0; k < f.length(); k++) { JSONObject o = f.getJSONObject(k); if (!o.getString("name").matches(a.file)) continue; java.util.regex.Matcher v = java.util.regex.Pattern.compile(a.file).matcher(o.getString("name")); a.news = v.matches() && v.groupCount() > 0 ? v.group(1).replace('_', '.') : t.replaceAll("^[^0-9]+|s$", ""); a.size = o.getLong("size"); String d = o.optString("digest", ""); a.sum = d.startsWith("sha256:") ? d.substring(7) : null; a.url = o.getString("browser_download_url"); return; }
     }
     throw new IOException("no file");
   }
@@ -134,11 +153,12 @@ public class Updates extends Activity {
     Screen(Context c) { super(c); setFocusable(true); setFocusableInTouchMode(true); text.setTypeface(Typeface.create("sans-serif-medium", 0)); }
     void write(Canvas k, String s, float x, float y, float size, int color, float max) { s = T.t(s); text.setTextSize(size); text.setColor(color); if (max > 0) s = TextUtils.ellipsize(s, text, max, TextUtils.TruncateAt.END).toString(); k.drawText(s, x, y, text); }
     float width(String s, float size) { text.setTextSize(size); return text.measureText(T.t(s)); }
+    void fit() { sel = Math.min(sel, list.length - 1); }
     void place(int i) { float y = 150 + i * 108; box.set(96, y, 1824, y + 100); }
     @Override protected void onDraw(Canvas k) {
       k.drawColor(0xFF060607); k.scale(getWidth() / 1920f, getHeight() / 1080f); write(k, "Обновления", 96, 112, 52, Home.LIGHT, 0); if (!msg.isEmpty()) write(k, msg, 480, 110, 32, Home.LIGHT, 1340);
-      for (int i = 0; i < APPS.length; i++) {
-        App a = APPS[i]; place(i); boolean f = i == sel; int ink = f ? Home.INK : Home.LIGHT, soft = f ? 0xFF55524C : Home.GREY; fill.setColor(f ? Home.LIGHT : Home.DARK); k.drawRoundRect(box, 18, 18, fill);
+      for (int i = 0; i < list.length; i++) {
+        App a = list[i]; place(i); boolean f = i == sel; int ink = f ? Home.INK : Home.LIGHT, soft = f ? 0xFF55524C : Home.GREY; fill.setColor(f ? Home.LIGHT : Home.DARK); k.drawRoundRect(box, 18, 18, fill);
         if (a.part >= 0) { fill.setColor(f ? 0xFFD3CDBD : 0xFF2C2F32); k.save(); k.clipRect(box.left, box.top, box.left + box.width() * a.part / 100, box.bottom); k.drawRoundRect(box, 18, 18, fill); k.restore(); }
         float y = box.top; if (a.icon != null) { a.icon.setBounds(124, (int) y + 10, 204, (int) y + 90); a.icon.draw(k); } else { fill.setColor(f ? 0xFFD9D5CB : 0xFF26282B); k.drawRoundRect(124, y + 10, 204, y + 90, 16, 16, fill); String c = a.name.substring(0, 1); write(k, c, 164 - width(c, 40) / 2, y + 64, 40, ink, 0); }
         write(k, a.name, 240, y + 45, 36, ink, 0); write(k, a.about, 240, y + 83, 27, soft, 760);
@@ -149,14 +169,14 @@ public class Updates extends Activity {
         else { top = a.have == null ? "не установлено" : T.t("Стоит ") + a.have; low = a.url != null ? "Последняя версия" : checking ? "Проверяю…" : "Не проверено"; }
         write(k, top, 1788 - width(top, 32), y + 44, 32, call || a.part >= 0 ? ink : soft, 0); write(k, low, 1788 - width(low, 27), y + 83, 27, soft, 0);
       }
-      App a = APPS[sel]; write(k, loading != null ? "Назад: отменить" : a.newer() && !a.bad ? "OK: скачать и установить.  Назад: настройки" : "OK: проверить ещё раз.  Назад: настройки", 96, 1040, 26, Home.GREY, 0);
+      App a = list[sel]; write(k, loading != null ? "Назад: отменить" : a.newer() && !a.bad ? "OK: скачать и установить.  Назад: настройки" : "OK: проверить ещё раз.  Назад: настройки", 96, 1040, 26, Home.GREY, 0);
     }
-    void ok() { App a = APPS[sel]; if (loading != null) return; if (a.newer() && !a.bad) load(a); else if (!checking) check(); }
+    void ok() { App a = list[sel]; if (loading != null) return; if (a.newer() && !a.bad) load(a); else if (!checking) check(); }
     @Override public boolean onKeyDown(int k, KeyEvent e) {
       if (PowerMenu.ok(k)) { if (e.getRepeatCount() == 0) down = true; return true; } int d = k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 0; if (d == 0) return super.onKeyDown(k, e);
-      sel = Math.max(0, Math.min(APPS.length - 1, sel + d)); invalidate(); return true;
+      sel = Math.max(0, Math.min(list.length - 1, sel + d)); invalidate(); return true;
     }
     @Override public boolean onKeyUp(int k, KeyEvent e) { if (!PowerMenu.ok(k)) return super.onKeyUp(k, e); if (down) { down = false; ok(); invalidate(); } return true; }
-    @Override public boolean onTouchEvent(MotionEvent e) { if (e.getAction() != MotionEvent.ACTION_UP) return true; float x = e.getX() * 1920 / getWidth(), y = e.getY() * 1080 / getHeight(); for (int i = 0; i < APPS.length; i++) { place(i); if (box.contains(x, y)) { sel = i; ok(); invalidate(); } } return true; }
+    @Override public boolean onTouchEvent(MotionEvent e) { if (e.getAction() != MotionEvent.ACTION_UP) return true; float x = e.getX() * 1920 / getWidth(), y = e.getY() * 1080 / getHeight(); for (int i = 0; i < list.length; i++) { place(i); if (box.contains(x, y)) { sel = i; ok(); invalidate(); } } return true; }
   }
 }

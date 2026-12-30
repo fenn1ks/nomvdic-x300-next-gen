@@ -57,7 +57,7 @@ webview() {   # no argument: is it needed? "files": X300Setup has downloaded and
 }
 
 app() { setprop dalvik.vm.dex2oat-swap true; inst "$1"   # swap: less memory while Android prepares a big application
-  case "$1" in *org.jellyfin.androidtv*) pm disable org.jellyfin.androidtv/androidx.work.impl.background.systemalarm.RescheduleReceiver >/dev/null;; esac   # no work after every start
+  case "$1" in *org.jellyfin.androidtv*) pm disable org.jellyfin.androidtv/androidx.work.impl.background.systemalarm.RescheduleReceiver >/dev/null;; *org.xbmc.kodi*) pm disable org.xbmc.kodi/.XBMCBroadcastReceiver >/dev/null;; esac   # they must not start together with the projector
   echo OK
 }
 

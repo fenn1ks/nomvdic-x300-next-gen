@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.x300.home" android:versionCode="38" android:versionName="3.35">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.x300.home" android:versionCode="39" android:versionName="3.36">
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="23"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.INTERNET"/>
@@ -52,7 +52,7 @@
         android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
     <activity android:name=".Clock" android:label="@string/app" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape"
         android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
-    <activity android:name=".Updates" android:label="@string/app" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape"
+    <activity android:name=".Updates" android:process=":updates" android:label="@string/app" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape"
         android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
     <activity android:name=".Net" android:label="@string/app" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape" android:windowSoftInputMode="adjustNothing"
         android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>

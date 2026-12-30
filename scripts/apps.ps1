@@ -52,6 +52,8 @@ function Install-Apps([string]$Mode) {
       if ($answer -notmatch '(?m)^Success') { throw $answer }
       # Jellyfin plans background work after every start of the projector; it works without that
       if ($a.Pkg -eq 'org.jellyfin.androidtv') { $null = Invoke-Shell "pm disable $($a.Pkg)/androidx.work.impl.background.systemalarm.RescheduleReceiver" }
+      # It would start together with the projector and take memory; it works without that
+      if ($a.Pkg -eq 'org.xbmc.kodi') { $null = Invoke-Shell "pm disable $($a.Pkg)/.XBMCBroadcastReceiver" }
       Write-Host "  installed  $($a.Name)"
     } catch { Write-Host "  $($a.Name) was skipped: $($_.Exception.Message)" -ForegroundColor Yellow }
   }
