@@ -46,7 +46,7 @@ try {
   Install-Apk 'X300Home.apk'
 
   Write-Step 'Permissions'
-  foreach ($p in 'WRITE_SECURE_SETTINGS', 'CHANGE_CONFIGURATION', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'ACCESS_COARSE_LOCATION') {
+  foreach ($p in 'WRITE_SECURE_SETTINGS', 'CHANGE_CONFIGURATION', 'SET_ANIMATION_SCALE', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'ACCESS_COARSE_LOCATION') {
     $answer = Invoke-Shell "pm grant local.x300.home android.permission.$p"
     if ($answer) { throw "$p was not granted: $answer" }
     Write-Host "  granted  $p"

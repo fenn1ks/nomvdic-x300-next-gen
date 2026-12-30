@@ -74,10 +74,10 @@ public class Home extends Activity {
     registerReceiver(events, f);
     minute.run(); ClockGuard.watch(this);
     ui.removeCallbacks(freeBack); loadBack(); if (view.page == Screen.SET) refresh(view.set);
-    bg.post(this::loadFav); bg.post(measure); ui.postDelayed(closeStock, 20000);
+    bg.post(this::loadFav); bg.post(measure); ui.postDelayed(closeStock, 20000); bootSource();
   }
   @Override protected void onStop() {
-    visible = false; ui.postDelayed(freeBack, 3000); bg.removeCallbacks(measure); ui.removeCallbacks(closeStock); unregisterReceiver(events); ui.removeCallbacks(minute); view.reset();
+    visible = false; stay(); ui.postDelayed(freeBack, 3000); bg.removeCallbacks(measure); ui.removeCallbacks(closeStock); unregisterReceiver(events); ui.removeCallbacks(minute); view.reset();
     super.onStop(); shown = false;
   }
   @Override protected void onDestroy() { worker.quit(); super.onDestroy(); }
@@ -165,6 +165,16 @@ public class Home extends Activity {
   private void source(int id) {
     open(new Intent("mstar.tvsetting.ui.intent.action.RootActivity").setFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("inputSrc", id), "Источник не открылся");
   }
+  /** For a TV stick: the chosen input opens by itself, once after the projector has started. Any key within 5 seconds: stay here. */
+  private boolean going;
+  private final Runnable go = () -> { going = false; int s = prefs.getInt("boot", 0); if (visible && s > 0) source(s == 1 ? HDMI : USB_C); };
+  private void bootSource() {
+    final String mark = "lc.x300.started"; if ("1".equals(Hw.prop(mark))) return; Hw.prop(mark, "1");   // the property lives until the projector is switched off
+    int s = prefs.getInt("boot", 0); if (s == 0 || SystemClock.elapsedRealtime() > 300000) return;
+    going = true; view.say(s == 1 ? "Открываю HDMI.  Любая кнопка: остаться здесь" : "Открываю USB-C.  Любая кнопка: остаться здесь", 5000); ui.postDelayed(go, 5000);
+  }
+  /** true = the opening was cancelled now. */
+  private boolean stay() { if (!going) return false; going = false; ui.removeCallbacks(go); return true; }
   private void files(boolean usb) { open(new Intent(this, Files.class).putExtra("usb", usb), "Файлы не открылись"); }
   private void usb() { if (Files.removable().isEmpty()) view.say("Флешка не подключена"); else files(true); }
   /** The stock screen stays installed for rare needs. Once ours is the main one, close the stock process after use to free its memory. */
@@ -247,6 +257,7 @@ public class Home extends Activity {
       // More air through the projector where the air is thin
       l.add(list("Высотный режим, выше 1500 м", new String[]{"Нет", "Да"}, () -> Hw.db(this, Hw.SYSTEM, "u8HighAltitudeMode"), v -> { Hw.db(this, Hw.SYSTEM, "u8HighAltitudeMode", v); Hw.cmd(Hw.CMD_ALTITUDE, v); }));
       l.add(list("Включаться при подаче питания", new String[]{"Нет", "Да"}, () -> Hw.powerOn() == 0 ? 0 : 1, v -> Hw.powerOn(v == 1 ? 2 : 0)));
+      l.add(list("После включения открывать", new String[]{"Главный экран", "HDMI", "USB-C"}, () -> prefs.getInt("boot", 0), v -> prefs.edit().putInt("boot", v).apply()));
       l.add(press("Подключить пульт по Bluetooth", "", () -> open(new Intent(this, Remote.class), "Экран не открылся")));
     } else if (tab == 3) {
       // Needs once: pm grant local.x300.home android.permission.WRITE_SECURE_SETTINGS. The network port 5555 is already permanent.
@@ -254,8 +265,8 @@ public class Home extends Activity {
       Row a = new Row("Адрес для компьютера"); a.read = () -> address(); l.add(a);
       l.add(list("Установка не из магазина", new String[]{"Запрещена", "Разрешена"}, () -> Settings.Secure.getInt(getContentResolver(), Settings.Secure.INSTALL_NON_MARKET_APPS, 0), v -> Settings.Secure.putInt(getContentResolver(), Settings.Secure.INSTALL_NON_MARKET_APPS, v)));
       l.add(list("Монитор поверх всего", Monitor.CORNERS, () -> Monitor.corner, v -> Monitor.set(this, v)));
-      l.add(press("Меню «Для разработчиков»", "", () -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS), "Меню не открылось")));
-      l.add(press("Приложения: остановить, удалить", "", () -> open(new Intent(Settings.ACTION_MANAGE_ALL_APPLICATIONS_SETTINGS), "Список не открылся")));
+      l.add(list("Анимация окон", new String[]{"Выключена", "Быстрая", "Обычная"}, () -> { float f = Settings.Global.getFloat(getContentResolver(), Settings.Global.WINDOW_ANIMATION_SCALE, 1); return f <= 0 ? 0 : f < 1 ? 1 : 2; }, v -> { if (!Hw.animation(this, v / 2f)) view.say("Изменится после перезагрузки"); }));
+      l.add(press("Приложения: закрыть, удалить", "", () -> open(new Intent(this, Apps.class), "Экран не открылся")));
     } else {
       l.add(list("Язык / Мова / Language", new String[]{"Русский", "Українська", "English"}, T::lang, v -> language(v == T.UK ? new Locale("uk", "UA") : v == T.EN ? Locale.US : new Locale("ru", "RU"))));
       l.add(press("Обновления приложений", "", () -> open(new Intent(this, Updates.class), "Экран не открылся")));
@@ -263,7 +274,7 @@ public class Home extends Activity {
       Row m = new Row("Память, запущенные приложения"); m.press = () -> QuickMenu.show(this, QuickMenu.MEMORY); m.read = () -> { android.app.ActivityManager.MemoryInfo i = new android.app.ActivityManager.MemoryInfo(); ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(i); return T.t("свободно ") + i.availMem / 1048576 + T.t(" из ") + i.totalMem / 1048576 + T.t(" МБ"); }; l.add(m);
       l.add(list("Языки клавиатуры", Keys.SET_NAMES, () -> Keys.set(this), v -> Keys.set(this, v)));
       Row f = new Row("Прошивка"); f.read = () -> firmware(); l.add(f);
-      l.add(press("Дата и время", "", () -> open(new Intent(Settings.ACTION_DATE_SETTINGS), "Дата не открылась")));
+      l.add(press("Дата и время", "", () -> open(new Intent(this, Clock.class), "Экран не открылся")));
       l.add(press("Все настройки Android", "", () -> open(new Intent(Settings.ACTION_SETTINGS), "Настройки не открылись")));
       l.add(list("Приложения на главном экране", new String[]{"Один ряд, 4", "Два ряда, 9"}, () -> two() ? 1 : 0, v -> { prefs.edit().putInt("rows", v + 1).apply(); loadFav(); }));
       Row b = press("Фон", "", () -> open(new Intent(this, Backs.class), "Экран не открылся")); b.read = () -> Backdrop.NAMES[Backdrop.id(this)]; l.add(b);   // the stock menu has its own icon on the main page
@@ -384,7 +395,8 @@ public class Home extends Activity {
     }
     void reset() { down = false; ui.removeCallbacks(hold); if (moving) { moving = false; } msg = null; ui.removeCallbacks(hide); }
     void home() { reset(); leave(); corner = false; r = 0; c = 0; invalidate(); }
-    void say(String s) { msg = T.t(s); ui.removeCallbacks(hide); ui.postDelayed(hide, 2500); invalidate(); }
+    void say(String s) { say(s, 2500); }
+    void say(String s, int ms) { msg = T.t(s); ui.removeCallbacks(hide); ui.postDelayed(hide, ms); invalidate(); }
     void focus() { zoomFrom = SystemClock.uptimeMillis(); invalidate(); }
     void soundRead() { if (page == AUDIO && band < 0) { for (int i = 0; i < MODE_IDS.length; i++) if (current(i)) audio = i; loadEq(); } invalidate(); }
 
@@ -612,6 +624,7 @@ public class Home extends Activity {
     }
     boolean ok(int k) { return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER; }
     @Override public boolean onKeyDown(int k, KeyEvent e) {
+      if (stay()) { msg = null; invalidate(); return true; }
       if (ok(k)) { if (e.getRepeatCount() == 0) { down = true; held = false; ui.postDelayed(hold, HOLD_MS); } else if (e.isLongPress() && down && !held) { ui.removeCallbacks(hold); hold.run(); } return true; }
       if (down) return true;   // ignore arrows while OK is held
       return go(k) || super.onKeyDown(k, e);

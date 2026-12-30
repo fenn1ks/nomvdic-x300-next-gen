@@ -25,6 +25,8 @@ final class Net {
     new App("com.phlox.tvwebbrowser", "TV Bro", "truefedex/tv-bro/releases/tags/v1.8.6", ".*", "tvbro1\\.8\\.6\\.apk", "b9a4fcf32990882d72e146429983c33778f0db2bfd1339d235cbc73fe1c397a9"),
     new App("com.limelight", "Moonlight", "moonlight-stream/moonlight-android/releases/latest", ".*", "app-nonRoot-release\\.apk", null),
     new App("org.jellyfin.androidtv", "Jellyfin", "jellyfin/jellyfin-androidtv/releases/latest", ".*", "jellyfin-androidtv-.*-release\\.apk", null),
+    // Kodi is not on GitHub: one tested version from its own site, with the checksum published there
+    new App("org.xbmc.kodi", "Kodi", "https://mirrors.kodi.tv/releases/android/arm64-v8a/kodi-21.3-Omega-arm64-v8a.apk", null, null, "34e7526705a038fa12f70161d0c1cc38f10deb0fee305b46fbd46ff015d05b44"),
   };
   private static final String WEBVIEW = "https://github.com/bromite/bromite/releases/download/96.0.4664.183/arm64_SystemWebView.apk", WEBVIEW_SUM = "94c8e2e8c2571b2fc6b2fcffd1e64850ab4ce160800b9eeb1d16b8e3b2ff92db";
 
@@ -39,9 +41,12 @@ final class Net {
   }
   private static HttpURLConnection open(String u) throws IOException {
     HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection(); c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setRequestProperty("User-Agent", "Android");
+    // Kodi's site sends to a mirror, sometimes from https to http, which Android does not follow itself. The checksum protects the file.
+    for (int i = 0; i < 5 && c.getResponseCode() / 100 == 3 && c.getHeaderField("Location") != null; i++) { URL n = new URL(c.getURL(), c.getHeaderField("Location")); c.disconnect(); c = (HttpURLConnection) n.openConnection(); c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setRequestProperty("User-Agent", "Android"); }
     if (c.getResponseCode() != 200) { c.disconnect(); throw new IOException("answer " + c.getResponseCode()); } return c;
   }
   static void app(App a, File to, Part p) throws Exception {
+    if (a.path.startsWith("https://")) { file(a.path, a.sum, to, p); return; }
     HttpURLConnection c = open("https://api.github.com/repos/" + a.path); ByteArrayOutputStream b = new ByteArrayOutputStream();
     try (InputStream in = c.getInputStream()) { copy(in, b); } finally { c.disconnect(); }
     String s = b.toString("UTF-8"); JSONArray l = s.startsWith("[") ? new JSONArray(s) : new JSONArray().put(new JSONObject(s));

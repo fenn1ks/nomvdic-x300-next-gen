@@ -43,3 +43,4 @@ local.x300.installer:drawable/dlg_high_btn_style = 0x7f020041
 local.x300.installer:drawable/dlg_high_text_style = 0x7f020042
 local.x300.installer:drawable/ic_success_material = 0x7f02004e
 local.x300.installer:drawable/ic_fail_material = 0x7f020048
+local.x300.installer:style/Theme.DialogWhenLarge = 0x7f0d0001

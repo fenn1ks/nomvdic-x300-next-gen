@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- Same parent as in the installer. Only the background: Android shows it as an empty screen while the window is loading, and it was white. -->
+  <style name="Theme.DialogWhenLarge" parent="@android:style/Theme.DeviceDefault.Light.DialogWhenLarge.NoActionBar">
+    <item name="android:windowBackground">@android:color/black</item>
+    <item name="android:statusBarColor">#FF060607</item>
+    <item name="android:navigationBarColor">#FF060607</item>
+  </style>
+</resources>

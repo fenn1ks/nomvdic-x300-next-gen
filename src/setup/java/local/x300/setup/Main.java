@@ -56,14 +56,14 @@ public class Main extends Activity {
     s[1] = button(box, "", () -> { look = !look; s[1].setText(mark(look) + win()); }); s[1].setText(mark(look) + win());
     LinearLayout row = null; int i = 0;
     for (Net.App a : Net.APPS) {
-      if (i++ % 3 == 0) { row = new LinearLayout(this); add(row, 12); }
+      if (i++ == 0) { row = new LinearLayout(this); add(row, 12); }
       TextView[] v = new TextView[1]; v[0] = button(row, "", () -> { if (Work.has(this, a.pkg)) return; if (!apps.remove(a)) apps.add(a); v[0].setText(mark(apps.contains(a)) + a.name); });
-      boolean has = Work.has(this, a.pkg); v[0].setText(has ? a.name + t(": already there", ": вже є", ": уже есть") : mark(apps.contains(a)) + a.name); v[0].setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1)); if (i % 3 != 1) ((LinearLayout.LayoutParams) v[0].getLayoutParams()).leftMargin = 12;
+      boolean has = Work.has(this, a.pkg); v[0].setText(has ? a.name + t("\nalready there", "\nвже є", "\nуже есть") : mark(apps.contains(a)) + a.name); v[0].setPadding(14, 18, 14, 18); v[0].setGravity(android.view.Gravity.CENTER); v[0].setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 27); v[0].setMinLines(2); v[0].setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1)); if (i != 1) ((LinearLayout.LayoutParams) v[0].getLayoutParams()).leftMargin = 12;
     }
     View go = button(box, t("INSTALL", "ВСТАНОВИТИ", "УСТАНОВИТЬ"), () -> { List<Net.App> l = new ArrayList<>(); for (Net.App a : Net.APPS) if (apps.contains(a) && !Work.has(this, a.pkg)) l.add(a); Work.install(this, system, l, look); show(); });
     TextView[] u = new TextView[1];
     u[0] = button(box, t("Remove everything and return the stock screen", "Видалити все й повернути заводський екран", "Удалить всё и вернуть заводской экран"), () -> { if (sure) { Work.remove(this); show(); } else { sure = true; u[0].setText(t("Press OK again to remove", "Натисніть OK ще раз, щоб видалити", "Нажмите OK ещё раз, чтобы удалить")); } });
-    note(t("Applications are downloaded from the GitHub pages of their authors. Stock files are kept, so everything can be returned.", "Застосунки завантажуються зі сторінок авторів на GitHub. Заводські файли зберігаються, тож усе можна повернути.", "Приложения скачиваются со страниц авторов на GitHub. Заводские файлы сохраняются, всё можно вернуть.")); go.requestFocus();
+    note(t("Applications are downloaded from the official pages of their authors. Stock files are kept, so everything can be returned.", "Застосунки завантажуються з офіційних сторінок авторів. Заводські файли зберігаються, тож усе можна повернути.", "Приложения скачиваются с официальных страниц авторов. Заводские файлы сохраняются, всё можно вернуть.")); go.requestFocus();
   }
   private static String mark(boolean on) { return on ? "☑  " : "☐  "; }
   private static String sys() { return t("Fresh certificates, WebView and memory (recommended, up to 90 MB)", "Свіжі сертифікати, WebView і пам’ять (рекомендовано, до 90 МБ)", "Свежие сертификаты, WebView и память (рекомендуется, до 90 МБ)"); }

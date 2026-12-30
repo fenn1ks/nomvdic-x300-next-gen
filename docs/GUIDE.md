@@ -69,14 +69,16 @@ Settings → **Debugging**.
 | Address for a computer | Ready address for `adb connect` |
 | Install from unknown sources | Allows installing APK files |
 | Monitor on top of everything | Processor load, its temperature and memory over any application, in any corner |
-| Developer options | The original Android menu |
-| Apps: stop, uninstall | The original Android list |
+| Window animation | Off, fast or normal |
+| Apps: close, uninstall | Your apps with their size: open, close or uninstall |
 
 Turn ADB off when you do not need it.
 
 ## Power and remote
 
 Settings → **Power, remote**: lamp light (full, eco, battery saver), auto power off, sleep timer from 30 minutes to 12 hours, high altitude mode, turning on when power is supplied, pairing the remote over Bluetooth.
+
+**Open after power on.** Choose HDMI or USB-C if you always watch through a TV stick. The input opens by itself 5 seconds after start; press any key during that time to stay on the home screen.
 
 **Remote over Bluetooth.** Choose the line, then hold Settings and Back on the remote together for about 3 seconds and keep it near the projector. After that you do not need to aim it. Infrared keeps working too.
 

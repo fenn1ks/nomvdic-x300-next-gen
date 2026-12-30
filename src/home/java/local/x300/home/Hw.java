@@ -74,6 +74,13 @@ final class Hw {
 
   static void sound(int mode) throws Exception { call(get("com.mstar.android.tv.TvAudioManager"), "setAudioSoundMode", mode); cmd(CMD_SOUND, mode); }
 
+  /** true = works at once. That needs: pm grant local.x300.home android.permission.SET_ANIMATION_SCALE; without it the value is read at the next start. */
+  static boolean animation(android.content.Context c, float f) {
+    for (String s : new String[]{"window_animation_scale", "transition_animation_scale", "animator_duration_scale"}) android.provider.Settings.Global.putFloat(c.getContentResolver(), s, f);
+    try { Object w = Class.forName("android.view.WindowManagerGlobal").getMethod("getWindowManagerService").invoke(null); Class.forName("android.view.IWindowManager").getMethod("setAnimationScales", float[].class).invoke(w, (Object) new float[]{f, f, f}); return true; }
+    catch (Throwable t) { android.util.Log.w("X300Home", "animation " + t.getCause()); return false; }
+  }
+
   // -- focus, keystone, zoom: service "lc_middleware", android.lc.IProjectionManager: 1 = setCommand, 2 = getCommand
 
   private static IBinder lc() throws Exception {

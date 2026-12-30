@@ -158,7 +158,7 @@ It adds two applications, gives them the permissions they need and switches off 
 Three more steps are optional:
 
 - **Fresh certificates, WebView and memory** (recommended). Adds 81 root certificates, replaces the old WebView 48 with [Bromite](https://github.com/bromite/bromite) 96, turns on compressed memory (zram, 320 MB) and makes animations shorter. Sites and applications such as Lampa need this. It changes files in `/system`: the stock ones are kept on the projector, and only known versions are replaced.
-- **Applications**: SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin. All or only the ones you choose. They are downloaded from the GitHub pages of their authors and checked by SHA-256.
+- **Applications**: SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin, Kodi. All or only the ones you choose. They are downloaded from the official pages of their authors and checked by SHA-256.
 - **Look of the system windows**: the volume bar, the install window and the "no signal" plate in the same style. Adds three files to `/system/vendor/overlay`, only if your firmware has exactly the versions they were made for.
 
 ### Chrome and other applications
@@ -210,9 +210,9 @@ NOMVDIC, ViewSonic, Android, YouTube and other names belong to their owners and 
 
 **Is there new firmware for the NOMVDIC X300?** The latest factory firmware we’ve found is version 1.01 from May 2023, still on Android 6. X300 Next Gen is not a full firmware: it’s an update on top of the factory one. You get a new interface and better sound without flashing the projector.
 
-**Does the NOMVDIC X300 have Google Play?** No. Apps are installed from APK files. X300 Next Gen can install SmartTube, Lampa, DDD Player, TV Bro, Moonlight and Jellyfin for you, and later update them from one screen.
+**Does the NOMVDIC X300 have Google Play?** No. Apps are installed from APK files. X300 Next Gen can install SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin and Kodi for you, and later update all of them except Kodi from one screen.
 
-**Can I watch Netflix on it?** Not directly: the projector has no Widevine, the copy protection Netflix relies on, and the version we tried didn’t work. X300 Next Gen can’t change that. The simple way is a TV stick or box in the HDMI port.
+**Can I watch Netflix on it?** Not directly: the projector has no Widevine, the copy protection Netflix relies on, and the version we tried didn’t work. X300 Next Gen can’t change that. The simple way is a TV stick or box in the HDMI port: [see how](https://fenn1ks.github.io/nomvdic-x300-next-gen/#watch).
 
 **Can I go back to the factory interface?** Yes. The same installer removes X300 Next Gen and brings the factory screen back.
 

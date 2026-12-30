@@ -28,7 +28,7 @@ home() {
   mkdir -p $B; k=$(settings get secure default_input_method)
   case "$k" in $H/*|null|"") ;; *) echo $k > $B/keyboard.txt;; esac
   inst $F/X300Sound.apk; inst $F/X300Home.apk
-  for p in WRITE_SECURE_SETTINGS CHANGE_CONFIGURATION READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE ACCESS_COARSE_LOCATION; do
+  for p in WRITE_SECURE_SETTINGS CHANGE_CONFIGURATION SET_ANIMATION_SCALE READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE ACCESS_COARSE_LOCATION; do
     r=$(pm grant $H android.permission.$p 2>&1); [ -z "$r" ] || fail $p $r
   done
   appops set $H SYSTEM_ALERT_WINDOW allow

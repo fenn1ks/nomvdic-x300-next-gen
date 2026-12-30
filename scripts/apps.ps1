@@ -1,4 +1,4 @@
-# Applications of other authors. They are not kept here: each one is downloaded from the GitHub page of its author and checked.
+# Applications of other authors. They are not kept here: each one is downloaded from the official page of its author and checked.
 # Tag and File are patterns of the wanted release. Sha256 is set only where GitHub does not publish the checksum itself.
 $AppList = @(
   @{ Name = 'SmartTube';  About = 'video';                        Pkg = 'org.smarttube.stable';      Path = 'yuliskov/SmartTube/releases?per_page=12';           Tag = '^\d+\.\d+s$'; File = 'stable.*arm64-v8a\.apk$' },
@@ -6,17 +6,21 @@ $AppList = @(
   @{ Name = 'DDD Player'; About = 'player for films and files';   Pkg = 'top.rootu.dddplayer';       Path = 'usmanec/dddplayer/releases/latest';                 Tag = '.'; File = '^app-release\.apk$' },
   @{ Name = 'TV Bro';     About = 'browser for a remote';         Pkg = 'com.phlox.tvwebbrowser';    Path = 'truefedex/tv-bro/releases/tags/v1.8.6';             Tag = '.'; File = '^tvbro1\.8\.6\.apk$'; Sha256 = 'b9a4fcf32990882d72e146429983c33778f0db2bfd1339d235cbc73fe1c397a9' },
   @{ Name = 'Moonlight';  About = 'games from a computer';        Pkg = 'com.limelight';             Path = 'moonlight-stream/moonlight-android/releases/latest'; Tag = '.'; File = '^app-nonRoot-release\.apk$' },
-  @{ Name = 'Jellyfin';   About = 'media library of a computer';  Pkg = 'org.jellyfin.androidtv';    Path = 'jellyfin/jellyfin-androidtv/releases/latest';       Tag = '.'; File = '^jellyfin-androidtv-.*-release\.apk$' })
+  @{ Name = 'Jellyfin';   About = 'media library of a computer';  Pkg = 'org.jellyfin.androidtv';    Path = 'jellyfin/jellyfin-androidtv/releases/latest';       Tag = '.'; File = '^jellyfin-androidtv-.*-release\.apk$' },
+  # Kodi is not on GitHub: one tested version from its own site, with the checksum published there
+  @{ Name = 'Kodi';       About = 'player and media library';     Pkg = 'org.xbmc.kodi';             Url = 'https://mirrors.kodi.tv/releases/android/arm64-v8a/kodi-21.3-Omega-arm64-v8a.apk'; Sha256 = '34e7526705a038fa12f70161d0c1cc38f10deb0fee305b46fbd46ff015d05b44' })
 
 function Get-AppFile($App) {
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
   $ProgressPreference = 'SilentlyContinue'   # the progress bar makes downloads many times slower
   $found = $null
+  if ($App.Url) { $found = @{ browser_download_url = $App.Url } } else {
   $answer = Invoke-RestMethod "https://api.github.com/repos/$($App.Path)" -Headers @{ 'User-Agent' = 'x300-installer' } -TimeoutSec 20
   foreach ($release in @($answer | ForEach-Object { $_ })) {
     if ($release.tag_name -notmatch $App.Tag) { continue }
     $found = $release.assets | Where-Object { $_.name -match $App.File } | Select-Object -First 1
     if ($found) { break }
+  }
   }
   if (-not $found) { throw 'no suitable file on the page of the author' }
   $sum = if ("$($found.digest)" -match '^sha256:([0-9a-f]{64})$') { $Matches[1] } else { $App.Sha256 }
