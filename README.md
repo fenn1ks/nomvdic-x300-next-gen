@@ -87,7 +87,7 @@ We tested the factory interface and ours on the same projector, five times each.
 - Copy, move and delete files, view photos, play films and music
 - Watch films from a shared folder on your Windows computer
 - Install apps (APK files) straight from your computer
-- One screen to update SmartTube, Lampa, DDD Player, Moonlight, Jellyfin, TV Bro and X300 Next Gen itself
+- One screen to update SmartTube, Lampa, DDD Player, Moonlight, Jellyfin, Kodi, TV Bro and X300 Next Gen itself
 - Every update is checked before installing, so a damaged or swapped file is rejected
 
 **Power and lamp**
@@ -210,7 +210,7 @@ NOMVDIC, ViewSonic, Android, YouTube and other names belong to their owners and 
 
 **Is there new firmware for the NOMVDIC X300?** The latest factory firmware we’ve found is version 1.01 from May 2023, still on Android 6. X300 Next Gen is not a full firmware: it’s an update on top of the factory one. You get a new interface and better sound without flashing the projector.
 
-**Does the NOMVDIC X300 have Google Play?** No. Apps are installed from APK files. X300 Next Gen can install SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin and Kodi for you, and later update all of them except Kodi from one screen.
+**Does the NOMVDIC X300 have Google Play?** No. Apps are installed from APK files. X300 Next Gen can install SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin and Kodi for you, and later update them from one screen.
 
 **Can I watch Netflix on it?** Not directly: the projector has no Widevine, the copy protection Netflix relies on, and the version we tried didn’t work. X300 Next Gen can’t change that. The simple way is a TV stick or box in the HDMI port: [see how](https://fenn1ks.github.io/nomvdic-x300-next-gen/#watch).
 

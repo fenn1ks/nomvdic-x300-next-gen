@@ -36,6 +36,8 @@ public class Updates extends Activity {
     new App("top.rootu.dddplayer", "DDD Player", "Плеер для фильмов и файлов", "usmanec/dddplayer/releases/latest", ".*", "app-release\\.apk"),
     new App("com.limelight", "Moonlight", "Игры с компьютера", "moonlight-stream/moonlight-android/releases/latest", ".*", "app-nonRoot-release\\.apk"),
     new App("org.jellyfin.androidtv", "Jellyfin", "Своя медиатека с компьютера", "jellyfin/jellyfin-androidtv/releases/latest", ".*", "jellyfin-androidtv-.*-release\\.apk"),
+    // Kodi is not on GitHub: its own site gives a page with files and a checksum next to every file. Test versions have "_" in their names.
+    new App("org.xbmc.kodi", "Kodi", "Фильмотека и плеер", "https://mirrors.kodi.tv/releases/android/arm64-v8a/", null, "href=\"(kodi-(\\d+(?:\\.\\d+)+)-[A-Za-z]+-arm64-v8a\\.apk)\""),
     new App("com.phlox.tvwebbrowser", "TV Bro", "Браузер для пульта", "truefedex/tv-bro/releases/tags/v1.8.6", ".*", "(?i)(?!.*gecko).*\\.apk"),
   };
   private static long asked;
@@ -62,6 +64,22 @@ public class Updates extends Activity {
   private void say(String s) { ui.post(() -> { msg = s; view.invalidate(); }); }
 
   private static HttpURLConnection open(String u) throws IOException { HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection(); c.setConnectTimeout(12000); c.setReadTimeout(20000); c.setRequestProperty("User-Agent", "Android"); return c; }
+  /** Android does not follow a redirect from https to http by itself, and the mirrors of Kodi may need that. The checksum protects the file. */
+  private static HttpURLConnection follow(String u, boolean head) throws IOException {
+    for (int i = 0; ; i++) {
+      HttpURLConnection c = open(u); if (head) c.setRequestMethod("HEAD"); int r = c.getResponseCode(); String to = c.getHeaderField("Location"); if (r == 200) return c;
+      URL was = c.getURL(); c.disconnect(); if (r / 100 != 3 || to == null || i == 5) throw new IOException("answer " + r); u = new URL(was, to).toString();
+    }
+  }
+  private static String page(String u) throws IOException {
+    HttpURLConnection c = follow(u, false); StringBuilder b = new StringBuilder(); try (Reader r = new InputStreamReader(c.getInputStream(), "UTF-8")) { char[] k = new char[8192]; for (int n; (n = r.read(k)) > 0; ) b.append(k, 0, n); } finally { c.disconnect(); } return b.toString();
+  }
+  /** The newest usual version from a page with files. */
+  private static void site(App a) throws Exception {
+    java.util.regex.Matcher m = java.util.regex.Pattern.compile(a.file).matcher(page(a.path)); String file = null, best = null; while (m.find()) if (best == null || compare(m.group(2), best) > 0) { file = m.group(1); best = m.group(2); }
+    if (file == null) throw new IOException("no file"); String u = a.path + file, sum = page(u + ".sha256").trim().split("\\s+")[0]; if (!sum.matches("[0-9a-fA-F]{64}")) throw new IOException("no checksum");
+    HttpURLConnection c = follow(u, true); long size = c.getContentLength(); c.disconnect(); if (size <= 0) throw new IOException("no size"); a.size = size; a.sum = sum; a.news = best; a.url = u;
+  }
   private void check() {
     checking = true; say("Проверяю…");
     new Thread(() -> {
@@ -71,6 +89,7 @@ public class Updates extends Activity {
     }).start();
   }
   private static void ask(App a) throws Exception {
+    if (a.path.startsWith("https://")) { site(a); return; }
     HttpURLConnection c = open(API + a.path); StringBuilder b = new StringBuilder();
     try { if (c.getResponseCode() == 404 && a == APPS[0]) return; if (c.getResponseCode() != 200) throw new IOException("answer " + c.getResponseCode()); try (Reader r = new InputStreamReader(c.getInputStream(), "UTF-8")) { char[] k = new char[8192]; for (int n; (n = r.read(k)) > 0; ) b.append(k, 0, n); } } finally { c.disconnect(); }
     String s = b.toString(); JSONArray l = s.startsWith("[") ? new JSONArray(s) : new JSONArray().put(new JSONObject(s));
@@ -93,7 +112,7 @@ public class Updates extends Activity {
     }).start();
   }
   private void fetch(App a, File f) throws Exception {
-    f.getParentFile().mkdirs(); MessageDigest h = MessageDigest.getInstance("SHA-256"); HttpURLConnection c = open(a.url); long got = 0;
+    f.getParentFile().mkdirs(); MessageDigest h = MessageDigest.getInstance("SHA-256"); HttpURLConnection c = follow(a.url, false); long got = 0;
     try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(f)) {
       byte[] b = new byte[65536]; for (int n; !stop && (n = in.read(b)) > 0; ) { out.write(b, 0, n); h.update(b, 0, n); got += n; int p = (int) (got * 100 / Math.max(1, a.size)); if (p != a.part) { a.part = p; show(); } }
     } finally { c.disconnect(); }
@@ -115,20 +134,20 @@ public class Updates extends Activity {
     Screen(Context c) { super(c); setFocusable(true); setFocusableInTouchMode(true); text.setTypeface(Typeface.create("sans-serif-medium", 0)); }
     void write(Canvas k, String s, float x, float y, float size, int color, float max) { s = T.t(s); text.setTextSize(size); text.setColor(color); if (max > 0) s = TextUtils.ellipsize(s, text, max, TextUtils.TruncateAt.END).toString(); k.drawText(s, x, y, text); }
     float width(String s, float size) { text.setTextSize(size); return text.measureText(T.t(s)); }
-    void place(int i) { float y = 158 + i * 121; box.set(96, y, 1824, y + 112); }
+    void place(int i) { float y = 150 + i * 108; box.set(96, y, 1824, y + 100); }
     @Override protected void onDraw(Canvas k) {
       k.drawColor(0xFF060607); k.scale(getWidth() / 1920f, getHeight() / 1080f); write(k, "Обновления", 96, 112, 52, Home.LIGHT, 0); if (!msg.isEmpty()) write(k, msg, 480, 110, 32, Home.LIGHT, 1340);
       for (int i = 0; i < APPS.length; i++) {
         App a = APPS[i]; place(i); boolean f = i == sel; int ink = f ? Home.INK : Home.LIGHT, soft = f ? 0xFF55524C : Home.GREY; fill.setColor(f ? Home.LIGHT : Home.DARK); k.drawRoundRect(box, 18, 18, fill);
         if (a.part >= 0) { fill.setColor(f ? 0xFFD3CDBD : 0xFF2C2F32); k.save(); k.clipRect(box.left, box.top, box.left + box.width() * a.part / 100, box.bottom); k.drawRoundRect(box, 18, 18, fill); k.restore(); }
-        float y = box.top; if (a.icon != null) { a.icon.setBounds(124, (int) y + 16, 204, (int) y + 96); a.icon.draw(k); } else { fill.setColor(f ? 0xFFD9D5CB : 0xFF26282B); k.drawRoundRect(124, y + 16, 204, y + 96, 16, 16, fill); String c = a.name.substring(0, 1); write(k, c, 164 - width(c, 40) / 2, y + 70, 40, ink, 0); }
-        write(k, a.name, 240, y + 50, 36, ink, 0); write(k, a.about, 240, y + 91, 27, soft, 760);
+        float y = box.top; if (a.icon != null) { a.icon.setBounds(124, (int) y + 10, 204, (int) y + 90); a.icon.draw(k); } else { fill.setColor(f ? 0xFFD9D5CB : 0xFF26282B); k.drawRoundRect(124, y + 10, 204, y + 90, 16, 16, fill); String c = a.name.substring(0, 1); write(k, c, 164 - width(c, 40) / 2, y + 64, 40, ink, 0); }
+        write(k, a.name, 240, y + 45, 36, ink, 0); write(k, a.about, 240, y + 83, 27, soft, 760);
         String top, low; boolean call = false;
         if (a.part >= 0) { top = a.state.isEmpty() ? T.t("Скачиваю ") + a.part + "%" : a.state; low = "Назад: отменить"; }
         else if (!a.state.isEmpty()) { top = a.state; low = a.have == null ? "не установлено" : T.t("Стоит ") + a.have; }
         else if (a.newer()) { call = true; top = T.t(a.have == null ? "Установить " : "Обновить до ") + a.news; low = (a.have == null ? T.t("не установлено") : T.t("Стоит ") + a.have) + ",  " + (a.size + 524288 >> 20) + T.t(" МБ"); }
         else { top = a.have == null ? "не установлено" : T.t("Стоит ") + a.have; low = a.url != null ? "Последняя версия" : checking ? "Проверяю…" : "Не проверено"; }
-        write(k, top, 1788 - width(top, 32), y + 49, 32, call || a.part >= 0 ? ink : soft, 0); write(k, low, 1788 - width(low, 27), y + 91, 27, soft, 0);
+        write(k, top, 1788 - width(top, 32), y + 44, 32, call || a.part >= 0 ? ink : soft, 0); write(k, low, 1788 - width(low, 27), y + 83, 27, soft, 0);
       }
       App a = APPS[sel]; write(k, loading != null ? "Назад: отменить" : a.newer() && !a.bad ? "OK: скачать и установить.  Назад: настройки" : "OK: проверить ещё раз.  Назад: настройки", 96, 1040, 26, Home.GREY, 0);
     }

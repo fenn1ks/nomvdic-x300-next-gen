@@ -34,7 +34,7 @@ final class En {
     "Плеер для фильмов и файлов", "Player for films and files",
     "Игры с компьютера", "Games from a computer",
     "Своя медиатека с компьютера", "Your own media library from a computer",
-    "Браузер для пульта", "Browser for a remote",
+    "Браузер для пульта", "Browser for a remote", "Фильмотека и плеер", "Film library and player",
     "Проверяю…", "Checking…",
     "Нет связи с сервером. Проверьте интернет", "No connection to the server. Check the internet",
     "Проверено не всё, откройте экран ещё раз", "Not everything was checked, open this screen again",
