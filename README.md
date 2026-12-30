@@ -36,7 +36,7 @@ The factory way to show a phone on the wall is out of date. On our projector an 
 
 - **iPhone, iPad and Mac.** Open Screen Mirroring on the device and choose the projector. The picture turns together with the phone, and the sound comes along. It uses AirPlay.
 - **Android and Windows.** Use Cast or Smart View on Android, or Win + K on a laptop. The projector and the phone connect directly, so they don’t have to share a Wi-Fi network. It uses Miracast.
-- **Little delay.** We turned on a hidden fast mode of the projector’s video decoder. It now spends about 4 to 10 milliseconds on a frame. The phone and Wi-Fi add their own share.
+- **Little delay.** We turned on a hidden fast mode of the projector’s video decoder. It now spends about 4 to 10 milliseconds on a frame. The phone and Wi-Fi add their own share. An iPhone menu or chat held sideways runs at up to 30 frames a second: at full speed the projector itself makes such a picture tremble, so we draw it another way.
 - **About 50 MB of memory back.** The two factory receivers sat in memory all the time. Ours runs only while its screen is open and then closes completely.
 - **Always at hand.** Open it from the home screen or from the side panel. In Settings → System you can give the projector its own name, so you never pick the neighbour’s.
 - **Sound in sync, strangers out.** The sound matches the picture by default. If a phone or a speaker disagrees, move it by ear without leaving the picture: the slider is in the side panel. To keep strangers out, turn on the PIN code: Apple devices ask for it, and you let Android and Windows in with the remote.
@@ -67,7 +67,7 @@ We tested the factory interface and ours on the same projector, five times each.
 
 \* A separate, single test with several heavy apps open: 89 MB of data was squeezed into 39 MB. That matters, because the projector has only 895 MB of memory. Compression (zram) is part of the optional step "Fresh certificates, WebView and memory".
 
-\*\* Memory left on the home screen: three readings with the factory receivers off and ours closed, two with the factory ones running. The average is shown. Later we also switched off factory DLNA and removed the old EShare on our own projector: together they held about 17 MB, and a single check after that showed about 540 MB free. The 3.48 installer does not touch these two yet.
+\*\* Memory left on the home screen: three readings with the factory receivers off and ours closed, two with the factory ones running. The average is shown. Later we also switched off factory DLNA and removed the old EShare on our own projector: together they held about 17 MB, and a single check after that showed about 540 MB free. The installer does the same since version 3.49.
 
 ## Good to know from day one
 
@@ -171,11 +171,11 @@ Turn on debugging once: install `X300Setup.apk` as described above, it opens the
 
 ## What the installer does
 
-It adds three applications, gives them the permissions they need and switches off seven parts of the stock launcher and the setup wizard. It also switches off the two factory receivers (AirPlay and Chromecast, "NOMVDIC 8504" on the phone) and changes one Wi-Fi Direct setting, so that Android and Windows can connect to ours. Nothing is deleted.
+It adds three applications, gives them the permissions they need and switches off seven parts of the stock launcher and the setup wizard. It also switches off the factory receivers (AirPlay and Chromecast, "NOMVDIC 8504" on the phone, and DLNA) and changes one Wi-Fi Direct setting, so that Android and Windows can connect to ours. Nothing is deleted.
 
 Three more steps are optional:
 
-- **Fresh certificates, WebView and memory** (recommended). Adds 81 root certificates, replaces the old WebView 48 with [Bromite](https://github.com/bromite/bromite) 96, turns on compressed memory (zram, 320 MB) and makes animations shorter. Sites and applications such as Lampa need this. It changes files in `/system`: the stock ones are kept on the projector, and only known versions are replaced.
+- **Fresh certificates, WebView and memory** (recommended). Adds 81 root certificates, replaces the old WebView 48 with [Bromite](https://github.com/bromite/bromite) 96, turns on compressed memory (zram, 320 MB), makes animations shorter and moves away the old EShare receiver, which Android would start even when it is switched off. Sites and applications such as Lampa need this. It changes files in `/system`: the stock ones are kept on the projector, and only known versions are replaced.
 - **Applications**: SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin, Kodi. All or only the ones you choose. They are downloaded from the official pages of their authors and checked by SHA-256.
 - **Look of the system windows**: the volume bar, the install window and the "no signal" plate in the same style. Adds three files to `/system/vendor/overlay`, only if your firmware has exactly the versions they were made for.
 

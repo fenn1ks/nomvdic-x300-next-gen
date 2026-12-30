@@ -33,6 +33,7 @@ function Update-System {
   $null = Invoke-SystemStep 'certs'
   Send-Script 'zram.sh' '/data/local/tmp/x300_zram.sh'
   $null = Invoke-SystemStep 'zram'
+  $null = Invoke-SystemStep 'eshare'
   if ((Get-RemoteMd5 '/system/app/webview/webview.apk') -eq '79647fe5559a7229fe604ca0814d047f') {
     try {
       Write-Host '  downloading  WebView 96, 87 MB'

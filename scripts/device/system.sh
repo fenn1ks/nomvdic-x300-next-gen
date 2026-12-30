@@ -1,11 +1,13 @@
 #!/system/bin/sh
-# Runs on the projector as root. Usage: system.sh certs|zram|webview|undo
+# Runs on the projector as root. Usage: system.sh certs|zram|eshare|webview|undo
 # Every stock file is copied to $B and compared before it is touched. The last line of the output is the answer.
 B=/data/local/x300_next_gen
 T=/data/local/tmp
 CA=/system/etc/security/cacerts
 IR=/system/bin/install-recovery.sh
 W=/system/app/webview
+E=/system/app/EShareServer/EShareServer.apk
+ES_STOCK=d7c0a44a6fff7719e15a2e7651c0769a
 IR_STOCK=6f46c7d00e1195f8dfa153b2b5850ab8
 WV_STOCK=79647fe5559a7229fe604ca0814d047f
 WV_NEW=b7e7b3fce795ed43338ea4ced9ae1a1b
@@ -43,6 +45,23 @@ zram() {
   s=$(busybox stat -c %s $B/install-recovery.sh); busybox dd if=$IR of=$T/x300_check bs=$s count=1 2>/dev/null; a=$(sum $T/x300_check); rm $T/x300_check   # the stock part must stay as it was
   if grep -q 'swapon /dev/block/zram0' $IR && [ "$a" = $IR_STOCK ]; then echo OK works after a restart
   else rw; busybox cat $B/install-recovery.sh > $IR; ro; echo FAIL returned the stock file; fi
+}
+
+eshare() {   # Android starts this old receiver even when it is switched off, so its file is moved away
+  [ -e $E ] || { echo OK already there; return; }
+  [ "$(sum $E)" = $ES_STOCK ] || { echo SKIP another version of EShare; return; }
+  off=$(pm list packages -d | busybox tr -d '\r')
+  for p in com.ecloud.eairplay com.ecloud.emedia; do   # only these two use it
+    [ -z "$(pm path $p)" ] || echo "$off" | grep -qx package:$p || { echo SKIP $p is still on; return; }
+  done
+  [ -s $B/EShareServer.apk ] || [ $(busybox df -m /data | busybox tail -n 1 | busybox tr -s ' ' | busybox cut -d' ' -f4) -gt 100 ] || { echo SKIP not enough space; return; }
+  keep $E EShareServer.apk; rw
+  rm $E; ro
+  [ -e $E ] && echo FAIL the file was not removed || echo OK works after a restart
+}
+eshare_back() {
+  cp $B/EShareServer.apk $E; chown root:root $E; chmod 644 $E; chcon u:object_r:system_file:s0 $E
+  sync; [ "$(sum $E)" = $ES_STOCK ]
 }
 
 webview_back() {
@@ -93,8 +112,9 @@ undo() {   # only what this installer has changed
   rw
   if [ -s $B/certs.txt ]; then for c in $(busybox cat $B/certs.txt); do case $c in *[!0-9a-f.]*) ;; *) rm $CA/$c;; esac; done; rm $B/certs.txt; fi
   if [ -s $B/install-recovery.sh ]; then busybox cat $B/install-recovery.sh > $IR; [ "$(sum $IR)" = $IR_STOCK ] && rm $B/install-recovery.sh || r=FAIL; fi
+  if [ -s $B/EShareServer.apk ]; then eshare_back && rm $B/EShareServer.apk || r=FAIL; fi
   if [ -s $B/webview.apk ]; then webview_back && rm $B/webview.apk || r=FAIL; fi
   ro; echo $r stock system files
 }
 
-case "$1" in certs|zram|webview|undo) $1;; *) echo FAIL unknown step;; esac
+case "$1" in certs|zram|eshare|webview|undo) $1;; *) echo FAIL unknown step;; esac

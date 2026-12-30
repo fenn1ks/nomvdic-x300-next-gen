@@ -34,7 +34,7 @@ public class Cast extends Activity implements SurfaceHolder.Callback, Video.Host
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b); alive++; String my = android.provider.Settings.Global.getString(getContentResolver(), "x300_name"); NAME = my == null || my.isEmpty() ? "NOMVDIC X300" : my; am = (AudioManager) getSystemService(AUDIO_SERVICE); setVolumeControlStream(AudioManager.STREAM_MUSIC); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-    video = new Video(this, getIntent().getBooleanExtra("gl", false)); FrameLayout f = new FrameLayout(this); getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF000000)); picture = new SurfaceView(this); picture.getHolder().addCallback(this);
+    video = new Video(this); FrameLayout f = new FrameLayout(this); getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF000000)); picture = new SurfaceView(this); picture.getHolder().addCallback(this);
     f.addView(picture, new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER)); panel = new Panel(this); f.addView(panel); SharedPreferences p = getSharedPreferences("screen", 0); shift = p.getInt("shift", 0); pin = p.getBoolean("pin", false);
     tip = new android.widget.TextView(this); tip.setTextColor(0xFFEDEFF0); tip.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 36); tip.setBackgroundColor(0xE0141516); tip.setPadding(40, 20, 40, 20); tip.setVisibility(View.GONE); FrameLayout.LayoutParams l = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); l.bottomMargin = 60; f.addView(tip, l); setContentView(f); waiting(); registerReceiver(side, new IntentFilter("local.x300.screen.SHIFT"));
   }
@@ -119,7 +119,8 @@ public class Cast extends Activity implements SurfaceHolder.Callback, Video.Host
 
   private void waiting() { code = ""; setup = false; live = music = false; song = ""; panel.setVisibility(View.VISIBLE); panel.invalidate(); ui.removeCallbacks(leave); ui.postDelayed(leave, IDLE); }
   private void busy() { ui.removeCallbacks(leave); am.requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN); }
-  @Override public void size(final int w, final int h) { ui.post(() -> { Log.i(TAG, "size " + w + "x" + h); if (video.gl()) return; int[] r = Video.fit(w, h, panel.getWidth(), panel.getHeight()); picture.setLayoutParams(new FrameLayout.LayoutParams(r[0], r[1], Gravity.CENTER)); }); }
+  @Override public void size(final int w, final int h) { ui.post(() -> { Log.i(TAG, "size " + w + "x" + h); if (video.air && w > h && h < 1080) { picture.setLayoutParams(new FrameLayout.LayoutParams(-1, -1, Gravity.CENTER)); return; } int[] r = Video.fit(w, h, panel.getWidth(), panel.getHeight()); picture.setLayoutParams(new FrameLayout.LayoutParams(r[0], r[1], Gravity.CENTER)); }); }
+  @Override public void renew() { ui.post(() -> { picture.setVisibility(View.GONE); ui.post(() -> picture.setVisibility(View.VISIBLE)); }); }
   @Override public void first() { ui.post(() -> { if (live) panel.setVisibility(View.GONE); }); }
 
   // ---- Android and Windows, see Wfd
@@ -130,7 +131,7 @@ public class Cast extends Activity implements SurfaceHolder.Callback, Video.Host
     if (!pin) return true; may = null; asking = true; ui.post(() -> panel.invalidate()); long till = SystemClock.elapsedRealtime() + 25000; while (may == null && alive.yes() && SystemClock.elapsedRealtime() < till) SystemClock.sleep(100);
     boolean yes = Boolean.TRUE.equals(may) && alive.yes(); asking = false; ui.post(() -> panel.invalidate()); return yes;
   }
-  @Override public void wfdSize(int w, int h) { if (!air) { video.end(); video.size(w, h); } }
+  @Override public void wfdSize(int w, int h) { if (!air) { video.end(); video.air = false; video.size(w, h); } }
   @Override public void wfdFrame(byte[] d, long ns) { if (!air) video.frame(d, ns); }
   @Override public void wfdEnd() { Log.i(TAG, "wfd end"); if (!air) video.end(); ui.post(() -> { wfdOn = false; guest = ""; if (!air) waiting(); }); }
 
@@ -143,7 +144,7 @@ public class Cast extends Activity implements SurfaceHolder.Callback, Video.Host
     public void onLog(String s) { int a = s == null ? -1 : s.indexOf("connection request from "), b = a < 0 ? -1 : s.lastIndexOf(" ("); if (b < a + 25) return; final String who = s.substring(a + 24, b); Log.i(TAG, "airplay guest"); ui.post(() -> { if (!wfdOn) { guest = who; panel.invalidate(); } }); }
     public void onMirrorRunning(boolean on, long id) { Log.i(TAG, "mirror " + on + " " + id); air = on; work.post(() -> { if (wfd != null) wfd.quiet(on); }); if (on) { now = id; video.end(); ui.post(() -> { code = ""; live = true; music = false; busy(); panel.invalidate(); }); } else if (id == now) end(); }
     public void onMirrorError(long id, int why) { Log.w(TAG, "mirror error " + why); if (id == now) end(); }
-    public void onVideoSize(float sw, float sh, float w, float h, long id) { if (id == now) video.size((int) w, (int) h); }
+    public void onVideoSize(float sw, float sh, float w, float h, long id) { if (id == now) { video.air = true; video.size((int) w, (int) h); } }
     public void onVideoData(byte[] d, long ns, boolean h265, long id) { if (id == now && !h265) video.frame(d, ns); }
     public void onAudioFormat(int ct, int spf, boolean screen, long id) { Log.i(TAG, "audio " + ct + " " + spf + (screen ? " screen" : " music")); audio(ct, spf); if (!screen && now == 0) ui.post(() -> { music = true; busy(); panel.invalidate(); }); }
     public void onAudioDataStarted(long id) {}

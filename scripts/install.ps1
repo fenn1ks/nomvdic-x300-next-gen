@@ -48,7 +48,7 @@ try {
   Write-Step 'Screen mirroring'
   Install-Apk 'X300Screen.apk'
   $answer = Invoke-Mirror 'on'
-  if ($answer -match '^OK') { Write-Host '  ready, the two factory receivers are switched off' } else { Write-Host "  $answer" -ForegroundColor Yellow }
+  if ($answer -match '^OK') { Write-Host '  ready, the factory AirPlay, Chromecast and DLNA receivers are switched off' } else { Write-Host "  $answer" -ForegroundColor Yellow }
 
   Write-Step 'Permissions'
   foreach ($p in 'WRITE_SECURE_SETTINGS', 'CHANGE_CONFIGURATION', 'SET_ANIMATION_SCALE', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'ACCESS_COARSE_LOCATION') {
@@ -66,7 +66,7 @@ try {
   catch { Write-Host 'Returning the stock home screen...' -ForegroundColor Yellow; foreach ($p in $StockParts) { $null = Invoke-Shell "pm enable $p" }; $null = Invoke-Shell 'pm disable local.x300.home/.AsHome'; throw }
   $null = Invoke-Shell 'am start -a android.intent.action.MAIN -c android.intent.category.HOME'
 
-  Write-Step 'Fresh certificates, WebView and compressed memory (recommended)'
+  Write-Step 'Fresh certificates, WebView, compressed memory, old EShare off (recommended)'
   Write-Host 'Lampa and many sites need them. Changes files in /system, the stock ones are kept for uninstall.bat.'
   Write-Host 'Keep the projector on mains power and do not switch it off during this step.'
   if ($System -eq 'yes' -or ($System -eq 'ask' -and (Confirm-Step 'Update them?'))) { Update-System }

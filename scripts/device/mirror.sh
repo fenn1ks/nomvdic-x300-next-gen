@@ -1,8 +1,8 @@
 #!/system/bin/sh
 # Runs on the projector as root. Usage: mirror.sh on|off. The application X300 Screen must be installed. The last line of the output is the answer.
-# The factory receivers are only switched off: they no longer work with new phones and hold about 80 MB of memory.
+# The factory receivers (AirPlay, Chromecast, DLNA) are only switched off: the first two no longer work with new phones, together they hold about 90 MB of memory.
 S=local.x300.screen
-FACTORY="com.ecloud.eairplay com.allshare.chromcast.castapp"
+FACTORY="com.ecloud.eairplay com.allshare.chromcast.castapp com.ecloud.emedia"
 
 wifi() {   # Android and Windows connect only if Wi-Fi Direct works without an interface of its own. Root is needed to say that to wpa_supplicant.
   a=$(pm path $S | busybox head -n 1 | busybox tr -d '\r'); [ -n "$a" ] || return 1
