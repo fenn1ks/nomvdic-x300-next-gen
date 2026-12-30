@@ -6,7 +6,7 @@ It is not a full firmware image: it installs on top of the factory firmware, wit
 
 What it adds: screen mirroring from iPhone (AirPlay) and from Android and Windows (Miracast) in place of the outdated factory receiver, which shows a black screen with iOS 27; a fast home screen, a settings panel that opens over the film, five sound presets of its own, an on-screen keyboard for the remote, films from a shared Windows folder, app updates without Google Play. The interface is in English, Ukrainian and Russian.
 
-Measured on one NOMVDIC X300, factory interface and Next Gen: choppy frames in the menu 93% and 5%, processor load when idle about 40% and 0.2% of one core, home screen memory 28 MB and 13 MB, free memory about 480 MB and 530 MB while no phone is connected.
+Measured on one NOMVDIC X300, factory interface and Next Gen: choppy frames in the menu 93% and 5%, processor load when idle about 40% and 0.2% of one core, home screen memory 28 MB and 13 MB, free memory about 480 MB and 530 MB while no phone is connected. On the author's projector, with factory DLNA and EShare also off, a single check showed about 540 MB; the 3.48 installer does not switch those two off.
 
 Limits: made only for the NOMVDIC X300 and tested on one projector (firmware 04.20.010.00.00). It stays on Android 6 and does not add Netflix (the projector has no Widevine). It may affect the warranty. The factory interface can be restored with the same installer.
 

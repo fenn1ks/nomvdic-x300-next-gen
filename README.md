@@ -67,7 +67,7 @@ We tested the factory interface and ours on the same projector, five times each.
 
 \* A separate, single test with several heavy apps open: 89 MB of data was squeezed into 39 MB. That matters, because the projector has only 895 MB of memory. Compression (zram) is part of the optional step "Fresh certificates, WebView and memory".
 
-\*\* Memory left on the home screen: three readings with the factory receivers off and ours closed, two with the factory ones running. The average is shown.
+\*\* Memory left on the home screen: three readings with the factory receivers off and ours closed, two with the factory ones running. The average is shown. Later we also switched off factory DLNA and removed the old EShare on our own projector: together they held about 17 MB, and a single check after that showed about 540 MB free. The 3.48 installer does not touch these two yet.
 
 ## Good to know from day one
 
