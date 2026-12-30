@@ -17,6 +17,14 @@ $Overlays = @(
   @{ File = 'X300NoSignal.apk';  Target = '/system/vendor/app/MTvPlayer/MTvPlayer.apk';             Md5 = '933154e20d63e794da23676e999848ff' })
 $OverlayDir = '/system/vendor/overlay'
 
+# Runs one step of scripts\device\mirror.sh and returns its last line.
+function Invoke-Mirror([string]$Step) {
+  Send-Script 'mirror.sh' '/data/local/tmp/x300_mirror.sh'
+  $last = ((Invoke-Shell "sh /data/local/tmp/x300_mirror.sh $Step") -split "`n")[-1]
+  $null = Invoke-Shell 'rm /data/local/tmp/x300_mirror.sh'
+  return $last
+}
+
 function Write-Step([string]$Text) { Write-Host ''; Write-Host "== $Text" -ForegroundColor Cyan }
 function Confirm-Step([string]$Question) { return (Read-Host "$Question [y/N]") -match '^\s*(y|yes)\s*$' }
 

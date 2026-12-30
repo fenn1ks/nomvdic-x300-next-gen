@@ -27,12 +27,13 @@ function Build-Apk([string]$Source, [string]$Apk) {
     Push-Location "$o\dex"; & "$Tools\aapt.exe" add "$o\u.apk" classes.dex | Out-Null; Pop-Location; Test-Step 'aapt add'
     if ($Source -eq 'setup') {   # everything that the installer puts on the projector; aapt2 on Windows would write "\" in these names
       $x = "$o\assets\x300"; New-Item -ItemType Directory $x | Out-Null
-      Copy-Item "$out\X300Home.apk", "$out\X300Sound.apk", "$out\overlays\*.apk" $x; Copy-Item "$r\cacerts" "$x\certs" -Recurse
-      foreach ($f in 'system.sh', 'zram.sh', 'setup.sh') { [IO.File]::WriteAllText("$x\$f", [IO.File]::ReadAllText("$r\scripts\device\$f").Replace("`r", ''), (New-Object Text.UTF8Encoding $false)) }
+      Copy-Item "$out\X300Home.apk", "$out\X300Sound.apk", "$out\X300Screen.apk", "$out\overlays\*.apk" $x; Copy-Item "$r\cacerts" "$x\certs" -Recurse
+      foreach ($f in 'system.sh', 'zram.sh', 'mirror.sh', 'setup.sh') { [IO.File]::WriteAllText("$x\$f", [IO.File]::ReadAllText("$r\scripts\device\$f").Replace("`r", ''), (New-Object Text.UTF8Encoding $false)) }
       Push-Location $o; $in = Get-ChildItem assets -Recurse -File | ForEach-Object { $_.FullName.Substring($o.Length + 1).Replace('\', '/') }
       & "$Tools\aapt.exe" add "$o\u.apk" $in | Out-Null; Pop-Location; Test-Step 'aapt add assets'
     }
   }
+  if (Test-Path "$s\lib") { Push-Location $s; $in = Get-ChildItem lib -Recurse -File | ForEach-Object { $_.FullName.Substring($s.Length + 1).Replace('\', '/') }; & "$Tools\aapt.exe" add "$o\u.apk" $in | Out-Null; Pop-Location; Test-Step 'aapt add lib' }
   & "$Tools\zipalign.exe" -f 4 "$o\u.apk" "$o\a.apk"; Test-Step zipalign
   & "$Jdk\bin\java.exe" -jar "$Tools\lib\apksigner.jar" sign --v4-signing-enabled false --ks $key --ks-pass env:X300_KEYPASS --out "$out\$Apk" "$o\a.apk"; Test-Step apksigner
   Remove-Item $o -Recurse -Force; Write-Host "built  build\$Apk"
@@ -40,6 +41,7 @@ function Build-Apk([string]$Source, [string]$Apk) {
 New-Item -ItemType Directory -Force "$out\overlays" | Out-Null
 Build-Apk 'home' 'X300Home.apk'
 Build-Apk 'sound' 'X300Sound.apk'
+Build-Apk 'screen' 'X300Screen.apk'
 Build-Apk 'overlays\systemui' 'overlays\X300SystemUI.apk'
 Build-Apk 'overlays\installer' 'overlays\X300Installer.apk'
 Build-Apk 'overlays\nosignal' 'overlays\X300NoSignal.apk'

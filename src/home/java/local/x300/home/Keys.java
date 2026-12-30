@@ -32,7 +32,7 @@ public class Keys extends InputMethodService {
   private boolean down, held; private final Handler ui = new Handler();
   private final Runnable hold = new Runnable() { public void run() { held = true; longPress(); } };
 
-  @Override public void onCreate() { super.onCreate(); lang = saved(); }
+  @Override public void onCreate() { super.onCreate(); lang = saved(); Dial.start(this); }
   private SharedPreferences prefs() { return getSharedPreferences("keys", 0); }
   @Override public View onCreateInputView() { return view = new Board(this); }
   // The projector pretends to have a hardware keyboard, so Android would hide this one.

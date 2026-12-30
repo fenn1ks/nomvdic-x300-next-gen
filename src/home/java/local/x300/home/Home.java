@@ -72,7 +72,7 @@ public class Home extends Activity {
     IntentFilter f = new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION);
     f.addAction("com.proj.proj.battery.mode");
     registerReceiver(events, f);
-    minute.run(); ClockGuard.watch(this);
+    minute.run(); ClockGuard.watch(this); Dial.start(this);
     ui.removeCallbacks(freeBack); loadBack(); if (view.page == Screen.SET) refresh(view.set);
     bg.post(this::loadFav); bg.post(measure); ui.postDelayed(closeStock, 20000); bootSource();
   }
@@ -131,7 +131,7 @@ public class Home extends Activity {
         for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(cat), 0)) found.put(r.activityInfo.packageName, r.activityInfo.applicationInfo);
       // Service parts, not for the user
       for (String p : new String[]{getPackageName(), "com.lc.frameworkapp", "com.mstar.tv.tvplayer.ui", "com.android.dummyactivity",
-          "com.android.browser", "com.android.providers.downloads.ui", "com.android.camera2", "com.vstv_india.mediacenter", "com.android.tv.settings"}) found.remove(p);   // the user has Chrome, our files and our settings instead; they stay installed
+          "com.android.browser", "com.android.providers.downloads.ui", "com.android.camera2", "com.vstv_india.mediacenter", "local.x300.screen", "com.android.tv.settings"}) found.remove(p);   // the user has Chrome, our files and our settings instead; they stay installed
       final List<Tile> list = new ArrayList<>();
       for (ApplicationInfo a : found.values()) { Tile t = tile(pm, a); t.system = (a.flags & ApplicationInfo.FLAG_SYSTEM) != 0; list.add(t); }
       Collections.sort(list, (x, y) -> x.system != y.system ? (x.system ? 1 : -1) : x.name.compareToIgnoreCase(y.name));
@@ -158,6 +158,7 @@ public class Home extends Activity {
   }
   private void openApp(String p) {
     PackageManager pm = getPackageManager();
+    Dial.opened(p);
     Intent i = pm.getLeanbackLaunchIntentForPackage(p);
     if (i == null) i = pm.getLaunchIntentForPackage(p);
     if (i == null) view.say("Приложение не найдено"); else open(i, "Приложение не открылось");
@@ -274,6 +275,7 @@ public class Home extends Activity {
       Row m = new Row("Память, запущенные приложения"); m.press = () -> QuickMenu.show(this, QuickMenu.MEMORY); m.read = () -> { android.app.ActivityManager.MemoryInfo i = new android.app.ActivityManager.MemoryInfo(); ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(i); return T.t("свободно ") + i.availMem / 1048576 + T.t(" из ") + i.totalMem / 1048576 + T.t(" МБ"); }; l.add(m);
       l.add(list("Языки клавиатуры", Keys.SET_NAMES, () -> Keys.set(this), v -> Keys.set(this, v)));
       Row f = new Row("Прошивка"); f.read = () -> firmware(); l.add(f);
+      Row w = press("Имя проектора", "", () -> open(new Intent(this, Name.class), "Экран не открылся")); w.read = () -> Name.get(this); l.add(w);
       l.add(press("Дата и время", "", () -> open(new Intent(this, Clock.class), "Экран не открылся")));
       l.add(press("Все настройки Android", "", () -> open(new Intent(Settings.ACTION_SETTINGS), "Настройки не открылись")));
       l.add(list("Приложения на главном экране", new String[]{"Один ряд, 4", "Два ряда, 9"}, () -> two() ? 1 : 0, v -> { prefs.edit().putInt("rows", v + 1).apply(); loadFav(); }));
@@ -352,6 +354,7 @@ public class Home extends Activity {
       add(1, "USB-C", R.drawable.usbc, () -> source(USB_C));
       add(1, "USB-флешка", R.drawable.usb, Home.this::usb);
       add(1, "Файлы", R.drawable.dir, () -> files(false));
+      final Intent phone = new Intent().setClassName("local.x300.screen", "local.x300.screen.Cast"); if (phone.resolveActivity(getPackageManager()) != null) add(1, "Повтор экрана", R.drawable.mirror, () -> open(phone, "Экран телефона не открылся"));
       add(1, "Звук", R.drawable.snd, this::audio);
       add(1, "Картинка", R.drawable.pic, () -> settings(0));
       add(1, "Wi-Fi", R.drawable.wifi, () -> open(new Intent(Home.this, Net.class), "Wi-Fi не открылся"));
@@ -404,7 +407,7 @@ public class Home extends Activity {
 
     // -- layout
 
-    float rowW(int row) { int n = row == 1 ? 9 : COLS; return (W - SPACE[row] * (n - 1)) / (float) n; }
+    float rowW(int row) { int n = row == 1 ? rows.get(1).size() : COLS; return (W - SPACE[row] * (n - 1)) / (float) n; }
     void place(int row, int i, RectF o) {
       if (row == 0 && two()) { float w = rowW(0), x = L + i % COLS * (w + SPACE[0]), y = 404 + i / COLS * 218; o.set(x, y, x + w, y + 196); return; }
       float w = rowW(row), x = L + i * (w + SPACE[row]); o.set(x, TOP[row], x + w, TOP[row] + HEIGHT[row]);
@@ -442,8 +445,9 @@ public class Home extends Activity {
     void small(Canvas k, Tile t, boolean on) {
       if (on) { fill.setColor(LIGHT); k.drawRoundRect(box, 14, 14, fill); pic.setColorFilter(dark); }
       k.drawBitmap(t.bmp, box.centerX() - 24, box.top + 30, pic); pic.setColorFilter(null);
-      String s = T.t(t.name); text.setTypeface(medium); text.setTextSize(27);
-      write(k, s, box.centerX() - Math.min(text.measureText(s), box.width() - 8) / 2, box.bottom - 30, 27, on ? INK : SOFT, medium, box.width() - 8);
+      String s = T.t(t.name); text.setTypeface(medium); float max = box.width() - 6, size = 27; text.setTextSize(size);
+      float w = text.measureText(s); if (w > max) { size *= max / w; w = max; }   // a long word gets smaller, not cut
+      write(k, s, box.centerX() - w / 2, box.bottom - 30, size, on ? INK : SOFT, medium, 0);
     }
     @Override protected void onDraw(Canvas k) {
       k.drawColor(0xFF060607);
@@ -526,7 +530,7 @@ public class Home extends Activity {
     void middle(Canvas k, String s, float x, float base, float size, int ink, Typeface f) { s = T.t(s); text.setTypeface(f); text.setTextSize(size); write(k, s, x - text.measureText(s) / 2, base, size, ink, f, 0); }
     void right(Canvas k, String s, float x, float base, float size, int ink, Typeface f) { s = T.t(s); text.setTypeface(f); text.setTextSize(size); write(k, s, x - text.measureText(s), base, size, ink, f, 0); }
     void placeTab(int i, RectF o) { float y = 200 + i * 112; o.set(L, y, 500, y + 96); }
-    void placeRow(int i, RectF o) { int n = set.size(), step = n > 9 ? 80 : n > 8 ? 88 : n > 7 ? 98 : 112; float y = 200 + i * step; o.set(560, y, L + W, y + step - (n > 7 ? 13 : 16)); }
+    void placeRow(int i, RectF o) { int n = set.size(), step = n > 10 ? 73 : n > 9 ? 80 : n > 8 ? 88 : n > 7 ? 98 : 112; float y = 200 + i * step; o.set(560, y, L + W, y + step - (n > 7 ? 13 : 16)); }
     void drawSet(Canvas k) {
       write(k, "Настройки", L, 122, 52, LIGHT, medium, 0);
       for (int i = 0; i < TABS.length; i++) {

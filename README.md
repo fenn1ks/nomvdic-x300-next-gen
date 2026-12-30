@@ -14,6 +14,7 @@ A new interface for the **NOMVDIC X300** projector (Android 6): faster, tidier a
 
 ## What you get
 
+- **iPhone and Android screens on the wall.** The factory receiver no longer works properly; ours does.
 - **A fast home screen** with your favourite apps, inputs, files and settings.
 - **Settings without leaving the film.** Press Settings and a panel slides in at the side.
 - **Better sound.** Eight presets, five of them ours, with a simple equalizer.
@@ -26,6 +27,20 @@ A new interface for the **NOMVDIC X300** projector (Android 6): faster, tidier a
 | Panel | Sound | Updates |
 |---|---|---|
 | ![Panel](docs/panel.jpg) | ![Sound](docs/sound.jpg) | ![Updates](docs/updates.jpg) |
+
+## Screen mirroring works again: a factory bug, fixed
+
+The factory way to show a phone on the wall is out of date. On our projector an iPhone with iOS 27 connected, but the picture stayed black and the sound kept breaking up. YouTube on Android said “Untrusted device” and refused to play. So we built our own receiver.
+
+![NOMVDIC X300 screen mirroring before and after: the factory receiver shows a black screen, X300 Next Gen shows the phone](docs/mirroring.jpg)
+
+- **iPhone, iPad and Mac.** Open Screen Mirroring on the device and choose the projector. The picture turns together with the phone, and the sound comes along. It uses AirPlay.
+- **Android and Windows.** Use Cast or Smart View on Android, or Win + K on a laptop. The projector and the phone connect directly, so they don’t have to share a Wi-Fi network. It uses Miracast.
+- **Little delay.** We turned on a hidden fast mode of the projector’s video decoder. It now spends about 4 to 10 milliseconds on a frame. The phone and Wi-Fi add their own share.
+- **About 50 MB of memory back.** The two factory receivers sat in memory all the time. Ours runs only while its screen is open and then closes completely.
+- **Always at hand.** Open it from the home screen or from the side panel. In Settings → System you can give the projector its own name, so you never pick the neighbour’s.
+- **Sound in sync, strangers out.** The sound matches the picture by default. If a phone or a speaker disagrees, move it by ear without leaving the picture: the slider is in the side panel. To keep strangers out, turn on the PIN code: Apple devices ask for it, and you let Android and Windows in with the remote.
+- **What we have tested.** An iPhone with iOS 27.3 and a Redmi Pad SE 8.7 tablet. A Windows 11 computer finds the projector, but we haven’t tried a full session yet. Some phones, such as Google Pixel, have no Miracast. Protected video, such as Netflix, can’t be mirrored.
 
 ## Before and after
 
@@ -45,11 +60,14 @@ We tested the factory interface and ours on the same projector, five times each.
 |---|---|---|
 | Choppy frames when you move around the menu | 93% | 5% |
 | Processor load when idle (one core) | about 40% | about 0.2% |
-| Memory used by the home screen | 28 MB | 12 MB |
+| Memory used by the home screen | 28 MB | 13 MB |
 | Extra memory from compression* | none | about 50 MB |
+| Free memory while no phone is connected** | about 480 MB | about 530 MB |
 | Time to go back to the home screen | 86 ms | 77 ms |
 
 \* A separate, single test with several heavy apps open: 89 MB of data was squeezed into 39 MB. That matters, because the projector has only 895 MB of memory. Compression (zram) is part of the optional step "Fresh certificates, WebView and memory".
+
+\*\* Memory left on the home screen: three readings with the factory receivers off and ours closed, two with the factory ones running. The average is shown.
 
 ## Good to know from day one
 
@@ -153,13 +171,17 @@ Turn on debugging once: install `X300Setup.apk` as described above, it opens the
 
 ## What the installer does
 
-It adds two applications, gives them the permissions they need and switches off seven parts of the stock launcher and the setup wizard. Nothing is deleted.
+It adds three applications, gives them the permissions they need and switches off seven parts of the stock launcher and the setup wizard. It also switches off the two factory receivers (AirPlay and Chromecast, "NOMVDIC 8504" on the phone) and changes one Wi-Fi Direct setting, so that Android and Windows can connect to ours. Nothing is deleted.
 
 Three more steps are optional:
 
 - **Fresh certificates, WebView and memory** (recommended). Adds 81 root certificates, replaces the old WebView 48 with [Bromite](https://github.com/bromite/bromite) 96, turns on compressed memory (zram, 320 MB) and makes animations shorter. Sites and applications such as Lampa need this. It changes files in `/system`: the stock ones are kept on the projector, and only known versions are replaced.
 - **Applications**: SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin, Kodi. All or only the ones you choose. They are downloaded from the official pages of their authors and checked by SHA-256.
 - **Look of the system windows**: the volume bar, the install window and the "no signal" plate in the same style. Adds three files to `/system/vendor/overlay`, only if your firmware has exactly the versions they were made for.
+
+### YouTube from your phone
+
+The factory way no longer works, but SmartTube can receive videos from the YouTube app. Turn it on once: SmartTube → Settings → Remote control → **Show in YouTube cast list (DIAL)**. Then tap the cast button in YouTube on the phone and choose SmartTube. The installer has already given SmartTube the permission for this. While SmartTube waits for the phone it stays in memory, so leave the option off if you don’t need it. After a restart open SmartTube once.
 
 ### Chrome and other applications
 
@@ -169,9 +191,15 @@ Chrome belongs to Google and may not be shared here, so TV Bro is the browser in
 
 Lampa is installed clean, as its authors publish it. It shows a catalogue of films, there are no extra modules or sources in it.
 
+## Update from an older version
+
+1. Open Settings → System → **App updates** and update **X300 Next Gen**, the first line.
+2. Coming from 3.36 or older? Open App updates again: there is a new line, **X300 Setup**. Install it, open it and press **INSTALL**. Debugging (ADB) has to be on for that, and a computer has to be disconnected. It adds screen mirroring and keeps your settings.
+3. Restart the projector.
+
 ## Uninstall
 
-Start `uninstall.bat` on the computer, or choose **Remove everything** in X300 Setup. It turns the stock home screen on again, removes both applications with their settings and returns the stock system files that the installer has changed. SmartTube, Lampa and the others stay: remove them on the projector if you want.
+Start `uninstall.bat` on the computer, or choose **Remove everything** in X300 Setup. It turns the stock home screen on again, removes our applications with their settings, switches the factory receivers on again and returns the stock system files that the installer has changed. SmartTube, Lampa and the others stay: remove them on the projector if you want.
 
 ## Good to know
 
@@ -196,6 +224,7 @@ The APKs appear in `build\`, signed with your own key from `keys\`. To replace t
 | `src/home` | Home screen, panel, files, keyboard |
 | `src/setup` | X300 Setup, the installer for a USB drive |
 | `src/sound` | X300 Sound, keeps the equalizer |
+| `src/screen` | X300 Screen, shows a phone on the wall (GPL-3.0) |
 | `src/overlays` | Optional look of the system windows |
 | `scripts` | Installer and uninstaller |
 | `cacerts` | Root certificates from the Mozilla list (MPL 2.0) |
@@ -214,6 +243,8 @@ NOMVDIC, ViewSonic, Android, YouTube and other names belong to their owners and 
 
 **Can I watch Netflix on it?** Not directly: the projector has no Widevine, the copy protection Netflix relies on, and the version we tried didn’t work. X300 Next Gen can’t change that. The simple way is a TV stick or box in the HDMI port: [see how](https://fenn1ks.github.io/nomvdic-x300-next-gen/#watch).
 
+**Why is the screen black when I mirror my iPhone to the NOMVDIC X300?** Most likely the factory AirPlay receiver is too old for your iOS. That is what we saw with iOS 27. X300 Next Gen brings its own receiver, and the same iPhone works with it: [see how](https://fenn1ks.github.io/nomvdic-x300-next-gen/#mirroring).
+
 **Can I go back to the factory interface?** Yes. The same installer removes X300 Next Gen and brings the factory screen back.
 
 **Will it work on other projectors?** It is made only for the NOMVDIC X300 and has been tested on one. Please don’t install it on other models.
@@ -228,6 +259,6 @@ The project is free and has no advertising. If it made your evenings better, you
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except **X300 Screen** (`src/screen`): it uses the AirPlay library of [LiteCast](https://github.com/Jaqennn/LiteCast), built on [android-airplay-server](https://github.com/jqssun/android-airplay-server) and [UxPlay](https://github.com/FDH2/UxPlay), so it is under [GPL-3.0](src/screen/COPYING). Thanks to their authors. [Details](src/screen/NOTICE.md).
 
 Music in the videos: "City In The Rearview", "Opinions" and "Families" by HoliznaCC0, [CC0](https://opengameart.org/content/chill-beats-collection).

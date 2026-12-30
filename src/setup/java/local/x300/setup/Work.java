@@ -19,7 +19,7 @@ final class Work {
   static boolean has(Context c, String pkg) { try { c.getPackageManager().getPackageInfo(pkg, 0); return true; } catch (PackageManager.NameNotFoundException x) { return false; } }
 
   static void install(Context c, boolean system, Collection<Net.App> apps, boolean look) {
-    List<Step> l = new ArrayList<>(); l.add(new Step("link", t("Access to the projector", "Доступ до проєктора", "Доступ к проектору"))); l.add(new Step("home", t("New home screen", "Новий головний екран", "Новый главный экран")));
+    List<Step> l = new ArrayList<>(); l.add(new Step("link", t("Access to the projector", "Доступ до проєктора", "Доступ к проектору"))); l.add(new Step("home", t("New home screen", "Новий головний екран", "Новый главный экран"))); l.add(new Step("mirror", t("Screen mirroring from a phone", "Показ екрана з телефона", "Повтор экрана с телефона")));
     if (system) {
       l.add(new Step("certs", t("Fresh certificates", "Свіжі сертифікати", "Свежие сертификаты"))); l.add(new Step("zram", t("Compressed memory", "Стиснена пам’ять", "Сжатая память")));
       l.add(new Step("webview", "WebView 96"));

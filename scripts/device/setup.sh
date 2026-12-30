@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Runs on the projector as root, started by X300Setup. Usage: sh setup.sh check|home|certs|zram|webview|look|app FILE|undo|clock|bye
+# Runs on the projector as root, started by X300Setup. Usage: sh setup.sh check|home|mirror|certs|zram|webview|look|app FILE|undo|clock|bye
 # Does the same as scripts\install.ps1 and scripts\uninstall.ps1. The last line of the output is the answer: OK, SKIP or FAIL.
 F=${0%/*}
 B=/data/local/x300_next_gen
@@ -41,6 +41,7 @@ home() {
   echo OK
 }
 
+mirror() { inst $F/X300Screen.apk; sh $F/mirror.sh on; }
 certs() { rm -r $T/x300_certs 2>/dev/null; cp -r $F/certs $T/x300_certs && sh $F/system.sh certs; }
 zram() {
   cp $F/zram.sh $T/x300_zram.sh && sh $F/system.sh zram; rm $T/x300_zram.sh 2>/dev/null
@@ -57,7 +58,7 @@ webview() {   # no argument: is it needed? "files": X300Setup has downloaded and
 }
 
 app() { setprop dalvik.vm.dex2oat-swap true; inst "$1"   # swap: less memory while Android prepares a big application
-  case "$1" in *org.jellyfin.androidtv*) pm disable org.jellyfin.androidtv/androidx.work.impl.background.systemalarm.RescheduleReceiver >/dev/null;; *org.xbmc.kodi*) pm disable org.xbmc.kodi/.XBMCBroadcastReceiver >/dev/null;; esac   # they must not start together with the projector
+  case "$1" in *org.jellyfin.androidtv*) pm disable org.jellyfin.androidtv/androidx.work.impl.background.systemalarm.RescheduleReceiver >/dev/null;; *org.smarttube.stable*) for r in androidx.work.impl.background.systemalarm.RescheduleReceiver com.liskovsoft.leanbackassistant.channels.UpdateChannelsReceiver; do pm disable org.smarttube.stable/$r; done >/dev/null; appops set org.smarttube.stable SYSTEM_ALERT_WINDOW allow;; *org.xbmc.kodi*) pm disable org.xbmc.kodi/.XBMCBroadcastReceiver >/dev/null;; esac   # they must not start together with the projector
   echo OK
 }
 
@@ -78,7 +79,8 @@ undo() {   # the stock home screen first of all, so that the projector is never 
   k=com.android.inputmethod.latin/.LatinIME; o=$(busybox cat $B/keyboard.txt 2>/dev/null)
   [ -n "$o" ] && ime list -a -s | busybox tr -d '\r' | grep -qxF "$o" && k=$o
   ime enable $k >/dev/null; ime set $k >/dev/null; rm $B/keyboard.txt 2>/dev/null
-  for p in $H local.x300.sound; do [ -n "$(pm path $p)" ] && pm uninstall $p >/dev/null; [ -z "$(pm path $p)" ] || fail $p; done
+  sh $F/mirror.sh off >/dev/null 2>&1
+  for p in $H local.x300.sound local.x300.screen; do [ -n "$(pm path $p)" ] && pm uninstall $p >/dev/null; [ -z "$(pm path $p)" ] || fail $p; done
   n=0; for o in $LOOK; do [ -e $O/$o ] && n=1; done; [ $n = 0 ] || unlook || fail remount
   for n in $ANIM; do [ "$(settings get global $n)" = 0.5 ] && settings delete global $n >/dev/null; done
   sh $F/system.sh undo
@@ -88,4 +90,4 @@ clock() { settings put global auto_time 0; settings put global auto_time 1; echo
 bye() { grep -v ' X300Setup$' $K > $T/x300_keys; busybox cat $T/x300_keys > $K; rm $T/x300_keys; echo OK; }   # the key of X300Setup is not needed any more
 
 s=$1; shift
-case "$s" in check|home|certs|zram|webview|look|app|undo|clock|bye) $s "$@";; *) echo FAIL unknown step;; esac
+case "$s" in check|home|mirror|certs|zram|webview|look|app|undo|clock|bye) $s "$@";; *) echo FAIL unknown step;; esac

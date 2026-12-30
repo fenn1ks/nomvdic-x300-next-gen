@@ -28,9 +28,13 @@ public class Updates extends Activity {
     App(String p, String n, String a, String u, String t, String f) { pkg = p; name = n; about = a; path = u; tag = t; file = f; }
     boolean newer() { return url != null && (have == null || compare(news, have) > 0); }
   }
+  /** The receiver of the phone screen needs settings that only the installer can make: until it is there, the installer is offered instead. */
+  private static final String SETUP = "local.x300.setup", SCREEN = "local.x300.screen";
   // TV Bro 1.8.6 is the last one for Android 6. SmartTube publishes test versions in the same list, the usual ones end with "s".
   private static final App[] APPS = {
     new App("local.x300.home", "X300 Next Gen", "Этот экран, автор fenn1ks", "fenn1ks/nomvdic-x300-next-gen/releases/latest", ".*", "X300Home\\.apk"),
+    new App(SETUP, "X300 Setup", "Добавит повтор экрана с телефона", "fenn1ks/nomvdic-x300-next-gen/releases/latest", ".*", "X300Setup\\.apk"),
+    new App(SCREEN, "Повтор экрана", "Экран телефона на стене", "fenn1ks/nomvdic-x300-next-gen/releases/latest", ".*", "X300Screen-(\\d+(?:\\.\\d+)+)\\.apk"),
     new App("org.smarttube.stable", "SmartTube", "YouTube без рекламы", "yuliskov/SmartTube/releases?per_page=12", "\\d+\\.\\d+s", "(?i).*stable.*arm64-v8a\\.apk"),
     new App("top.rootu.lampa", "Lampa", "Фильмы и сериалы", "lampa-app/LAMPA/releases/latest", ".*", "app-lite-release\\.apk"),
     new App("top.rootu.dddplayer", "DDD Player", "Плеер для фильмов и файлов", "usmanec/dddplayer/releases/latest", ".*", "app-release\\.apk"),
@@ -71,14 +75,16 @@ public class Updates extends Activity {
     try { a.have = getPackageManager().getPackageInfo(a.pkg, 0).versionName; a.icon = getPackageManager().getApplicationIcon(a.pkg); if (a.part < 0 && !a.newer()) a.state = ""; } catch (PackageManager.NameNotFoundException x) { a.have = null; a.icon = null; }
   }
   private void refresh() {
-    List<App> l = new ArrayList<>(); for (App a : APPS) { installed(a); if (a.have != null || !HEAVY.contains(a.pkg)) l.add(a); }
-    if (l.size() > list.length) asked = 0; list = l.toArray(new App[0]);
+    List<App> l = new ArrayList<>(); for (App a : APPS) installed(a); boolean ready = false; for (App a : APPS) if (a.pkg.equals(SCREEN)) ready = a.have != null;
+    for (App a : APPS) if (a.pkg.equals(SETUP) ? !ready : a.pkg.equals(SCREEN) ? ready : a.have != null || !HEAVY.contains(a.pkg)) l.add(a);
+    for (App a : l) if (a.url == null) asked = 0; list = l.toArray(new App[0]);
   }
   /** Compares the numbers only: "32.99s" is 32 and 99. */
   static int compare(String a, String b) {
     String[] x = a.replaceAll("^\\D+", "").split("\\D+"), y = b.replaceAll("^\\D+", "").split("\\D+");
     for (int i = 0; i < Math.max(x.length, y.length); i++) { int p = i < x.length ? Hw.num(x[i], 0) : 0, q = i < y.length ? Hw.num(y[i], 0) : 0; if (p != q) return p - q; } return 0;
   }
+  private static boolean setup(App a) { return a.pkg.equals(SETUP) && a.have != null; }
   private void show() { ui.post(() -> view.invalidate()); }
   private void say(String s) { ui.post(() -> { msg = s; view.invalidate(); }); }
 
@@ -102,16 +108,17 @@ public class Updates extends Activity {
   private void check() {
     checking = true; say("Проверяю…");
     new Thread(() -> {
-      int fail = 0; for (int i = 0; i < 20 && !ClockGuard.mark() && !isDestroyed(); i++) { ClockGuard.watch(this); SystemClock.sleep(1000); }
+      last = null; int fail = 0; for (int i = 0; i < 20 && !ClockGuard.mark() && !isDestroyed(); i++) { ClockGuard.watch(this); SystemClock.sleep(1000); }
       for (App a : list) { if (isDestroyed()) break; try { ask(a); } catch (Throwable t) { fail++; Log.w(TAG, "updates " + a.name + ": " + t); } show(); }
       checking = false; if (fail == 0) { asked = SystemClock.elapsedRealtime(); keep(); } say(fail == 0 ? "" : fail == list.length ? "Нет связи с сервером. Проверьте интернет" : "Проверено не всё, откройте экран ещё раз");
     }).start();
   }
+  private static String last, said;   // several files of one release: one question
   private static void ask(App a) throws Exception {
     if (a.path.startsWith("https://")) { site(a); return; }
-    HttpURLConnection c = open(API + a.path); StringBuilder b = new StringBuilder();
-    try { if (c.getResponseCode() == 404 && a == APPS[0]) return; if (c.getResponseCode() != 200) throw new IOException("answer " + c.getResponseCode()); try (Reader r = new InputStreamReader(c.getInputStream(), "UTF-8")) { char[] k = new char[8192]; for (int n; (n = r.read(k)) > 0; ) b.append(k, 0, n); } } finally { c.disconnect(); }
-    String s = b.toString(); JSONArray l = s.startsWith("[") ? new JSONArray(s) : new JSONArray().put(new JSONObject(s));
+    HttpURLConnection c = a.path.equals(last) ? null : open(API + a.path); StringBuilder b = new StringBuilder();
+    if (c != null) try { if (c.getResponseCode() == 404 && a == APPS[0]) return; if (c.getResponseCode() != 200) throw new IOException("answer " + c.getResponseCode()); try (Reader r = new InputStreamReader(c.getInputStream(), "UTF-8")) { char[] k = new char[8192]; for (int n; (n = r.read(k)) > 0; ) b.append(k, 0, n); } } finally { c.disconnect(); }
+    if (c != null) { said = b.toString(); last = a.path; } String s = said; JSONArray l = s.startsWith("[") ? new JSONArray(s) : new JSONArray().put(new JSONObject(s));
     for (int i = 0; i < l.length(); i++) {
       JSONObject r = l.getJSONObject(i); String t = r.getString("tag_name"); if (!t.matches(a.tag)) continue; JSONArray f = r.getJSONArray("assets");
       for (int k = 0; k < f.length(); k++) { JSONObject o = f.getJSONObject(k); if (!o.getString("name").matches(a.file)) continue; java.util.regex.Matcher v = java.util.regex.Pattern.compile(a.file).matcher(o.getString("name")); a.news = v.matches() && v.groupCount() > 0 ? v.group(1).replace('_', '.') : t.replaceAll("^[^0-9]+|s$", ""); a.size = o.getLong("size"); String d = o.optString("digest", ""); a.sum = d.startsWith("sha256:") ? d.substring(7) : null; a.url = o.getString("browser_download_url"); return; }
@@ -154,24 +161,25 @@ public class Updates extends Activity {
     void write(Canvas k, String s, float x, float y, float size, int color, float max) { s = T.t(s); text.setTextSize(size); text.setColor(color); if (max > 0) s = TextUtils.ellipsize(s, text, max, TextUtils.TruncateAt.END).toString(); k.drawText(s, x, y, text); }
     float width(String s, float size) { text.setTextSize(size); return text.measureText(T.t(s)); }
     void fit() { sel = Math.min(sel, list.length - 1); }
-    void place(int i) { float y = 150 + i * 108; box.set(96, y, 1824, y + 100); }
+    void place(int i) { float s = Math.min(108, 864f / list.length), y = 150 + i * s; box.set(96, y, 1824, y + s - 8); }
     @Override protected void onDraw(Canvas k) {
       k.drawColor(0xFF060607); k.scale(getWidth() / 1920f, getHeight() / 1080f); write(k, "Обновления", 96, 112, 52, Home.LIGHT, 0); if (!msg.isEmpty()) write(k, msg, 480, 110, 32, Home.LIGHT, 1340);
       for (int i = 0; i < list.length; i++) {
         App a = list[i]; place(i); boolean f = i == sel; int ink = f ? Home.INK : Home.LIGHT, soft = f ? 0xFF55524C : Home.GREY; fill.setColor(f ? Home.LIGHT : Home.DARK); k.drawRoundRect(box, 18, 18, fill);
         if (a.part >= 0) { fill.setColor(f ? 0xFFD3CDBD : 0xFF2C2F32); k.save(); k.clipRect(box.left, box.top, box.left + box.width() * a.part / 100, box.bottom); k.drawRoundRect(box, 18, 18, fill); k.restore(); }
-        float y = box.top; if (a.icon != null) { a.icon.setBounds(124, (int) y + 10, 204, (int) y + 90); a.icon.draw(k); } else { fill.setColor(f ? 0xFFD9D5CB : 0xFF26282B); k.drawRoundRect(124, y + 10, 204, y + 90, 16, 16, fill); String c = a.name.substring(0, 1); write(k, c, 164 - width(c, 40) / 2, y + 64, 40, ink, 0); }
+        float y = box.centerY() - 50; if (a.icon != null) { if (f && (a.pkg.equals(SETUP) || a.pkg.equals(SCREEN))) { fill.setColor(0xFF26282B); k.drawRoundRect(124, y + 10, 204, y + 90, 16, 16, fill); } a.icon.setBounds(124, (int) y + 10, 204, (int) y + 90); a.icon.draw(k); } else { fill.setColor(f ? 0xFFD9D5CB : 0xFF26282B); k.drawRoundRect(124, y + 10, 204, y + 90, 16, 16, fill); String c = a.name.substring(0, 1); write(k, c, 164 - width(c, 40) / 2, y + 64, 40, ink, 0); }
         write(k, a.name, 240, y + 45, 36, ink, 0); write(k, a.about, 240, y + 83, 27, soft, 760);
         String top, low; boolean call = false;
         if (a.part >= 0) { top = a.state.isEmpty() ? T.t("Скачиваю ") + a.part + "%" : a.state; low = "Назад: отменить"; }
         else if (!a.state.isEmpty()) { top = a.state; low = a.have == null ? "не установлено" : T.t("Стоит ") + a.have; }
         else if (a.newer()) { call = true; top = T.t(a.have == null ? "Установить " : "Обновить до ") + a.news; low = (a.have == null ? T.t("не установлено") : T.t("Стоит ") + a.have) + ",  " + (a.size + 524288 >> 20) + T.t(" МБ"); }
+        else if (setup(a)) { call = true; top = "Открыть"; low = "нажмите в нём «Установить»"; }
         else { top = a.have == null ? "не установлено" : T.t("Стоит ") + a.have; low = a.url != null ? "Последняя версия" : checking ? "Проверяю…" : "Не проверено"; }
         write(k, top, 1788 - width(top, 32), y + 44, 32, call || a.part >= 0 ? ink : soft, 0); write(k, low, 1788 - width(low, 27), y + 83, 27, soft, 0);
       }
-      App a = list[sel]; write(k, loading != null ? "Назад: отменить" : a.newer() && !a.bad ? "OK: скачать и установить.  Назад: настройки" : "OK: проверить ещё раз.  Назад: настройки", 96, 1040, 26, Home.GREY, 0);
+      App a = list[sel]; write(k, loading != null ? "Назад: отменить" : a.newer() && !a.bad ? "OK: скачать и установить.  Назад: настройки" : setup(a) ? "OK: открыть.  Назад: настройки" : "OK: проверить ещё раз.  Назад: настройки", 96, 1040, 26, Home.GREY, 0);
     }
-    void ok() { App a = list[sel]; if (loading != null) return; if (a.newer() && !a.bad) load(a); else if (!checking) check(); }
+    void ok() { App a = list[sel]; if (loading != null) return; if (a.newer() && !a.bad) load(a); else if (setup(a)) startActivity(getPackageManager().getLaunchIntentForPackage(a.pkg)); else if (!checking) check(); }
     @Override public boolean onKeyDown(int k, KeyEvent e) {
       if (PowerMenu.ok(k)) { if (e.getRepeatCount() == 0) down = true; return true; } int d = k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 0; if (d == 0) return super.onKeyDown(k, e);
       sel = Math.max(0, Math.min(list.length - 1, sel + d)); invalidate(); return true;

@@ -21,7 +21,7 @@ public class Main extends Activity {
   private static String t(String en, String uk, String ru) { return Work.t(en, uk, ru); }
 
   @Override protected void onCreate(Bundle b) {
-    super.onCreate(b); getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    super.onCreate(b); if (Work.has(this, "local.x300.home")) apps.clear();   /* an update: nothing extra unless the user asks */ getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(96, 48, 96, 32); box.setBackgroundColor(0xFF060607); setContentView(box);
   }
   @Override protected void onResume() { super.onResume(); tick.run(); }

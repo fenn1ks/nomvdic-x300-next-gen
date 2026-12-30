@@ -45,6 +45,11 @@ try {
   Install-Apk 'X300Sound.apk'
   Install-Apk 'X300Home.apk'
 
+  Write-Step 'Screen mirroring'
+  Install-Apk 'X300Screen.apk'
+  $answer = Invoke-Mirror 'on'
+  if ($answer -match '^OK') { Write-Host '  ready, the two factory receivers are switched off' } else { Write-Host "  $answer" -ForegroundColor Yellow }
+
   Write-Step 'Permissions'
   foreach ($p in 'WRITE_SECURE_SETTINGS', 'CHANGE_CONFIGURATION', 'SET_ANIMATION_SCALE', 'READ_EXTERNAL_STORAGE', 'WRITE_EXTERNAL_STORAGE', 'ACCESS_COARSE_LOCATION') {
     $answer = Invoke-Shell "pm grant local.x300.home android.permission.$p"

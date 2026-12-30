@@ -48,6 +48,18 @@ final class Running {
       for (String s; (s = r.readLine()) != null; ) if (s.startsWith("VmSwap:")) return Hw.num(s.replaceAll("\\D", ""), 0);
     } return 0;
   }
+  /** 0 = not in the memory, 1 = in the background, 2 = on the screen or playing. */
+  static int state(String pkg) {
+    String[] dirs = new File("/proc").list(); int r = 0;
+    if (dirs != null) for (String d : dirs) if (Character.isDigit(d.charAt(0))) try { if (line("/proc/" + d + "/cmdline").trim().equals(pkg)) r = Math.max(r, text("/proc/" + d + "/cgroup").contains("bg_non_interactive") ? 1 : 2); } catch (IOException e) { /* it has just ended */ }
+    return r;
+  }
+  /** Milliseconds since the start of the application, -1 = it is not in the memory. */
+  static long age(String pkg) {
+    String[] dirs = new File("/proc").list();
+    if (dirs != null) for (String d : dirs) if (Character.isDigit(d.charAt(0))) try { if (line("/proc/" + d + "/cmdline").trim().equals(pkg)) { String s = line("/proc/" + d + "/stat"); return android.os.SystemClock.elapsedRealtime() - Long.parseLong(s.substring(s.lastIndexOf(')') + 2).split(" ")[19]) * 10; } } catch (IOException | RuntimeException e) { /* it has just ended */ }
+    return -1;
+  }
   static void close(Context c, String pkg) { Log.i("X300Home", "close " + pkg); am(c).killBackgroundProcesses(pkg); }
   /** Everything in the background. Lampa stays while its film is on the screen: the player reports the watched place to it. */
   static int closeAll(Context c, List<App> l) {

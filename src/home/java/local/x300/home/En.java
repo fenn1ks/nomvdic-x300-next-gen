@@ -3,6 +3,7 @@ package local.x300.home;
 /** English texts: Russian text of the code, then its translation. Loaded only when English is needed. */
 final class En {
   static final String[] ALL = {
+    "Экран телефона не открылся", "Phone screen did not open",
     "Чистый", "Clear", "Драйв", "Punch", "Объёмный", "Rich",
     "Компьютеры в сети", "Network computers",
     "Ищу компьютеры…", "Looking for computers…",
@@ -107,7 +108,7 @@ final class En {
     "Тип", "Type",
     "Пульт", "Remote",
     "Звук", "Sound",
-    "Телефон", "Phone",
+    "Добавит повтор экрана с телефона", "Adds screen mirroring from a phone", "Экран телефона на стене", "Your phone on the wall", "нажмите в нём «Установить»", "press INSTALL in it", "Телефон", "Phone", "Вернуть стандарт", "Back to standard", "Плюс: звук позже картинки.  Минус: раньше", "Plus: sound after the picture.  Minus: before", "Сдвиг звука", "Audio shift", "Повтор экрана", "Mirroring", "Имя проектора", "Projector name", "Так проектор виден на телефоне.  «Готово»: сохранить.  Назад: отмена", "This is what phones show.  Done: save.  Back: cancel", "Телефон, планшет, ноутбук", "Phone, tablet, laptop",
     "Компьютер", "Computer",
     "Клавиатура, мышь, пульт", "Keyboard, mouse, remote",
     "Другое", "Other",

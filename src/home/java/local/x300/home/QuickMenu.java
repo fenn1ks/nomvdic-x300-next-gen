@@ -14,15 +14,16 @@ import java.util.*;
  * announces both stock windows with the same broadcast.
  */
 final class QuickMenu extends View {
-  static final String SHOWN = "is.mysignal.dialog.show"; static final int SOUND = 0, PICTURE = 1, MEMORY = 2, MORE = 3, HDMI = 4, USB_C = 5, USB = 6, FILES = 7, WIFI = 8, BT = 9, SETTINGS = 10;
+  static final String SHOWN = "is.mysignal.dialog.show"; static final int SOUND = 0, PICTURE = 1, MEMORY = 2, MORE = 3, HDMI = 4, USB_C = 5, USB = 6, FILES = 7, CAST = 8, WIFI = 9, BT = 10, SETTINGS = 11;
   // The column of icons at the right edge. From HDMI on: the same buttons as on the main screen, OK opens them at once.
-  private static final String[] TABS = {"Звук", "Картинка", "Память", "Ещё", "HDMI", "USB-C", "USB-флешка", "Файлы", "Wi-Fi", "Bluetooth", "Настройки"};
-  private static final int[] ICONS = {R.drawable.snd, R.drawable.pic, R.drawable.clean, R.drawable.more, R.drawable.hdmi, R.drawable.usbc, R.drawable.usb, R.drawable.dir, R.drawable.wifi, R.drawable.bt, R.drawable.gear};
+  private static final String[] TABS = {"Звук", "Картинка", "Память", "Ещё", "HDMI", "USB-C", "USB-флешка", "Файлы", "Повтор экрана", "Wi-Fi", "Bluetooth", "Настройки"};
+  private static final int[] ICONS = {R.drawable.snd, R.drawable.pic, R.drawable.clean, R.drawable.more, R.drawable.hdmi, R.drawable.usbc, R.drawable.usb, R.drawable.dir, R.drawable.mirror, R.drawable.wifi, R.drawable.bt, R.drawable.gear};
   private static final String[] BANDS = {"Бас", "Низкие", "Голос", "Чёткость", "Верхние"};
   private static QuickMenu open;
+  private static final Intent MIRROR = new Intent().setClassName("local.x300.screen", "local.x300.screen.Cast"); private final boolean cast; private volatile boolean tune;   // the receiver of phone screens is installed
 
   static class Row {
-    final String name; String value = ""; boolean mark, bar, dim; int min, max = 100; Home.Read read; Home.Change change; Runnable press;
+    final String name; String value = ""; boolean mark, bar, dim; int min, max = 100, unit = 1; Home.Read read; Home.Change change; Runnable press;
     Row(String n) { name = n; }
   }
   interface Work { void run() throws Exception; }
@@ -39,7 +40,7 @@ final class QuickMenu extends View {
   private final Runnable timeout = this::close;
   private final BroadcastReceiver away = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { close(); } };   // Home button and others
 
-  private QuickMenu(Context c, int t) { super(c); tab = t; for (int i = 0; i < icon.length; i++) icon[i] = Home.bitmap(c.getDrawable(ICONS[i]), 46); text.setTypeface(Typeface.create("sans-serif-medium", 0)); setFocusable(true); setFocusableInTouchMode(true); }
+  private QuickMenu(Context c, int t) { super(c); tab = t; cast = MIRROR.resolveActivity(c.getPackageManager()) != null; for (int i = 0; i < icon.length; i++) icon[i] = Home.bitmap(c.getDrawable(ICONS[i]), 46); text.setTypeface(Typeface.create("sans-serif-medium", 0)); setFocusable(true); setFocusableInTouchMode(true); }
   private WindowManager wm() { return (WindowManager) getContext().getSystemService(Context.WINDOW_SERVICE); }
   private void show() {
     WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_SYSTEM_ALERT, WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT); p.setTitle("X300 quick");
@@ -94,6 +95,13 @@ final class QuickMenu extends View {
       Row r = new Row("Открыть"); r.press = () -> open(t); r.value = Hw.call(Hw.tv(), "getGpioDeviceStatus", t == HDMI ? 80 : 81) == 1 ? "подключено" : "не подключено"; l.add(r);
     } else if (t == USB || t == FILES) {
       Row r = new Row("Открыть"); r.press = () -> open(t); if (t == USB) r.value = Files.removable().isEmpty() ? "не подключено" : "подключено"; l.add(r);
+    } else if (t == CAST) {
+      Integer now = shift(null); tune = now != null;   // open now: the sound can be moved against the picture without leaving it
+      if (now == null) { Row r = new Row("Открыть"); r.press = () -> open(t); l.add(r); note = T.t("Телефон, планшет, ноутбук"); }
+      else {
+        Row s = bar("Сдвиг звука", -15, 15, () -> { Integer v = shift(null); return v == null ? 0 : v / 20; }, v -> shift(v * 20)); s.unit = 20; l.add(s);
+        Row z = new Row("Вернуть стандарт"); z.press = () -> work(() -> shift(0), true); l.add(z); note = T.t("Плюс: звук позже картинки.  Минус: раньше");
+      }
     } else if (t == WIFI) {
       android.net.wifi.WifiInfo w = ((android.net.wifi.WifiManager) c.getSystemService(Context.WIFI_SERVICE)).getConnectionInfo(); boolean on = w != null && w.getNetworkId() >= 0;
       Row r = new Row(on ? w.getSSID().replace("\"", "") : "Нет сети"); if (on) r.value = android.net.wifi.WifiManager.calculateSignalLevel(w.getRssi(), 101) + "%"; r.press = () -> open(t); l.add(r);
@@ -116,6 +124,12 @@ final class QuickMenu extends View {
     }
     for (Row r : l) if (r.read != null) r.value = value(r);
     return l;
+  }
+  /** Asks the receiver of phone screens for its shift in milliseconds or changes it. null: the receiver is closed. */
+  private Integer shift(Integer to) {
+    final String[] got = {null}; final java.util.concurrent.CountDownLatch l = new java.util.concurrent.CountDownLatch(1); Intent i = new Intent("local.x300.screen.SHIFT").setPackage("local.x300.screen").addFlags(Intent.FLAG_RECEIVER_FOREGROUND | Intent.FLAG_RECEIVER_REGISTERED_ONLY); if (to != null) i.putExtra("set", (int) to);
+    getContext().sendOrderedBroadcast(i, null, new BroadcastReceiver() { @Override public void onReceive(Context c, Intent x) { if (getResultCode() > 0) got[0] = getResultData(); l.countDown(); } }, ui, 0, null, null);
+    try { l.await(1500, java.util.concurrent.TimeUnit.MILLISECONDS); } catch (InterruptedException e) { return null; } return got[0] == null ? null : Hw.num(got[0], 0);
   }
   private static String value(Row r) { try { return r.read.get(); } catch (Throwable t) { Log.e("X300Home", "read " + r.name, t); return "нет данных"; } }
 
@@ -140,7 +154,7 @@ final class QuickMenu extends View {
     bg.post(() -> { final int got = Running.freeMb(getContext()) - was[0]; ui.post(() -> { if (tab == MEMORY) { load(); bg.post(() -> { note = T.t("Освобождено ") + Math.max(0, got) + T.t(" МБ") + ".  " + note; postInvalidate(); }); } }); });
   }
   private void launch(String pkg) {
-    Context c = getContext(); android.content.pm.PackageManager pm = c.getPackageManager(); Intent i = pm.getLeanbackLaunchIntentForPackage(pkg); if (i == null) i = pm.getLaunchIntentForPackage(pkg);
+    Context c = getContext(); Dial.opened(pkg); android.content.pm.PackageManager pm = c.getPackageManager(); Intent i = pm.getLeanbackLaunchIntentForPackage(pkg); if (i == null) i = pm.getLaunchIntentForPackage(pkg);
     close(); try { if (i != null) c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Throwable t) { Log.e("X300Home", "launch " + pkg, t); }
   }
 
@@ -151,6 +165,7 @@ final class QuickMenu extends View {
     if (t == HDMI || t == USB_C) start(new Intent("mstar.tvsetting.ui.intent.action.RootActivity").putExtra("inputSrc", t == HDMI ? Home.HDMI : Home.USB_C));
     else if (t == USB && Files.removable().isEmpty()) { note = T.t("Флешка не подключена"); load(); }
     else if (t == USB || t == FILES) start(new Intent(c, Files.class).putExtra("usb", t == USB));
+    else if (t == CAST) start(new Intent(MIRROR));
     else if (t == WIFI) start(new Intent(c, Net.class));
     else if (t == BT) start(new Intent(c, Net.class).putExtra("bt", true));
     else if (t == SETTINGS) start(new Intent(c, Home.class).putExtra("set", 1));
@@ -158,7 +173,7 @@ final class QuickMenu extends View {
 
   // ---- remote control
 
-  private void select(int t) { t = (t + TABS.length) % TABS.length; if (t == tab) return; tab = t; rows = new ArrayList<>(); note = ""; load(); }
+  private void select(int t) { int d = t < tab ? -1 : 1; t = (t + TABS.length) % TABS.length; if (t == CAST && !cast) t += d; if (t == tab) return; tab = t; tune = false; rows = new ArrayList<>(); note = ""; load(); }
   private boolean go(int k, boolean repeat) {
     int dx = k == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 0, dy = k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 0;
     if (dx == 0 && dy == 0) return false;
@@ -167,7 +182,7 @@ final class QuickMenu extends View {
     else { Row r = rows.get(item); if (r.change == null || (r.press != null && dx > 0)) { if (dx > 0) item = -1; } else if (!(repeat && !r.bar)) change(r, dx); }
     return true;
   }
-  private void act() { if (item < 0) { if (tab >= HDMI) open(tab); else if (!rows.isEmpty()) item = 0; } else { Row r = rows.get(item); if (r.press != null) r.press.run(); else if (r.change != null) change(r, 1); } }
+  private void act() { if (item < 0) { if (tab >= HDMI && !(tab == CAST && tune)) open(tab); else if (!rows.isEmpty()) item = 0; } else { Row r = rows.get(item); if (r.press != null) r.press.run(); else if (r.change != null) change(r, 1); } }
   @Override public boolean onKeyDown(int k, KeyEvent e) {
     AudioManager a = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE); boolean first = e.getRepeatCount() == 0; wait_();
     if (k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN) a.adjustStreamVolume(AudioManager.STREAM_MUSIC, k == KeyEvent.KEYCODE_VOLUME_UP ? 1 : -1, AudioManager.FLAG_SHOW_UI);
@@ -195,7 +210,7 @@ final class QuickMenu extends View {
   // ---- drawing, for a 1920x1080 screen
 
   private static final int X = 1060, W = 700;
-  private void place(int i) { if (i < 0) { int n = -1 - i; float y = 54 + n * 87 + (n < HDMI ? 0 : 15); box.set(X + W + 30, y, X + W + 114, y + 80); } else { int step = rows.size() > 12 ? 60 : rows.size() > 11 ? 66 : rows.size() > 10 ? 71 : 78; float y = 154 + i * step; box.set(X + 20, y, X + W - 20, y + step - 6); } }
+  private void place(int i) { if (i < 0) { int n = -1 - i, step = cast ? 80 : 87; if (!cast && n >= CAST) { if (n == CAST) { box.setEmpty(); return; } n--; } float y = 54 + n * step + (n < HDMI ? 0 : 15); box.set(X + W + 30, y, X + W + 114, y + step - 7); } else { int step = rows.size() > 12 ? 60 : rows.size() > 11 ? 66 : rows.size() > 10 ? 71 : 78; float y = 154 + i * step; box.set(X + 20, y, X + W - 20, y + step - 6); } }
   private void write(Canvas k, String s, float x, float y, float size, int color, float max) {
     s = T.t(s); text.setTextSize(size); text.setColor(color); if (max > 0) s = TextUtils.ellipsize(s, text, max, TextUtils.TruncateAt.END).toString(); k.drawText(s, x, y, text);
   }
@@ -205,10 +220,10 @@ final class QuickMenu extends View {
     box.set(X, 16, 1904, 1064);   // hides the stock panel completely: 1272-1896 x 624-1056
     fill.setColor(0xFF101112); k.drawRoundRect(box, 28, 28, fill);
     for (int i = 0; i < TABS.length; i++) {
-      place(-1 - i); boolean on = i == tab, f = on && item < 0; if (on) { fill.setColor(f ? Home.LIGHT : 0xFF34373A); k.drawRoundRect(box, 16, 16, fill); }
+      if (i == CAST && !cast) continue; place(-1 - i); boolean on = i == tab, f = on && item < 0; if (on) { fill.setColor(f ? Home.LIGHT : 0xFF34373A); k.drawRoundRect(box, 16, 16, fill); }
       pic.setColorFilter(f ? dark : null); pic.setAlpha(on ? 255 : 170); k.drawBitmap(icon[i], box.centerX() - 23, box.centerY() - 23, pic);
     }
-    fill.setColor(0xFF34373A); k.drawRect(X + W + 4, 64, X + W + 6, 1016, fill); k.drawRect(X + W + 44, 408, X + W + 100, 410, fill);
+    fill.setColor(0xFF34373A); k.drawRect(X + W + 4, 64, X + W + 6, 1016, fill); float line = cast ? 378 : 408; k.drawRect(X + W + 44, line, X + W + 100, line + 2, fill);
     write(k, TABS[tab], X + 48, 118, 42, Home.LIGHT, W - 80);
     if (rows.isEmpty()) write(k, "Загружаю…", X + 48, 204, 30, Home.GREY, 0);
     for (int i = 0; i < rows.size(); i++) {
@@ -219,7 +234,7 @@ final class QuickMenu extends View {
         write(k, r.name, box.left + 28, y + 11, 31, ink, 250);
         fill.setColor(on ? 0xFFB9B5AB : 0xFF4A4C4F); tmp.set(a, y - 5, b, y + 5); k.drawRoundRect(tmp, 5, 5, fill);
         fill.setColor(ink); k.drawRect(Math.min(p, z), y - 5, Math.max(p, z), y + 5, fill); k.drawCircle(p, y, 13, fill);
-        String s = r.min < 0 && v > 0 ? "+" + v : r.value; write(k, s, right - width(s, 31), y + 11, 31, ink, 0);
+        String s = r.min < 0 && v > 0 ? "+" + v * r.unit : "" + v * r.unit; write(k, s, right - width(s, 31), y + 11, 31, ink, 0);
       } else {
         String s = r.mark ? "✓" : on && r.change != null && r.press == null ? "‹  " + T.t(r.value) + "  ›" : on && r.press != null && r.change != null ? T.t(r.value) + "   ×" : r.value;
         float w = width(s, 31); write(k, r.name, box.left + 28, y + 11, 31, ink, box.width() - 80 - w); write(k, s, right - w, y + 11, 31, r.dim && !on ? Home.GREY : ink, 0);
@@ -227,6 +242,6 @@ final class QuickMenu extends View {
     }
     if (!note.isEmpty()) write(k, note, X + 48, 966, 27, Home.LIGHT, W - 80);
     Row r = item >= 0 && item < rows.size() ? rows.get(item) : null;
-    write(k, r == null ? tab >= HDMI ? "Вверх и вниз: раздел.  OK: открыть" : "Вверх и вниз: раздел.  OK или влево: войти" : tab == MEMORY && item > 0 ? r.change != null ? "OK: перейти.  Влево: закрыть" : "Сейчас работает.  OK: перейти" : r.press != null ? "OK: выбрать.  Вправо: к значкам" : "Влево и вправо: изменить.  Назад: к значкам", X + 48, 1010, 25, Home.GREY, W - 80);
+    write(k, r == null ? tab >= HDMI && !(tab == CAST && tune) ? "Вверх и вниз: раздел.  OK: открыть" : "Вверх и вниз: раздел.  OK или влево: войти" : tab == MEMORY && item > 0 ? r.change != null ? "OK: перейти.  Влево: закрыть" : "Сейчас работает.  OK: перейти" : r.press != null ? "OK: выбрать.  Вправо: к значкам" : "Влево и вправо: изменить.  Назад: к значкам", X + 48, 1010, 25, Home.GREY, W - 80);
   }
 }

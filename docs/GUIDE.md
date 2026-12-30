@@ -51,7 +51,7 @@ Settings → System → **App updates**.
 2. Press OK on an application: it is downloaded and checked.
 3. The Android window asks to confirm the installation.
 
-The screen itself is the first line in the list. If an application is not installed, OK installs it. TV Bro stays at 1.8.6, the last version for Android 6.
+The screen itself is the first line in the list. If screen mirroring is not there yet, the second line is **X300 Setup**: install it, open it and press INSTALL. If an application is not installed, OK installs it. TV Bro stays at 1.8.6, the last version for Android 6.
 
 ## Files
 
@@ -85,6 +85,17 @@ Settings → **Power, remote**: lamp light (full, eco, battery saver), auto powe
 The power button opens a menu: power off, turn the screen off (sound keeps playing), restart, Bluetooth speaker.
 
 One minute before the sleep timer ends, a window appears: any button keeps the projector on.
+
+## Screen mirroring
+
+Open **Mirroring** on the home screen or in the side panel. Keep this screen open while you connect.
+
+- **iPhone, iPad, Mac**: Control Center → Screen Mirroring → NOMVDIC X300. Both must be in the same Wi-Fi network.
+- **Android**: Cast, Smart View or Wireless display in the quick settings. **Windows**: Win + K. The connection takes up to 20 seconds. If it fails, try once more.
+- Back ends the session. The receiver closes completely and frees the memory. If nobody connects, it closes by itself after 15 minutes.
+- **Sound does not match the picture?** Press the Settings button on the remote, choose Mirroring and move the slider. Left and right work without the panel too. Plus: sound after the picture, minus: before. 0 is the standard, and the shift works only for mirroring.
+- **PIN code**: the Settings button on the mirroring screen. Off by default. iPhone, iPad and Mac ask for the code from the wall; for Android and Windows the projector asks you, press OK to let them in.
+- **Your own name for the projector**: Settings → System → Projector name. An empty name brings NOMVDIC X300 back.
 
 ## Bluetooth speaker
 

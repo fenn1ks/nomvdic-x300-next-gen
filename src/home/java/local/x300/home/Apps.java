@@ -26,7 +26,7 @@ public class Apps extends Page {
         if (o != null) { i.icon = o.icon; i.value = o.value; } else try { i.icon = Home.bitmap(p.applicationInfo.loadIcon(pm), 60); } catch (Throwable x) { Log.w("X300Home", "icon " + pkg, x); }
         i.info = new String[]{"Версия", String.valueOf(p.versionName), "Обновлено", DateFormat.getDateInstance(DateFormat.SHORT).format(new Date(p.lastUpdateTime))};
         final Intent go = pm.getLeanbackLaunchIntentForPackage(pkg) != null ? pm.getLeanbackLaunchIntentForPackage(pkg) : pm.getLaunchIntentForPackage(pkg); List<String> a = new ArrayList<>(); List<Runnable> r = new ArrayList<>();
-        if (go != null) { a.add("Открыть"); r.add(() -> open(go)); }
+        if (go != null) { a.add("Открыть"); r.add(() -> { Dial.opened(pkg); open(go); }); }
         a.add("Закрыть, освободить память"); r.add(() -> { Running.close(this, pkg); say("Закрыто"); });
         a.add("Удалить"); r.add(() -> open(new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg))));
         a.add("Очистка и остановка (Android)"); r.add(() -> open(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + pkg))));

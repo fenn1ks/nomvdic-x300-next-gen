@@ -51,6 +51,7 @@ function Install-Apps([string]$Mode) {
       $answer = Invoke-Adb -s $script:Device install $file
       if ($answer -notmatch '(?m)^Success') { throw $answer }
       # Jellyfin plans background work after every start of the projector; it works without that
+      if ($a.Pkg -eq 'org.smarttube.stable') { foreach ($r in 'androidx.work.impl.background.systemalarm.RescheduleReceiver', 'com.liskovsoft.leanbackassistant.channels.UpdateChannelsReceiver') { $null = Invoke-Shell "pm disable $($a.Pkg)/$r" }; $null = Invoke-Shell "appops set $($a.Pkg) SYSTEM_ALERT_WINDOW allow" }   # the second: videos sent from a phone
       if ($a.Pkg -eq 'org.jellyfin.androidtv') { $null = Invoke-Shell "pm disable $($a.Pkg)/androidx.work.impl.background.systemalarm.RescheduleReceiver" }
       # It would start together with the projector and take memory; it works without that
       if ($a.Pkg -eq 'org.xbmc.kodi') { $null = Invoke-Shell "pm disable $($a.Pkg)/.XBMCBroadcastReceiver" }

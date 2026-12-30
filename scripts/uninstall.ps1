@@ -18,7 +18,8 @@ try {
   Write-Host (Invoke-Shell "ime enable $keyboard; ime set $keyboard")
 
   Write-Step 'Applications'
-  foreach ($p in 'local.x300.home', 'local.x300.sound') {
+  $null = Invoke-Mirror 'off'   # before the application is gone: it is needed for that
+  foreach ($p in 'local.x300.home', 'local.x300.sound', 'local.x300.screen') {
     if ((Invoke-Shell "pm path $p") -match '^package:') { Write-Host "  $p : $(Invoke-Adb -s $script:Device uninstall $p)" }
   }
 

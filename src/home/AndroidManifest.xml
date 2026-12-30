@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.x300.home" android:versionCode="39" android:versionName="3.36">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.x300.home" android:versionCode="51" android:versionName="3.48">
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="23"/>
   <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
   <uses-permission android:name="com.mstar.android.permissionn.ACCESS_TV_DATA"/>
   <uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>
+  <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
   <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
   <uses-feature android:name="android.software.leanback" android:required="false"/>
   <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"/>
@@ -56,6 +57,8 @@
         android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
     <activity android:name=".Net" android:label="@string/app" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape" android:windowSoftInputMode="adjustNothing"
         android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
+    <activity android:name=".Name" android:label="@string/app" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape" android:windowSoftInputMode="adjustNothing"
+      android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection"/>
     <activity android:name=".Remote" android:label="@string/app" android:exported="false" android:excludeFromRecents="true" android:screenOrientation="landscape"
         android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|locale|layoutDirection|uiMode|fontScale"/>
     <activity android:name=".Speaker" android:label="@string/app" android:exported="false" android:launchMode="singleTask" android:taskAffinity="local.x300.speaker" android:excludeFromRecents="true" android:screenOrientation="landscape"
@@ -72,6 +75,7 @@
     <receiver android:name=".PowerMenu" android:exported="true">
       <intent-filter><action android:name="com.proj.Finish"/></intent-filter>
     </receiver>
+    <service android:name=".CastStart" android:process=":cast" android:exported="false"/>
     <service android:name=".Monitor" android:exported="false"/>
     <service android:name=".Keys" android:label="@string/keys" android:exported="true" android:permission="android.permission.BIND_INPUT_METHOD">
       <intent-filter><action android:name="android.view.InputMethod"/></intent-filter>
