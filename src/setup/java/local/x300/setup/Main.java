@@ -24,9 +24,9 @@ public class Main extends Activity {
     super.onCreate(b); Work.language(this); if (Work.has(this, "local.x300.home")) apps.clear();   /* an update: nothing extra unless the user asks */ getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(96, 48, 96, 32); box.setBackgroundColor(0xFF060607); setContentView(box);
   }
-  @Override protected void onResume() { super.onResume(); tick.run(); }
+  @Override protected void onResume() { super.onResume(); watch(false); tick.run(); }
   @Override protected void onPause() { ui.removeCallbacks(tick); super.onPause(); }
-  @Override protected void onDestroy() { if (!Work.busy) Work.close(); super.onDestroy(); }
+  @Override protected void onDestroy() { watch(false); if (!Work.busy) Work.close(); super.onDestroy(); }
   @Override public void onBackPressed() { if (Work.busy) return; if (Work.done) { Work.done = false; Work.close(); return; } super.onBackPressed(); }
 
   private boolean adb() { return Settings.Global.getInt(getContentResolver(), Settings.Global.ADB_ENABLED, 0) == 1; }
@@ -35,8 +35,8 @@ public class Main extends Activity {
     String want = Work.busy ? "run" : Work.done ? "end" : adb() ? "choose" : "debug";
     if (!want.equals(now)) { now = want; sure = false; box.removeAllViews(); add(text("X300 Next Gen", 48, LIGHT), 0); state = text("", 28, GREY); add(state, 14); if (want.equals("debug")) debug(); else if (want.equals("choose")) choose(); else steps(); }
     if (want.equals("debug") || want.equals("choose")) {
-      String a = address(); boolean on = adb(); state.setTextColor(on && a != null ? GREEN : LIGHT);
-      state.setText(t("Debugging: ", "Налагодження: ", "Отладка: ") + (on ? t("ON", "УВІМКНЕНО", "ВКЛЮЧЕНА") : t("off", "вимкнено", "выключена")) + "     " + (a == null ? t("no network, connect to Wi-Fi", "немає мережі, під’єднайтеся до Wi-Fi", "нет сети, подключитесь к Wi-Fi") : t("address for a computer: ", "адреса для комп’ютера: ", "адрес для компьютера: ") + a));
+      String a = address(); boolean on = adb(); state.setTextColor(on && a != null ? GREEN : 0xFFFF5B4F);
+      state.setText(t("Debugging: ", "Налагодження: ", "Отладка: ") + (on ? t("ON", "УВІМКНЕНО", "ВКЛЮЧЕНА") : t("OFF", "ВИМКНЕНО", "ВЫКЛЮЧЕНА")) + "     " + (a == null ? t("no network, connect to Wi-Fi", "немає мережі, під’єднайтеся до Wi-Fi", "нет сети, подключитесь к Wi-Fi") : !on ? "" : t("address for a computer: ", "адреса для комп’ютера: ", "адрес для компьютера: ") + a));
     } else progress();
   }
 
@@ -49,11 +49,19 @@ public class Main extends Activity {
   }
   private void debug() {
     languages();
-    note(t("The installer needs debugging (ADB). Turn it on once:", "Встановлювачу потрібне налагодження (ADB). Увімкніть його один раз:", "Установщику нужна отладка (ADB). Включите её один раз:"));
-    View first = button(box, t("1. About: press OK on \"Build\" 7 times", "1. Про пристрій: натисніть OK на «Збірка» 7 разів", "1. Об устройстве: нажмите OK на «Сборка» 7 раз"), () -> open(Settings.ACTION_DEVICE_INFO_SETTINGS));
-    button(box, t("2. Developer options: turn on debugging", "2. Для розробників: увімкніть налагодження", "2. Для разработчиков: включите отладку"), () -> open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
-    button(box, t("All Android settings", "Усі налаштування Android", "Все настройки Android"), () -> open(Settings.ACTION_SETTINGS));
-    note(t("Then come back here with the Back button.", "Потім поверніться сюди кнопкою «Назад».", "Потом вернитесь сюда кнопкой «Назад».")); first.requestFocus();
+    note(t("One switch has to be turned on first: debugging (ADB). Without it Android does not let anyone replace the home screen.", "Спершу треба ввімкнути один перемикач: налагодження (ADB). Без нього Android не дає замінити головний екран.", "Сначала нужно включить один переключатель: отладку (ADB). Без него Android не даёт заменить главный экран."));
+    View first = button(box, t("Open the switch", "Відкрити перемикач", "Открыть переключатель"), () -> { watch(true); open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS); });
+    add(text(t("There, press OK three times:\n1.  second line: Debugging\n2.  first line: USB debugging\n3.  On", "Там натисніть OK тричі:\n1.  другий рядок: «Налагодження»\n2.  перший рядок: «Налагодження USB»\n3.  «Увімк.»", "Там нажмите OK три раза:\n1.  вторая строка: «Отладка»\n2.  первая строка: «Отладка USB»\n3.  «Вкл»"), 32, LIGHT), 28);
+    note(t("The installer comes back by itself as soon as debugging is on.", "Щойно налагодження ввімкнеться, встановлювач повернеться сам.", "Как только отладка включится, установщик вернётся сам.")); first.requestFocus();
+  }
+  /** Waits for the switch while the settings are on the screen, then shows this screen again. */
+  private android.database.ContentObserver eye;
+  private void watch(boolean on) {
+    if (eye != null) { getContentResolver().unregisterContentObserver(eye); eye = null; } if (!on) return;
+    eye = new android.database.ContentObserver(ui) { @Override public void onChange(boolean self) {
+      if (!adb() || eye == null) return; watch(false); startActivity(new Intent(Main.this, Main.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+    } };
+    getContentResolver().registerContentObserver(Settings.Global.getUriFor(Settings.Global.ADB_ENABLED), false, eye);
   }
   private void open(String a) { try { startActivity(new Intent(a)); } catch (Exception e) { Toast.makeText(this, t("This screen did not open", "Цей екран не відкрився", "Этот экран не открылся"), Toast.LENGTH_LONG).show(); } }
 

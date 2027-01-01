@@ -153,7 +153,7 @@ How to change the background, update applications and use the developer section:
 
 1. Copy `apk/X300Setup.apk` to a USB drive and plug it into the projector.
 2. Open the drive in the file manager of the projector and install the file. If Android asks, allow installing from unknown sources. Start **X300 Setup** and choose the language at the top: English, Ukrainian or Russian. The projector switches to it after the restart.
-3. If debugging (ADB) is off, the application says so. Button 1 opens "About": press OK on the build number 7 times and go back. Button 2 opens the developer options: turn on debugging and go back.
+3. If debugging (ADB) is off, the top line is red. Press **Open the switch**, then OK three times: Debugging (the second line), USB debugging (the first line), On. The installer comes back by itself and the line turns green.
 4. Choose what you want and press **INSTALL**. What each item does is described below.
 5. Keep the projector on mains power until the end, up to 15 minutes. Then press **Restart the projector**.
 
