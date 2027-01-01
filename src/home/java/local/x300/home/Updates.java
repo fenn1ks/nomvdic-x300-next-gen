@@ -39,14 +39,15 @@ public class Updates extends Activity {
     new App("org.smarttube.stable", "SmartTube", "YouTube без рекламы", "yuliskov/SmartTube/releases?per_page=12", "\\d+\\.\\d+s", "(?i).*stable.*arm64-v8a\\.apk"),
     new App("top.rootu.lampa", "Lampa", "Фильмы и сериалы", "lampa-app/LAMPA/releases/latest", ".*", "app-lite-release\\.apk"),
     new App("top.rootu.dddplayer", "DDD Player", "Плеер для фильмов и файлов", "usmanec/dddplayer/releases/latest", ".*", "app-release\\.apk"),
+    new App("com.justplus.player", "Just+ Player", "Запасной плеер", "just-plus-player/just-plus-player/releases/latest", ".*", "JustPlus\\.Player\\.apk"),
     new App("com.limelight", "Moonlight", "Игры с компьютера", "moonlight-stream/moonlight-android/releases/latest", ".*", "app-nonRoot-release\\.apk"),
     new App("org.jellyfin.androidtv", "Jellyfin", "Своя медиатека с компьютера", "jellyfin/jellyfin-androidtv/releases/latest", ".*", "jellyfin-androidtv-.*-release\\.apk"),
     // Kodi is not on GitHub: its own site gives a page with files and a checksum next to every file. Test versions have "_" in their names.
     new App("org.xbmc.kodi", "Kodi", "Фильмотека и плеер", "https://mirrors.kodi.tv/releases/android/arm64-v8a/", null, "href=\"(kodi-(\\d+(?:\\.\\d+)+)-[A-Za-z]+-arm64-v8a\\.apk)\""),
     new App("com.phlox.tvwebbrowser", "TV Bro", "Браузер для пульта", "truefedex/tv-bro/releases/tags/v1.8.6", ".*", "(?i)(?!.*gecko).*\\.apk"),
   };
-  /** These start together with the projector until the installer switches that off: they are updated here, but never offered. */
-  private static final Set<String> HEAVY = new HashSet<>(Arrays.asList("org.jellyfin.androidtv", "org.xbmc.kodi"));
+  /** Updated here when they are installed, but never offered: two start together with the projector until the installer switches that off, the third is a spare player. */
+  private static final Set<String> HEAVY = new HashSet<>(Arrays.asList("org.jellyfin.androidtv", "org.xbmc.kodi", "com.justplus.player"));
   private static volatile App[] list = APPS; private static long asked;
   private final Handler ui = new Handler(Looper.getMainLooper()); private Screen view; private volatile boolean checking, stop; private volatile App loading; private String msg = "";
 

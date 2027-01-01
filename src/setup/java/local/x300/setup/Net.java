@@ -19,11 +19,14 @@ final class Net {
   }
   /** Parts of the system: SmartTube plays YouTube from a phone, DDD Player opens films from Files and Lampa, TV Bro is the browser. */
   static final java.util.List<String> MAIN = java.util.Arrays.asList("org.smarttube.stable", "top.rootu.lampa", "top.rootu.dddplayer", "com.phlox.tvwebbrowser");
+  /** Another player for those who do not like DDD: never chosen in advance. */
+  static final String EXTRA = "com.justplus.player";
   /** Applications of other authors, from their own pages. The checksum is written here only where GitHub does not publish it. */
   static final App[] APPS = {
     new App("org.smarttube.stable", "SmartTube", "yuliskov/SmartTube/releases?per_page=12", "\\d+\\.\\d+s", "(?i).*stable.*arm64-v8a\\.apk", null),
     new App("top.rootu.lampa", "Lampa", "lampa-app/LAMPA/releases/latest", ".*", "app-lite-release\\.apk", null),
     new App("top.rootu.dddplayer", "DDD Player", "usmanec/dddplayer/releases/latest", ".*", "app-release\\.apk", null),
+    new App(EXTRA, "Just+ Player", "just-plus-player/just-plus-player/releases/latest", ".*", "JustPlus\\.Player\\.apk", null),
     new App("com.phlox.tvwebbrowser", "TV Bro", "truefedex/tv-bro/releases/tags/v1.8.6", ".*", "tvbro1\\.8\\.6\\.apk", "b9a4fcf32990882d72e146429983c33778f0db2bfd1339d235cbc73fe1c397a9"),
     new App("com.limelight", "Moonlight", "moonlight-stream/moonlight-android/releases/latest", ".*", "app-nonRoot-release\\.apk", null),
     new App("org.jellyfin.androidtv", "Jellyfin", "jellyfin/jellyfin-androidtv/releases/latest", ".*", "jellyfin-androidtv-.*-release\\.apk", null),

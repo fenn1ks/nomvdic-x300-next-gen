@@ -27,6 +27,7 @@ check() {
 home() {
   mkdir -p $B; k=$(settings get secure default_input_method)
   case "$k" in $H/*|null|"") ;; *) echo $k > $B/keyboard.txt;; esac
+  dumpsys package $H | grep -qF $H.AsHome || echo 1 > $B/lampa_first   # over the stock home screen, not an update: see lampa.sh
   inst $F/X300Sound.apk; inst $F/X300Home.apk
   for p in WRITE_SECURE_SETTINGS CHANGE_CONFIGURATION SET_ANIMATION_SCALE READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE ACCESS_COARSE_LOCATION; do
     r=$(pm grant $H android.permission.$p 2>&1); [ -z "$r" ] || fail $p $r
@@ -86,7 +87,7 @@ undo() {   # the stock home screen first of all, so that the projector is never 
   for p in $STOCK; do part enable $p || fail $p; done
   k=com.android.inputmethod.latin/.LatinIME; o=$(busybox cat $B/keyboard.txt 2>/dev/null)
   [ -n "$o" ] && ime list -a -s | busybox tr -d '\r' | grep -qxF "$o" && k=$o
-  ime enable $k >/dev/null; ime set $k >/dev/null; rm $B/keyboard.txt $B/lampa_lite 2>/dev/null
+  ime enable $k >/dev/null; ime set $k >/dev/null; rm $B/keyboard.txt $B/lampa_lite $B/lampa_player $B/lampa_first 2>/dev/null
   sh $F/mirror.sh off >/dev/null 2>&1; sh $F/dial.sh off >/dev/null 2>&1
   for p in $H local.x300.sound local.x300.screen; do [ -n "$(pm path $p)" ] && pm uninstall $p >/dev/null; [ -z "$(pm path $p)" ] || fail $p; done
   n=0; for o in $LOOK; do [ -e $O/$o ] && n=1; done; [ $n = 0 ] || unlook || fail remount
@@ -95,7 +96,7 @@ undo() {   # the stock home screen first of all, so that the projector is never 
 }
 
 clock() { settings put global auto_time 0; settings put global auto_time 1; echo OK; }   # Android asks the network for the time again
-bye() { grep -v ' X300Setup$' $K > $T/x300_keys; busybox cat $T/x300_keys > $K; rm $T/x300_keys; echo OK; }   # the key of X300Setup is not needed any more
+bye() { [ -n "$(pm path top.rootu.lampa)" ] || rm $B/lampa_first 2>/dev/null; grep -v ' X300Setup$' $K > $T/x300_keys; busybox cat $T/x300_keys > $K; rm $T/x300_keys; echo OK; }   # the key of X300Setup is not needed any more
 
 s=$1; shift
 case "$s" in check|home|mirror|certs|zram|eshare|webview|look|app|quiet|dial|lampa|lang|undo|clock|bye) $s "$@";; *) echo FAIL unknown step;; esac

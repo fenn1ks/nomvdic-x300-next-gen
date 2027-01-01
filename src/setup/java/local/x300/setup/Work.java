@@ -35,7 +35,7 @@ final class Work {
     for (Net.App a : apps) l.add(new Step(a.pkg, a.name));
     boolean work = has(c, TUBE) || has(c, JELLY); for (Net.App a : apps) work |= a.pkg.equals(TUBE) || a.pkg.equals(JELLY); if (work) l.add(new Step("quiet", t("Applications do not start by themselves", "Програми не запускаються самі", "Программы не запускаются сами")));
     boolean tube = has(c, TUBE); for (Net.App a : apps) tube |= a.pkg.equals(TUBE); if (tube) l.add(new Step("dial", t("YouTube from a phone", "YouTube з телефона", "YouTube с телефона")));
-    boolean lampa = has(c, LAMPA); for (Net.App a : apps) lampa |= a.pkg.equals(LAMPA); if (lampa) l.add(new Step("lampa", t("Light mode of Lampa", "Полегшений режим Lampa", "Облегчённый режим Lampa")));
+    boolean lampa = has(c, LAMPA); for (Net.App a : apps) lampa |= a.pkg.equals(LAMPA); if (lampa) l.add(new Step("lampa", t("Lampa: light mode, DDD Player", "Lampa: полегшений режим, DDD Player", "Lampa: облегчённый режим, DDD Player")));
     if (look) l.add(new Step("look", t("Look of the system windows", "Вигляд системних вікон", "Вид системных окон"))); start(c, l, false);
   }
   static void remove(Context c) {

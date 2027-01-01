@@ -42,6 +42,8 @@ try {
   Write-Step 'Applications'
   $keyboard = Invoke-Shell 'settings get secure default_input_method'
   if ($keyboard -match '^[\w.]+/[\w.]+$' -and $keyboard -notmatch '^local\.x300\.home/') { Set-Content (Join-Path $Root 'previous_keyboard.txt') $keyboard -Encoding ASCII }
+  # over the stock home screen, not an update: see scripts\device\lampa.sh
+  $null = Invoke-Shell 'mkdir -p /data/local/x300_next_gen; dumpsys package local.x300.home | grep -qF local.x300.home.AsHome || echo 1 > /data/local/x300_next_gen/lampa_first'
   Install-Apk 'X300Sound.apk'
   Install-Apk 'X300Home.apk'
 
@@ -80,10 +82,10 @@ try {
   if ($answer -match '^OK') { Write-Host '  ready after a restart: tap the cast button in YouTube on the phone' } else { Write-Host "  $answer" -ForegroundColor Yellow }
 
   if ((Invoke-Shell 'pm path top.rootu.lampa') -match '^package:') {
-    Write-Step 'Light mode of Lampa'
+    Write-Step 'Lampa: light mode, films open in DDD Player'
     $answer = Invoke-Lampa
     if ($answer -match '^OK') { Write-Host '  ready' } else { Write-Host "  $answer" -ForegroundColor Yellow }
-  }
+  } else { $null = Invoke-Shell 'rm /data/local/x300_next_gen/lampa_first 2>/dev/null' }
 
   Write-Step 'Look of the system windows (optional)'
   Write-Host 'Volume bar, install window and the "no signal" plate in the same style. Adds three files to /system.'

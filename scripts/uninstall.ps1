@@ -20,7 +20,7 @@ try {
   Write-Step 'Applications'
   $null = Invoke-Mirror 'off'   # before the application is gone: it is needed for that
   $null = Invoke-Dial 'off'
-  $null = Invoke-Shell 'rm /data/local/x300_next_gen/lampa_lite 2>/dev/null'
+  $null = Invoke-Shell 'rm /data/local/x300_next_gen/lampa_lite /data/local/x300_next_gen/lampa_player /data/local/x300_next_gen/lampa_first 2>/dev/null'
   foreach ($p in 'local.x300.home', 'local.x300.sound', 'local.x300.screen') {
     if ((Invoke-Shell "pm path $p") -match '^package:') { Write-Host "  $p : $(Invoke-Adb -s $script:Device uninstall $p)" }
   }

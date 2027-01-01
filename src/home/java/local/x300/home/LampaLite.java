@@ -4,8 +4,8 @@ import java.io.*;
 import java.util.regex.*;
 
 /**
- * Started by the installer as root, never by the application: turns on "Lite version" in a Lampa that already has data. Argument: the data folder of Lampa. Lampa must not be running.
- * Its settings are a LevelDB of Chromium. One record is added at the end of the newest log, nothing else is changed: history and the other settings stay as they are.
+ * Started by the installer as root, never by the application: changes settings of a Lampa that already has data. Arguments: the data folder of Lampa, then NAME=VALUE, as many as needed; without them "Lite version" is turned on. Lampa must not be running.
+ * Its settings are a LevelDB of Chromium. One batch of records is added at the end of the newest log, nothing else is changed: history and the other settings stay as they are.
  */
 public class LampaLite {
   private static final int BLOCK = 32768;
@@ -13,9 +13,9 @@ public class LampaLite {
   static { for (int i = 0; i < 256; i++) { int c = i; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? c >>> 1 ^ 0x82F63B78 : c >>> 1; CRC[i] = c; } }
 
   public static void main(String[] a) {
-    try { run(new File(a[0])); System.out.println("DONE"); } catch (Throwable e) { System.out.println("FAILED " + e.getClass().getSimpleName() + " " + e.getMessage()); }
+    try { run(new File(a[0]), a.length > 1 ? java.util.Arrays.copyOfRange(a, 1, a.length) : new String[] {"light_version=true"}); System.out.println("DONE"); } catch (Throwable e) { System.out.println("FAILED " + e.getClass().getSimpleName() + " " + e.getMessage()); }
   }
-  private static void run(File lampa) throws IOException {
+  private static void run(File lampa, String[] set) throws IOException {
     File db = new File(lampa, "app_webview/Default/Local Storage/leveldb"); String m = new String(read(new File(db, "CURRENT")), "UTF-8").trim();
     if (!m.matches("MANIFEST-\\d+")) throw new IOException("CURRENT");
     long[] last = new long[2]; log(read(new File(db, m)), true, last);   // last[0] = the largest sequence number so far, last[1] = the oldest log in use
@@ -23,22 +23,25 @@ public class LampaLite {
     for (File f : all) if (f.getName().matches("\\d+\\.log")) { long n = Long.parseLong(f.getName().replace(".log", "")); if (n > number) { number = n; newest = f; } }
     if (newest == null || number < last[1]) throw new IOException("no log");
     int end = 0; for (File f : all) if (f.getName().endsWith(".log")) { int e = log(read(f), false, last); if (f.equals(newest)) end = e; }
-    byte[] add = frame(batch(last[0] + 1, origin(lampa)), end);
+    byte[] add = frame(batch(last[0] + 1, origin(lampa), set), end);
     try (RandomAccessFile r = new RandomAccessFile(newest, "rw")) {
       byte[] tail = new byte[(int) (r.length() - end)]; r.seek(end); r.readFully(tail);   // a record cut off by a power failure: Chromium drops it as well
       try { r.setLength(end); r.seek(end); r.write(add); r.getFD().sync(); } catch (IOException e) { r.setLength(end); r.seek(end); r.write(tail); throw e; }
     }
-    long[] now = new long[2]; if (log(read(newest), false, now) != end + add.length || now[0] != last[0] + 1) throw new IOException("check");
+    long[] now = new long[2]; if (log(read(newest), false, now) != end + add.length || now[0] != last[0] + set.length) throw new IOException("check");
   }
   /** The address of the page whose settings these are. */
   private static String origin(File lampa) {
     try { Matcher m = Pattern.compile("name=\"url\">\\s*(https?://[^/<\\s]+)").matcher(new String(read(new File(lampa, "shared_prefs/settings.xml")), "UTF-8")); if (m.find()) return m.group(1).toLowerCase(java.util.Locale.US); } catch (IOException e) { }
     return "http://lampa.mx";
   }
-  private static byte[] batch(long seq, String origin) throws IOException {
-    byte[] k = ("_" + origin + "\0\1light_version").getBytes("ISO-8859-1"), v = "\1true".getBytes("ISO-8859-1"); ByteArrayOutputStream o = new ByteArrayOutputStream();
-    put(o, seq, 8); put(o, 1, 4); o.write(1); o.write(k.length); o.write(k); o.write(v.length); o.write(v);
-    if (k.length > 127) throw new IOException("address"); return o.toByteArray();
+  private static byte[] batch(long seq, String origin, String[] set) throws IOException {
+    ByteArrayOutputStream o = new ByteArrayOutputStream(); put(o, seq, 8); put(o, set.length, 4);
+    for (String s : set) {
+      int i = s.indexOf('='); if (i < 1) throw new IOException("setting"); byte[] k = ("_" + origin + "\0\1" + s.substring(0, i)).getBytes("ISO-8859-1"), v = ("\1" + s.substring(i + 1)).getBytes("ISO-8859-1");
+      if (k.length > 127 || v.length > 127) throw new IOException("address"); o.write(1); o.write(k.length); o.write(k); o.write(v.length); o.write(v);
+    }
+    return o.toByteArray();
   }
   /** Cuts a record to the blocks of 32 KB in which a log is written. */
   private static byte[] frame(byte[] d, int at) throws IOException {

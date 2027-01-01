@@ -177,7 +177,7 @@ It adds three applications, gives them the permissions they need and switches of
 Three more steps are optional:
 
 - **Fresh certificates, WebView and memory** (recommended). Adds 81 root certificates, replaces the old WebView 48 with [Bromite](https://github.com/bromite/bromite) 96, turns on compressed memory (zram, 320 MB), makes animations shorter and moves away the old EShare receiver, which Android would start even when it is switched off. Sites and applications such as Lampa need this. It changes files in `/system`: the stock ones are kept on the projector, and only known versions are replaced.
-- **Applications**: SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin, Kodi. All or only the ones you choose. The first four are marked as recommended, they are part of the system: SmartTube plays YouTube from your phone, DDD Player opens films from Files, Lampa is a film catalogue, TV Bro is the browser. They are downloaded from the official pages of their authors and checked by SHA-256.
+- **Applications**: SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin, Kodi, and Just+ Player as a spare player. All or only the ones you choose. The first four are marked as recommended, they are part of the system: SmartTube plays YouTube from your phone, DDD Player opens films from Lampa and Files, Lampa is a film catalogue, TV Bro is the browser. They are downloaded from the official pages of their authors and checked by SHA-256.
 - **Look of the system windows**: the volume bar, the install window and the "no signal" plate in the same style. Adds three files to `/system/vendor/overlay`, only if your firmware has exactly the versions they were made for.
 
 ### YouTube from your phone
@@ -192,7 +192,9 @@ Chrome belongs to Google and may not be shared here, so TV Bro is the browser in
 
 ### Lampa
 
-Lampa is installed clean, as its authors publish it. It shows a catalogue of films, there are no extra modules or sources in it. We change one thing: “Lite version” is on from the start, so Lampa is easier for the projector. If Lampa is already on your projector, the installer turns this on once and leaves your history and other settings alone. You can turn it off in Lampa: Settings → Interface. Your choice stays.
+Lampa is installed clean, as its authors publish it. It shows a catalogue of films, there are no extra modules or sources in it. We change two things. “Lite version” is on from the start, so Lampa is easier for the projector. And films open in DDD Player at once. If Lampa is already on your projector, the first installation sets both and leaves your history and other settings alone. You can change both in Lampa: Settings → Interface and Settings → Player. When you update X300 Next Gen later, the player you chose stays.
+
+**Why DDD Player.** Of the players we tried it suits this projector best. It plays AC3, E-AC3 and DTS sound, which many films have, and it gets the whole list of episodes from Lampa, so you can go to the next one without leaving the player. If you do not like it, mark Just+ Player in the installer: it can do the same, but on our test it loaded the projector more and lost smoothness after the Home button.
 
 ## Update from an older version
 
@@ -243,6 +245,8 @@ NOMVDIC, ViewSonic, Android, YouTube and other names belong to their owners and 
 ## Common questions about the NOMVDIC X300
 
 **Is there new firmware for the NOMVDIC X300?** The latest factory firmware we’ve found is version 1.01 from May 2023, still on Android 6. X300 Next Gen is not a full firmware: it’s an update on top of the factory one. You get a new interface and better sound without flashing the projector.
+
+**Which player is best for films on the NOMVDIC X300?** Of those we tried, DDD Player. It plays AC3, E-AC3 and DTS sound and gets the whole list of episodes from Lampa, so the next one starts without leaving the player. The first installation sets it in Lampa for you; later updates keep the player you chose. Just+ Player is there as a spare one.
 
 **Does the NOMVDIC X300 have Google Play?** No. Apps are installed from APK files. X300 Next Gen can install SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin and Kodi for you, and later update them from one screen.
 
