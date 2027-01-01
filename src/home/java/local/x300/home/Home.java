@@ -204,6 +204,9 @@ public class Home extends Activity {
 
   interface Read { String get() throws Exception; }
   interface Change { void to(int step) throws Exception; }
+  /** The chosen row: a frame, not a solid white bar, which in a dark room lights up everything around. */
+  static void frame(Canvas k, Paint p, RectF b, float round) { p.setColor(0xFF34373A); k.drawRoundRect(b, round, round, p); edge(k, p, b, round); }
+  static void edge(Canvas k, Paint p, RectF b, float round) { p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(3); p.setColor(LIGHT); k.drawRoundRect(b, round, round, p); p.setStyle(Paint.Style.FILL); }
   static final int[] TEST = {0xFFC00000, 0xFFC0C000, 0xFF00C000, 0xFF00C0C0, 0xFF0000C0, 0xFFC000C0, 0xFFE0AC90, 0xFF8D5A3C};
   static final int LIGHT = 0xFFF1EEE6, SOFT = 0xFFD9D5CB, GREY = 0xFFA9A69F, INK = 0xFF121212, DARK = 0xFF151617;
   static class Row { boolean bar; String name, value = ""; Read read; Change change; Runnable press; Row(String n) { name = n; } }
@@ -226,7 +229,7 @@ public class Home extends Activity {
     return (v + " NEXT GEN " + getPackageManager().getPackageInfo(getPackageName(), 0).versionName).trim() + ", Android " + android.os.Build.VERSION.RELEASE;
   }
   private Row press(String name, String value, Runnable p) { Row r = new Row(name); r.value = value; r.press = p; return r; }
-  private Row pic(String name, final int item) { Row r = range(name, 0, 100, () -> Hw.call(Hw.picture(), "getVideoItem", item), v -> Hw.call(Hw.picture(), "setVideoItem", item, v)); r.bar = true; return r; }
+  private Row pic(String name, final int item) { Row r = range(name, 0, 100, () -> Hw.call(Hw.picture(), "getVideoItem", item), v -> { Hw.modeNow(); Hw.call(Hw.picture(), "setVideoItem", item, v); }); r.bar = true; return r; }
   private Row sys(String name, String[] names, final String col) { return list(name, names, () -> Hw.db(this, Hw.SYSTEM, col), v -> Hw.db(this, Hw.SYSTEM, col, v)); }
   private Row flag(String name, final String key, final String set) {
     return list(name, new String[]{"Нет", "Да"}, () -> "true".equals(Hw.proj(key)) ? 1 : 0, v -> Hw.proj(set, v == 1 ? "true" : "false"));
@@ -235,9 +238,9 @@ public class Home extends Activity {
   private List<Row> rows(int tab) {
     List<Row> l = new ArrayList<>();
     if (tab == 0) {
-      l.add(list("Режим", new String[]{"Яркий", "Стандартный", "Мягкий", "Пользователь"}, () -> Hw.call(Hw.picture(), "getPictureMode"), v -> Hw.call(Hw.picture(), "setPictureMode", v)));
+      l.add(list("Режим", new String[]{"Яркий", "Стандартный", "Мягкий", "Пользователь"}, Hw::mode, v -> Hw.mode(v, () -> ui.post(() -> { if (view.page == Screen.SET) refresh(view.set); }))));
       l.add(pic("Яркость", 0)); l.add(pic("Контраст", 1)); l.add(pic("Насыщенность", 2)); l.add(pic("Резкость", 3));
-      l.add(list("Оттенок белого", new String[]{"Холодный", "Нейтральный", "Тёплый", "Свой"}, () -> Hw.call(Hw.picture(), "getColorTempratureIdx"), v -> Hw.call(Hw.picture(), "setColorTempratureIdx", v)));
+      l.add(list("Оттенок белого", new String[]{"Холодный", "Нейтральный", "Тёплый", "Свой"}, () -> Hw.call(Hw.picture(), "getColorTempratureIdx"), v -> { Hw.modeNow(); Hw.call(Hw.picture(), "setColorTempratureIdx", v); }));
     } else if (tab == 1) {
       l.add(press("Настроить фокус", "", () -> sendBroadcast(new Intent("intent.show.autofocus.dialog"))));
       l.add(flag("Автофокус", "getAutoFocusEnable", "setAutoFocusEnable"));
@@ -511,12 +514,13 @@ public class Home extends Activity {
       write(k, "Звук", L, 122, 52, LIGHT, medium, 0);
       for (int i = 0; i < Sound.N; i++) {
         placeAudio(i, box); boolean on = i == audio && band < 0, active = current(i); if (i % 3 == 0) write(k, Sound.GROUPS[i / 3], L, box.top - 16, 25, GREY, normal, 0);
-        fill.setColor(on ? LIGHT : active || i == audio ? 0xFF3B3D40 : DARK); k.drawRoundRect(box, 13, 13, fill);
-        if (active) { fill.setColor(on ? INK : LIGHT); tmp.set(L + 12, box.top + 16, L + 18, box.bottom - 16); k.drawRoundRect(tmp, 3, 3, fill); }
-        write(k, Sound.NAMES[i], L + 34, box.centerY() + 11, 30, on ? INK : LIGHT, medium, 350);
+        if (on) frame(k, fill, box, 13); else { fill.setColor(active || i == audio ? 0xFF3B3D40 : DARK); k.drawRoundRect(box, 13, 13, fill); }
+        if (active) { fill.setColor(LIGHT); tmp.set(L + 12, box.top + 16, L + 18, box.bottom - 16); k.drawRoundRect(tmp, 3, 3, fill); }
+        write(k, Sound.NAMES[i], L + 34, box.centerY() + 11, 30, LIGHT, medium, 350);
       }
       int n = 12; boolean stock = Sound.fixed(audio);
-      fill.setColor(0xC0151617); tmp.set(EX - 70, 178, EX + EW, 408); k.drawRoundRect(tmp, 16, 16, fill);
+      fill.setColor(DARK); tmp.set(EX - 70, 178, EX + EW, 408); k.drawRoundRect(tmp, 16, 16, fill);
+      tmp.set(EX - 70, 424, EX + EW, 956); k.drawRoundRect(tmp, 16, 16, fill);   // the lines of the background crossed the curve
       if (band < 0) {
         write(k, current(audio) ? "Сейчас играет" : "OK: включить", EX - 34, 250, 30, GREY, medium, 0); write(k, Sound.NAMES[audio], EX - 34, 318, 50, LIGHT, medium, 0); write(k, Sound.ABOUT[audio], EX - 34, 370, 29, SOFT, normal, EW);
       } else {
@@ -547,24 +551,25 @@ public class Home extends Activity {
       write(k, "Настройки", L, 122, 52, LIGHT, medium, 0);
       for (int i = 0; i < TABS.length; i++) {
         placeTab(i, box); boolean on = !inside && i == tab;
-        fill.setColor(on ? LIGHT : i == tab ? 0xFF3A3E42 : DARK); k.drawRoundRect(box, 15, 15, fill);
-        write(k, TABS[i], box.left + 32, box.centerY() + 12, 34, on ? INK : LIGHT, medium, 0);
+        if (on) frame(k, fill, box, 15); else { fill.setColor(i == tab ? 0xFF3A3E42 : DARK); k.drawRoundRect(box, 15, 15, fill); }
+        write(k, TABS[i], box.left + 32, box.centerY() + 12, 34, LIGHT, medium, 0);
       }
       for (int i = 0; i < set.size(); i++) {
-        Row w = set.get(i); placeRow(i, box); boolean on = inside && i == item; int ink = on ? INK : LIGHT;
-        fill.setColor(on ? LIGHT : DARK); k.drawRoundRect(box, 15, 15, fill);
+        Row w = set.get(i); placeRow(i, box); boolean on = inside && i == item; int ink = LIGHT;
+        if (on) frame(k, fill, box, 15); else { fill.setColor(DARK); k.drawRoundRect(box, 15, 15, fill); }
         write(k, w.name, box.left + 36, box.centerY() + 12, 34, ink, medium, 0);
         float right = box.right - 36, y = box.centerY();
         if (w.bar) {
           int v = Math.max(0, Math.min(100, Hw.num(w.value, 0))); float a = box.left + 420, b = right - 110;
-          fill.setColor(on ? 0xFFB9B5AB : 0xFF4A4C4F); tmp.set(a, y - 6, b, y + 6); k.drawRoundRect(tmp, 6, 6, fill);
+          fill.setColor(on ? 0xFF6A6D71 : 0xFF4A4C4F); tmp.set(a, y - 6, b, y + 6); k.drawRoundRect(tmp, 6, 6, fill);
           fill.setColor(ink); tmp.set(a, y - 6, a + (b - a) * v / 100, y + 6); k.drawRoundRect(tmp, 6, 6, fill); k.drawCircle(a + (b - a) * v / 100, y, 14, fill);
           right(k, w.value, right, y + 12, 34, ink, normal);
         } else if ("Да".equals(w.value) || "Нет".equals(w.value)) {
-          boolean yes = "Да".equals(w.value); fill.setColor(yes ? ink : on ? 0xFFB9B5AB : 0xFF4A4C4F); tmp.set(right - 84, y - 22, right, y + 22); k.drawRoundRect(tmp, 22, 22, fill);
-          fill.setColor(on ? LIGHT : yes ? DARK : SOFT); k.drawCircle(yes ? right - 22 : right - 62, y, 16, fill);
+          boolean yes = "Да".equals(w.value); fill.setColor(yes ? ink : on ? 0xFF6A6D71 : 0xFF4A4C4F); tmp.set(right - 84, y - 22, right, y + 22); k.drawRoundRect(tmp, 22, 22, fill);
+          fill.setColor(yes ? DARK : SOFT); k.drawCircle(yes ? right - 22 : right - 62, y, 16, fill);
         } else right(k, w.press != null ? (w.value.isEmpty() ? "" : T.t(w.value) + "   ") + "›" : on && w.change != null ? "‹  " + T.t(w.value) + "  ›" : w.value, right, y + 12, 34, ink, normal);
       }
+      if (tab == 0) { String s = T.t("Ползунки и оттенок действуют только на видео"); text.setTypeface(normal); text.setTextSize(30); write(k, s, L + W - text.measureText(s), 120, 30, GREY, normal, 0); }
       if (tab == 0) {   // grey steps and colours, to see the change at once
         for (int i = 0; i < 16; i++) { int g = i * 17; fill.setColor(Color.rgb(g, g, g)); k.drawRect(560 + i * 79, 886, 639 + i * 79, 936, fill); }
         for (int i = 0; i < 8; i++) { fill.setColor(TEST[i]); k.drawRect(560 + i * 158, 936, 718 + i * 158, 986, fill); }

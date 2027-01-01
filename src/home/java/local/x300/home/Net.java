@@ -197,16 +197,16 @@ public class Net extends Activity {
       k.drawColor(0xFF060607); k.scale(getWidth() / 1920f, getHeight() / 1080f); write(k, bt ? "Bluetooth" : "Wi-Fi", 96, 112, 52, Home.LIGHT, 0); if (rows.isEmpty()) return;
       top = Math.max(Math.min(top, sel), sel - SHOW + 1); top = Math.max(0, Math.min(top, Math.max(0, rows.size() - SHOW)));
       for (int i = top; i < Math.min(rows.size(), top + SHOW); i++) {
-        Row r = rows.get(i); place(i); boolean on = i == sel, f = on && act < 0; int ink = f ? Home.INK : r.dim ? Home.GREY : Home.LIGHT; fill.setColor(f ? Home.LIGHT : on ? 0xFF34373A : Home.DARK); k.drawRoundRect(box, 14, 14, fill);
+        Row r = rows.get(i); place(i); boolean on = i == sel, f = on && act < 0; int ink = r.dim && !f ? Home.GREY : Home.LIGHT; if (f) Home.frame(k, fill, box, 14); else { fill.setColor(on ? 0xFF34373A : Home.DARK); k.drawRoundRect(box, 14, 14, fill); }
         float y = box.centerY() + 11, right = box.right - 30; if (r.level >= 0) { right -= 40; bars(k, right, y + 2, r.level, ink); right -= 20; if (r.lock) { right -= 20; lock(k, right, y + 1, ink); right -= 20; } }
-        float w = width(r.value, 30); write(k, r.value, right - w, y, 30, f ? Home.INK : r.mark ? Home.LIGHT : Home.GREY, 0); float x = box.left + 32; if (r.mark) { write(k, "✓", x, y, 30, ink, 0); x += 42; } write(k, r.name, x, y, 32, ink, right - w - 24 - x);
+        float w = width(r.value, 30); write(k, r.value, right - w, y, 30, r.mark ? Home.LIGHT : f ? Home.SOFT : Home.GREY, 0); float x = box.left + 32; if (r.mark) { write(k, "✓", x, y, 30, ink, 0); x += 42; } write(k, r.name, x, y, 32, ink, right - w - 24 - x);
       }
       if (rows.size() > SHOW) { fill.setColor(0xFF34373A); k.drawRect(1148, 166, 1152, 986, fill); fill.setColor(Home.GREY); float h = 820f / rows.size(); k.drawRect(1148, 166 + top * h, 1152, 166 + (top + SHOW) * h, fill); }
       Row r = rows.get(sel);
       if (r.acts.length > 0) {
         box.set(1180, 166, 1824, 986); fill.setColor(Home.DARK); k.drawRoundRect(box, 20, 20, fill); write(k, r.name, 1216, 232, 40, Home.LIGHT, 580);
         for (int i = 0; i < r.info.length; i += 2) { float y = 300 + i * 31; write(k, r.info[i], 1216, y, 28, Home.GREY, 260); write(k, r.info[i + 1], 1786 - Math.min(330, width(r.info[i + 1], 28)), y, 28, Home.LIGHT, 332); }
-        for (int i = 0; i < r.acts.length; i++) { button(i, r.acts.length); boolean f = i == act; fill.setColor(f ? Home.LIGHT : 0xFF26282B); k.drawRoundRect(box, 14, 14, fill); write(k, f && r.acts[i].equals(sure) ? "Точно забыть? OK" : r.acts[i], box.left + 30, box.centerY() + 11, 31, f ? Home.INK : Home.LIGHT, 540); }
+        for (int i = 0; i < r.acts.length; i++) { button(i, r.acts.length); boolean f = i == act; if (f) Home.frame(k, fill, box, 14); else { fill.setColor(0xFF26282B); k.drawRoundRect(box, 14, 14, fill); } write(k, f && r.acts[i].equals(sure) ? "Точно забыть? OK" : r.acts[i], box.left + 30, box.centerY() + 11, 31, Home.LIGHT, 540); }
       }
       if (!msg.isEmpty()) write(k, msg, 480, 110, 32, Home.LIGHT, 1340);
       write(k, act >= 0 ? "OK: выполнить.  Влево: к списку" : r.press != null ? r.key.equals("#on") ? "OK: включить или выключить.  Назад: главный экран" : "OK: открыть.  Назад: главный экран" : "OK или вправо: действия.  Назад: главный экран", 96, 1040, 26, Home.GREY, 0);

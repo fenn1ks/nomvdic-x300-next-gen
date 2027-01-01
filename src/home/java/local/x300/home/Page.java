@@ -40,8 +40,8 @@ abstract class Page extends Activity {
       if (!msg.isEmpty()) write(k, msg, 560, 110, 32, Home.LIGHT, 1260); if (items.isEmpty()) return;
       top = Math.max(Math.min(top, sel), sel - SHOW + 1); top = Math.max(0, Math.min(top, Math.max(0, items.size() - SHOW)));
       for (int i = top; i < Math.min(items.size(), top + SHOW); i++) {
-        Item r = items.get(i); place(i); boolean on = i == sel, f = on && act < 0; int ink = f ? Home.INK : Home.LIGHT; fill.setColor(f ? Home.LIGHT : on ? 0xFF34373A : Home.DARK); k.drawRoundRect(box, 14, 14, fill);
-        float y = box.centerY() + 11, right = box.right - 30, w = width(r.value, 30), x = box.left + 32; write(k, r.value, right - w, y, 30, f ? Home.INK : Home.GREY, 0);
+        Item r = items.get(i); place(i); boolean on = i == sel, f = on && act < 0; int ink = Home.LIGHT; if (f) Home.frame(k, fill, box, 14); else { fill.setColor(on ? 0xFF34373A : Home.DARK); k.drawRoundRect(box, 14, 14, fill); }
+        float y = box.centerY() + 11, right = box.right - 30, w = width(r.value, 30), x = box.left + 32; write(k, r.value, right - w, y, 30, f ? Home.SOFT : Home.GREY, 0);
         if (r.icon != null) { k.drawBitmap(r.icon, box.left + 20, box.top + 12, pic); x = box.left + 102; } if (r.mark) { write(k, "✓", x, y, 30, ink, 0); x += 42; } write(k, r.name, x, y, 32, ink, right - w - 24 - x);
       }
       if (items.size() > SHOW) { fill.setColor(0xFF34373A); k.drawRect(1148, 166, 1152, 986, fill); fill.setColor(Home.GREY); float h = 820f / items.size(); k.drawRect(1148, 166 + top * h, 1152, 166 + (top + SHOW) * h, fill); }
@@ -49,7 +49,7 @@ abstract class Page extends Activity {
       if (r.acts.length > 0) {
         box.set(1180, 166, 1824, 986); fill.setColor(Home.DARK); k.drawRoundRect(box, 20, 20, fill); write(k, r.name, 1216, 232, 40, Home.LIGHT, 580);
         for (int i = 0; i < r.info.length; i += 2) { float y = 300 + i * 26; write(k, r.info[i], 1216, y, 28, Home.GREY, 260); write(k, r.info[i + 1], 1786 - Math.min(330, width(r.info[i + 1], 28)), y, 28, Home.LIGHT, 332); }
-        for (int i = 0; i < r.acts.length; i++) { button(i, r.acts.length); boolean f = i == act; fill.setColor(f ? Home.LIGHT : 0xFF26282B); k.drawRoundRect(box, 14, 14, fill); write(k, r.acts[i], box.left + 30, box.centerY() + 11, 31, f ? Home.INK : Home.LIGHT, 540); }
+        for (int i = 0; i < r.acts.length; i++) { button(i, r.acts.length); boolean f = i == act; if (f) Home.frame(k, fill, box, 14); else { fill.setColor(0xFF26282B); k.drawRoundRect(box, 14, 14, fill); } write(k, r.acts[i], box.left + 30, box.centerY() + 11, 31, Home.LIGHT, 540); }
       } else side(k, r);
       write(k, act >= 0 ? "OK: выполнить.  Влево: к списку" : hint(r), 96, 1040, 26, Home.GREY, 0);
     }

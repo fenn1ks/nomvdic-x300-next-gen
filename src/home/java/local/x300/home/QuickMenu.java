@@ -34,8 +34,12 @@ final class QuickMenu extends View {
 
   private final Handler ui = new Handler(Looper.getMainLooper()); private final HandlerThread worker = new HandlerThread("quick"); private Handler bg;
   private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG); private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG); private final RectF box = new RectF(), tmp = new RectF();
-  private final Bitmap[] icon = new Bitmap[ICONS.length]; private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG); private final PorterDuffColorFilter dark = new PorterDuffColorFilter(Home.INK, PorterDuff.Mode.SRC_IN);
-  private volatile int tab; private int item = -1, pending; private List<Row> rows = new ArrayList<>(); private String note = ""; private boolean down;   // item -1 = the icons have the focus
+  private final Bitmap[] icon = new Bitmap[ICONS.length]; private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG);
+  private volatile int tab; private int item = -1, pending; private List<Row> rows = new ArrayList<>(); private String note = "";
+  // The tab before stays on the screen until the new one has been read: an empty panel in between looked like a flash
+  private List<Row> old = new ArrayList<>(); private int oldTab; private String oldNote = ""; private long since; private static final int PATIENCE = 500;
+  private boolean waiting() { return rows.isEmpty() && SystemClock.uptimeMillis() - since < PATIENCE; }
+  private boolean down;   // item -1 = the icons have the focus
   private final Runnable timeout = this::close;
   private final BroadcastReceiver away = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { close(); } };   // Home button and others
 
@@ -44,7 +48,7 @@ final class QuickMenu extends View {
   private void show() {
     WindowManager.LayoutParams p = new WindowManager.LayoutParams(-1, -1, WindowManager.LayoutParams.TYPE_SYSTEM_ALERT, WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT); p.setTitle("X300 quick");
     try { wm().addView(this, p); } catch (RuntimeException x) { Log.e("X300Home", "quick window", x); return; }
-    open = this; worker.start(); bg = new Handler(worker.getLooper()); getContext().registerReceiver(away, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); requestFocus(); load(); wait_();
+    open = this; worker.start(); bg = new Handler(worker.getLooper()); getContext().registerReceiver(away, new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS)); requestFocus(); since = SystemClock.uptimeMillis(); oldTab = tab; postInvalidateDelayed(PATIENCE + 20); load(); wait_();
   }
   private void close() {
     if (open == this) open = null; removeCallbacks(timeout); if (!isAttachedToWindow()) return;
@@ -62,7 +66,7 @@ final class QuickMenu extends View {
     Row r = new Row(name); r.bar = true; r.min = min; r.max = max; r.read = () -> String.valueOf(g.get());
     r.change = d -> { int v = g.get(), n = Math.max(min, Math.min(max, v + d)); if (n != v) s.set(n); }; return r;
   }
-  private Row pic(String name, final int i) { return bar(name, 0, 100, () -> Hw.call(Hw.picture(), "getVideoItem", i), v -> Hw.call(Hw.picture(), "setVideoItem", i, v)); }
+  private Row pic(String name, final int i) { return bar(name, 0, 100, () -> Hw.call(Hw.picture(), "getVideoItem", i), v -> { Hw.modeNow(); Hw.call(Hw.picture(), "setVideoItem", i, v); }); }
 
   /** Runs on the worker thread: rows of a tab with their values. */
   private List<Row> build(int t) throws Exception {
@@ -75,9 +79,10 @@ final class QuickMenu extends View {
       }
 
     } else if (t == PICTURE) {
-      l.add(list("Режим", new String[]{"Яркий", "Стандартный", "Мягкий", "Пользователь"}, () -> Hw.call(Hw.picture(), "getPictureMode"), v -> Hw.call(Hw.picture(), "setPictureMode", v)));
+      if (t == tab) note = "Ползунки и оттенок действуют только на видео";   // menus are drawn past the video block
+      l.add(list("Режим", new String[]{"Яркий", "Стандартный", "Мягкий", "Пользователь"}, Hw::mode, v -> Hw.mode(v, () -> ui.post(() -> { if (tab == PICTURE) load(); }))));
       l.add(pic("Яркость", 0)); l.add(pic("Контраст", 1)); l.add(pic("Насыщенность", 2)); l.add(pic("Резкость", 3));
-      l.add(list("Оттенок белого", new String[]{"Холодный", "Нейтральный", "Тёплый", "Свой"}, () -> Hw.call(Hw.picture(), "getColorTempratureIdx"), v -> Hw.call(Hw.picture(), "setColorTempratureIdx", v)));
+      l.add(list("Оттенок белого", new String[]{"Холодный", "Нейтральный", "Тёплый", "Свой"}, () -> Hw.call(Hw.picture(), "getColorTempratureIdx"), v -> { Hw.modeNow(); Hw.call(Hw.picture(), "setColorTempratureIdx", v); }));
       final String[] n = {"Полный", "Эко", "Экономия батареи"}; Row led = list("Свет лампы", n, Hw::led, null);
       led.change = d -> { int v = (Hw.led() + d + 3) % 3; if (v == Hw.LED_FULL && !Hw.wired()) v = d > 0 ? Hw.LED_ECO : Hw.LED_BATTERY; Hw.led(c, v); Hw.lampLabel(c); }; l.add(led);
       l.add(list("Формат кадра", Hw.FRAMES, Hw::frame, Hw::frame)); l.add(list("HDR", Hw.HDR, () -> Hw.hdr(c), v -> Hw.hdr(c, v))); l.add(list("3D", Hw.THREE, Hw::three, Hw::three));
@@ -90,7 +95,7 @@ final class QuickMenu extends View {
         if (l.size() > 9) break; if (p.mb == 0) continue; Row r = new Row(p.name); r.value = p.mb + T.t(" МБ"); r.dim = p.busy; r.press = () -> launch(p.pkg);
         if (!p.busy) r.change = d -> { if (d < 0) ui.post(() -> clean(() -> Running.close(c, p.pkg))); }; l.add(r);
       }
-      note = T.t("Свободно ") + Running.freeMb(c) + T.t(" МБ");
+      if (t == tab) note = T.t("Свободно ") + Running.freeMb(c) + T.t(" МБ");
     } else if (t == HDMI || t == USB_C) {
       Row r = new Row("Открыть"); r.press = () -> open(t); r.value = Hw.call(Hw.tv(), "getGpioDeviceStatus", t == HDMI ? 80 : 81) == 1 ? "подключено" : "не подключено"; l.add(r);
     } else if (t == USB || t == FILES) {
@@ -146,7 +151,7 @@ final class QuickMenu extends View {
     bg.post(() -> { try { w.run(); } catch (Throwable t) { Log.e("X300Home", "quick", t); } ui.post(() -> { pending--; if (again) load(); invalidate(); }); });
   }
   private void change(final Row r, final int d) {
-    work(() -> { r.change.to(d); if (r.read != null) { r.value = value(r); Log.i("X300Home", "quick " + r.name + " = " + r.value); } }, tab == PICTURE && (item == 0 || "3D".equals(r.name) || "HDR".equals(r.name)));   // a picture mode has its own values
+    work(() -> { r.change.to(d); if (r.read != null) { r.value = value(r); Log.i("X300Home", "quick " + r.name + " = " + r.value); } }, tab == PICTURE && ("3D".equals(r.name) || "HDR".equals(r.name)));   // a picture mode has its own values
   }
   private void clean(final Work w) {
     note = T.t("Закрываю…"); invalidate(); final int[] was = {0};
@@ -173,7 +178,7 @@ final class QuickMenu extends View {
 
   // ---- remote control
 
-  private void select(int t) { int d = t < tab ? -1 : 1; t = (t + TABS.length) % TABS.length; if (t == CAST && !cast) t += d; if (t == tab) return; tab = t; tune = false; rows = new ArrayList<>(); note = ""; load(); }
+  private void select(int t) { int d = t < tab ? -1 : 1; t = (t + TABS.length) % TABS.length; if (t == CAST && !cast) t += d; if (t == tab) return; if (!rows.isEmpty()) { old = rows; oldTab = tab; oldNote = note; } since = SystemClock.uptimeMillis(); postInvalidateDelayed(PATIENCE + 20); tab = t; tune = false; rows = new ArrayList<>(); note = ""; load(); }
   private boolean go(int k, boolean repeat) {
     int dx = k == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : k == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 0, dy = k == KeyEvent.KEYCODE_DPAD_DOWN ? 1 : k == KeyEvent.KEYCODE_DPAD_UP ? -1 : 0;
     if (dx == 0 && dy == 0) return false;
@@ -210,29 +215,31 @@ final class QuickMenu extends View {
   // ---- drawing, for a 1920x1080 screen
 
   private static final int X = 1060, W = 700;
-  private void place(int i) { if (i < 0) { int n = -1 - i, step = cast ? 80 : 87; if (!cast && n >= CAST) { if (n == CAST) { box.setEmpty(); return; } n--; } float y = 54 + n * step + (n < HDMI ? 0 : 15); box.set(X + W + 30, y, X + W + 114, y + step - 7); } else { int step = rows.size() > 13 ? 56 : rows.size() > 12 ? 60 : rows.size() > 11 ? 66 : rows.size() > 10 ? 71 : 78; float y = 154 + i * step; box.set(X + 20, y, X + W - 20, y + step - 6); } }
+  private void place(int i) { if (i < 0) { int n = -1 - i, step = cast ? 80 : 87; if (!cast && n >= CAST) { if (n == CAST) { box.setEmpty(); return; } n--; } float y = 54 + n * step + (n < HDMI ? 0 : 15); box.set(X + W + 30, y, X + W + 114, y + step - 7); } else { int n_ = (waiting() ? old : rows).size(), step = n_ > 13 ? 56 : n_ > 12 ? 60 : n_ > 11 ? 66 : n_ > 10 ? 71 : 78; float y = 154 + i * step; box.set(X + 20, y, X + W - 20, y + step - 6); } }
   private void write(Canvas k, String s, float x, float y, float size, int color, float max) {
     s = T.t(s); text.setTextSize(size); text.setColor(color); if (max > 0) s = TextUtils.ellipsize(s, text, max, TextUtils.TruncateAt.END).toString(); k.drawText(s, x, y, text);
   }
   private float width(String s, float size) { text.setTextSize(size); return text.measureText(T.t(s)); }
+  private void select(Canvas k, float round, boolean focus) { if (focus) { Home.frame(k, fill, box, round); return; } fill.setColor(0xFF34373A); k.drawRoundRect(box, round, round, fill); }
   @Override protected void onDraw(Canvas k) {
+    final boolean wait = waiting(); final List<Row> rows = wait ? old : this.rows; final String note = wait ? oldNote : this.note;
     k.scale(getWidth() / 1920f, getHeight() / 1080f);
     box.set(X, 16, 1904, 1064);   // hides the stock panel completely: 1272-1896 x 624-1056
     fill.setColor(0xFF101112); k.drawRoundRect(box, 28, 28, fill);
     for (int i = 0; i < TABS.length; i++) {
-      if (i == CAST && !cast) continue; place(-1 - i); boolean on = i == tab, f = on && item < 0; if (on) { fill.setColor(f ? Home.LIGHT : 0xFF34373A); k.drawRoundRect(box, 16, 16, fill); }
-      pic.setColorFilter(f ? dark : null); pic.setAlpha(on ? 255 : 170); k.drawBitmap(icon[i], box.centerX() - 23, box.centerY() - 23, pic);
+      if (i == CAST && !cast) continue; place(-1 - i); boolean on = i == tab, f = on && item < 0; if (on) select(k, 16, f);
+      pic.setAlpha(on ? 255 : 170); k.drawBitmap(icon[i], box.centerX() - 23, box.centerY() - 23, pic);
     }
     fill.setColor(0xFF34373A); k.drawRect(X + W + 4, 64, X + W + 6, 1016, fill); float line = cast ? 378 : 408; k.drawRect(X + W + 44, line, X + W + 100, line + 2, fill);
-    write(k, TABS[tab], X + 48, 118, 42, Home.LIGHT, W - 80);
-    if (rows.isEmpty()) write(k, "Загружаю…", X + 48, 204, 30, Home.GREY, 0);
+    write(k, TABS[wait ? oldTab : tab], X + 48, 118, 42, Home.LIGHT, W - 80);
+    if (rows.isEmpty() && !wait) write(k, "Загружаю…", X + 48, 204, 30, Home.GREY, 0);
     for (int i = 0; i < rows.size(); i++) {
-      Row r = rows.get(i); place(i); boolean on = i == item; int ink = on ? Home.INK : Home.LIGHT; float y = box.centerY(), right = box.right - 28;
-      if (on || r.mark) { fill.setColor(on ? Home.LIGHT : 0xFF26282B); k.drawRoundRect(box, 14, 14, fill); }
+      Row r = rows.get(i); place(i); boolean on = i == item; int ink = Home.LIGHT; float y = box.centerY(), right = box.right - 28;
+      if (on) select(k, 14, true); else if (r.mark) { fill.setColor(0xFF26282B); k.drawRoundRect(box, 14, 14, fill); }
       if (r.bar) {
         int v = Hw.num(r.value, r.min), zero = Math.max(0, r.min); float a = box.left + 290, b = right - 82, u = (b - a) / (r.max - r.min), p = a + (v - r.min) * u, z = a + (zero - r.min) * u;
         write(k, r.name, box.left + 28, y + 11, 31, ink, 250);
-        fill.setColor(on ? 0xFFB9B5AB : 0xFF4A4C4F); tmp.set(a, y - 5, b, y + 5); k.drawRoundRect(tmp, 5, 5, fill);
+        fill.setColor(on ? 0xFF6A6D71 : 0xFF4A4C4F); tmp.set(a, y - 5, b, y + 5); k.drawRoundRect(tmp, 5, 5, fill);
         fill.setColor(ink); k.drawRect(Math.min(p, z), y - 5, Math.max(p, z), y + 5, fill); k.drawCircle(p, y, 13, fill);
         String s = r.min < 0 && v > 0 ? "+" + v * r.unit : "" + v * r.unit; write(k, s, right - width(s, 31), y + 11, 31, ink, 0);
       } else {

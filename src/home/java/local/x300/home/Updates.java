@@ -166,17 +166,18 @@ public class Updates extends Activity {
     @Override protected void onDraw(Canvas k) {
       k.drawColor(0xFF060607); k.scale(getWidth() / 1920f, getHeight() / 1080f); write(k, "Обновления", 96, 112, 52, Home.LIGHT, 0); if (!msg.isEmpty()) write(k, msg, 480, 110, 32, Home.LIGHT, 1340);
       for (int i = 0; i < list.length; i++) {
-        App a = list[i]; place(i); boolean f = i == sel; int ink = f ? Home.INK : Home.LIGHT, soft = f ? 0xFF55524C : Home.GREY; fill.setColor(f ? Home.LIGHT : Home.DARK); k.drawRoundRect(box, 18, 18, fill);
-        if (a.part >= 0) { fill.setColor(f ? 0xFFD3CDBD : 0xFF2C2F32); k.save(); k.clipRect(box.left, box.top, box.left + box.width() * a.part / 100, box.bottom); k.drawRoundRect(box, 18, 18, fill); k.restore(); }
-        float y = box.centerY() - 50; if (a.icon != null) { if (f && (a.pkg.equals(SETUP) || a.pkg.equals(SCREEN) || a.pkg.equals(SOUND))) { fill.setColor(0xFF26282B); k.drawRoundRect(124, y + 10, 204, y + 90, 16, 16, fill); } a.icon.setBounds(124, (int) y + 10, 204, (int) y + 90); a.icon.draw(k); } else { fill.setColor(f ? 0xFFD9D5CB : 0xFF26282B); k.drawRoundRect(124, y + 10, 204, y + 90, 16, 16, fill); String c = a.name.substring(0, 1); write(k, c, 164 - width(c, 40) / 2, y + 64, 40, ink, 0); }
-        write(k, a.name, 240, y + 45, 36, ink, 0); write(k, a.about, 240, y + 83, 27, soft, 760);
+        App a = list[i]; place(i); boolean f = i == sel; int ink = Home.LIGHT, soft = f ? Home.SOFT : Home.GREY; fill.setColor(f ? 0xFF34373A : Home.DARK); k.drawRoundRect(box, 18, 18, fill);
+        if (a.part >= 0) { fill.setColor(f ? 0xFF50545A : 0xFF2C2F32); k.save(); k.clipRect(box.left, box.top, box.left + box.width() * a.part / 100, box.bottom); k.drawRoundRect(box, 18, 18, fill); k.restore(); }
+        if (f) Home.edge(k, fill, box, 18);
+        boolean tight = box.height() < 90; float y = box.centerY() - 50, name = tight ? y + 44 : y + 45, about = tight ? y + 75 : y + 83; int in = tight ? 17 : 10; if (a.icon != null) { a.icon.setBounds(114 + in, (int) y + in, 214 - in, (int) y + 100 - in); a.icon.draw(k); } else { fill.setColor(0xFF26282B); k.drawRoundRect(114 + in, y + in, 214 - in, y + 100 - in, 16, 16, fill); String c = a.name.substring(0, 1); write(k, c, 164 - width(c, 40) / 2, y + 64, 40, ink, 0); }
+        write(k, a.name, 240, name, tight ? 32 : 36, ink, 0); write(k, a.about, 240, about, tight ? 24 : 27, soft, 760);
         String top, low; boolean call = false;
         if (a.part >= 0) { top = a.state.isEmpty() ? T.t("Скачиваю ") + a.part + "%" : a.state; low = "Назад: отменить"; }
         else if (!a.state.isEmpty()) { top = a.state; low = a.have == null ? "не установлено" : T.t("Стоит ") + a.have; }
         else if (a.newer()) { call = true; top = T.t(a.have == null ? "Установить " : "Обновить до ") + a.news; low = (a.have == null ? T.t("не установлено") : T.t("Стоит ") + a.have) + ",  " + (a.size + 524288 >> 20) + T.t(" МБ"); }
         else if (setup(a)) { call = true; top = "Открыть"; low = "нажмите в нём «Установить»"; }
         else { top = a.have == null ? "не установлено" : T.t("Стоит ") + a.have; low = a.url != null ? "Последняя версия" : checking ? "Проверяю…" : "Не проверено"; }
-        write(k, top, 1788 - width(top, 32), y + 44, 32, call || a.part >= 0 ? ink : soft, 0); write(k, low, 1788 - width(low, 27), y + 83, 27, soft, 0);
+        float big = tight ? 29 : 32, little = tight ? 24 : 27; write(k, top, 1788 - width(top, big), name, big, call || a.part >= 0 ? ink : soft, 0); write(k, low, 1788 - width(low, little), about, little, soft, 0);
       }
       App a = list[sel]; write(k, loading != null ? "Назад: отменить" : a.newer() && !a.bad ? "OK: скачать и установить.  Назад: настройки" : setup(a) ? "OK: открыть.  Назад: настройки" : "OK: проверить ещё раз.  Назад: настройки", 96, 1040, 26, Home.GREY, 0);
     }

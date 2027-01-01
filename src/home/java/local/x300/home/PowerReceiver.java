@@ -10,7 +10,9 @@ public class PowerReceiver extends BroadcastReceiver {
 
   @Override public void onReceive(final Context c, Intent i) {
     battery = i.getIntExtra("batterymode", -1);
-    final String now = Hw.prop("sys.power.type");
+    String type = Hw.prop(Hw.SOURCE);
+    if (Hw.MASK.equals(type)) { if (!PowerMenu.masked) Hw.mask(false); type = "dc"; }   // a mask left by a closed process
+    final String now = type;
     if (now.isEmpty() || now.equals(last)) return;
     final SharedPreferences p = c.getSharedPreferences("power", 0);
     final String before = last != null ? last : p.getString("type", "");

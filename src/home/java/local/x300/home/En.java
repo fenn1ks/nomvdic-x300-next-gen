@@ -42,6 +42,7 @@ final class En {
     " к", " k",
     "Гц", "Hz",
     " Гц", " Hz",
+    "Ползунки и оттенок действуют только на видео", "Sliders and white tone affect video only",
     "Сейчас играет", "Playing now",
     "OK: включить", "OK: turn on",
     "Вверх и вниз: выбрать.  OK: включить", "Up and down: choose.  OK: turn on",

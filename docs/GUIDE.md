@@ -29,7 +29,7 @@ Press the **Settings** button on the remote while watching. Up and down go throu
 | Section | What is there |
 |---|---|
 | Sound | Nine presets and four simple sliders |
-| Picture | Mode, brightness, contrast, aspect ratio, HDR, 3D |
+| Picture | Mode, brightness, contrast, aspect ratio, HDR, 3D. Sliders and white tone affect video only, as on many TVs. When you change the mode, the light goes out for a second: this is how the projector changes its white |
 | Memory | Running applications: OK switches, left closes, or close all in background |
 | More | Sleep timer, focus, monitor |
 

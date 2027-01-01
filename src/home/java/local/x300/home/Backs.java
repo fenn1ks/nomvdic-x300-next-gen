@@ -41,8 +41,8 @@ public class Backs extends Activity {
     float width(String s, float size) { text.setTextSize(size); return text.measureText(T.t(s)); }
     @Override protected void onDraw(Canvas k) {
       k.drawColor(0xFF060607); k.scale(getWidth() / 1920f, getHeight() / 1080f); write(k, "Фон", 96, 112, 52, Home.LIGHT);
-      int now = Backdrop.id(Backs.this), l = Backdrop.light(Backs.this); place(-1); fill.setColor(row ? Home.LIGHT : Home.DARK); k.drawRoundRect(box, 14, 14, fill);
-      write(k, "Яркость фона", box.left + 32, 105, 32, row ? Home.INK : Home.LIGHT); String s = row ? "‹  " + T.t(Backdrop.LIGHTS[l]) + "  ›" : Backdrop.LIGHTS[l]; write(k, s, box.right - 32 - width(s, 32), 105, 32, row ? Home.INK : Home.GREY);
+      int now = Backdrop.id(Backs.this), l = Backdrop.light(Backs.this); place(-1); if (row) Home.frame(k, fill, box, 14); else { fill.setColor(Home.DARK); k.drawRoundRect(box, 14, 14, fill); }
+      write(k, "Яркость фона", box.left + 32, 105, 32, Home.LIGHT); String s = row ? "‹  " + T.t(Backdrop.LIGHTS[l]) + "  ›" : Backdrop.LIGHTS[l]; write(k, s, box.right - 32 - width(s, 32), 105, 32, row ? Home.LIGHT : Home.GREY);
       for (int i = 0; i < N; i++) {
         place(i); fill.setColor(Home.DARK); k.drawRect(box, fill); if (small[i] != null) k.drawBitmap(small[i], box.left, box.top, pic); boolean on = i == sel && !row;
         if (i == 0 || (i == Backdrop.OWN && small[i] == null)) { String n = i == 0 ? "—" : "+"; write(k, n, box.centerX() - width(n, 70) / 2, box.centerY() + 12, 70, Home.GREY); }

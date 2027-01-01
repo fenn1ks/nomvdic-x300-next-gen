@@ -31,7 +31,24 @@ final class Hw {
     try { return (String) Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, k); } catch (Throwable t) { return ""; }
   }
   static void prop(String k, String v) { try { Class.forName("android.os.SystemProperties").getMethod("set", String.class, String.class).invoke(null, k, v); } catch (Throwable t) { android.util.Log.e("X300Home", "prop " + k, t); } }
-  static boolean wired() { return "dc".equals(prop("sys.power.type")); }
+  static boolean wired() { String v = prop(SOURCE); return "dc".equals(v) || MASK.equals(v); }
+  static final String SOURCE = "sys.power.type", MASK = "x300";
+  /** The stock panel sets full light on mains whatever the user has chosen: a flash at every press of the "settings" button. While it opens it reads another source and sets Eco. */
+  static void mask(boolean on) { if (on ? "dc".equals(prop(SOURCE)) : MASK.equals(prop(SOURCE))) prop(SOURCE, on ? MASK : "dc"); }
+
+  // A change of the picture mode puts the light out for a second (white of the DLP controller), so only the last of several quick steps is applied
+  private static volatile int modeWant = -1, modeTurn;
+  static int mode() throws Exception { int w = modeWant; return w >= 0 ? w : call(picture(), "getPictureMode"); }
+  static void mode(int v, final Runnable after) {
+    modeWant = v; final int n = ++modeTurn;
+    new Thread(() -> { SystemClock.sleep(900); if (n != modeTurn) return; modeNow(); if (after != null) after.run(); }).start();
+  }
+  /** Applies a waiting mode at once: the sliders belong to the mode. */
+  static synchronized void modeNow() {
+    int v = modeWant; if (v < 0) return; modeTurn++;
+    try { if (call(picture(), "getPictureMode") != v) call(picture(), "setPictureMode", v); } catch (Throwable t) { android.util.Log.e("X300Home", "picture mode", t); }
+    if (modeWant == v) modeWant = -1;
+  }
 
   static int led() throws Exception { return num(env("EnvLEDMode"), LED_FULL); }
   static final String[] LAMP = {"Полный", "Эко", "Экономия батареи"}; private static android.widget.Toast label;

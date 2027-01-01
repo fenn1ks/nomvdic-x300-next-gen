@@ -15,7 +15,7 @@ import android.view.*;
 public class PowerMenu extends BroadcastReceiver {
   static final String FINISH = "com.proj.Finish", SHOWN = "mstar.PowerDialogisShowed", OURS = "x300";
   private static final Handler ui = new Handler(Looper.getMainLooper());
-  private static Panel open; private static int left; private static long handled;
+  private static Panel open; private static int left; private static long handled; static volatile boolean masked;
 
   @Override public void onReceive(Context context, Intent i) {
     if (i.hasExtra(OURS)) return;
@@ -35,11 +35,13 @@ public class PowerMenu extends BroadcastReceiver {
     final boolean shut = QuickMenu.isOpen(); if (!shut) QuickMenu.show(c, QuickMenu.SOUND);
     new Thread(() -> {   // The stock panel also sets the lamp to full or Eco by itself: keep the user's choice
       int led = -1; try { led = Hw.led(); } catch (Throwable t) { Log.e("X300Home", "lamp", t); }
+      if (led > Hw.LED_FULL) { masked = true; Hw.mask(true); }
       boolean seen = false;
       for (int n = 0; n < 100; n++) {
         boolean on = "true".equals(Hw.prop(QuickMenu.SHOWN)); if (on) { seen = true; if (n % 5 == 0) c.sendBroadcast(new Intent(FINISH).putExtra(OURS, true)); } else if (seen) break;
         SystemClock.sleep(20);
       }
+      Hw.mask(false); masked = false;
       if (shut) ui.postDelayed(QuickMenu::shut, 60);
       try { int now = Hw.led(); Log.i("X300Home", "settings button, stock panel " + (seen ? "closed" : "did not come") + ", lamp " + led + " -> " + now); if (led >= 0 && now != led) Hw.led(c, led); } catch (Throwable t) { Log.e("X300Home", "lamp", t); }
     }).start();
@@ -101,9 +103,9 @@ public class PowerMenu extends BroadcastReceiver {
       if (busy != null) { String s = T.t(busy); text.setTextSize(46); text.setColor(Home.LIGHT); k.drawText(s, 960 - text.measureText(s) / 2, 556, text); return; }
       box.set(560, 244, 1360, 836); fill.setColor(0xF2151617); k.drawRoundRect(box, 24, 24, fill);
       for (int i = 0; i < 4; i++) {
-        float y = 268 + i * 138; boolean f = i == sel; if (f) { box.set(584, y, 1336, y + 130); fill.setColor(Home.LIGHT); k.drawRoundRect(box, 16, 16, fill); }
-        text.setTextSize(38); text.setColor(f ? Home.INK : Home.LIGHT); k.drawText(T.t(NAME[i]), 624, y + 58, text);
-        text.setTextSize(26); text.setColor(f ? Home.INK : Home.GREY); k.drawText(T.t(NOTE[i]), 624, y + 100, text);
+        float y = 268 + i * 138; boolean f = i == sel; if (f) { box.set(584, y, 1336, y + 130); Home.frame(k, fill, box, 16); }
+        text.setTextSize(38); text.setColor(Home.LIGHT); k.drawText(T.t(NAME[i]), 624, y + 58, text);
+        text.setTextSize(26); text.setColor(f ? Home.SOFT : Home.GREY); k.drawText(T.t(NOTE[i]), 624, y + 100, text);
       }
     }
   }

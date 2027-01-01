@@ -283,7 +283,7 @@ public class Files extends Activity {
   private class Screen extends View {
     final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG); final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), pic = new Paint(Paint.FILTER_BITMAP_FLAG);
     final Typeface medium = Typeface.create("sans-serif-medium", 0), normal = Typeface.create("sans-serif", 0);
-    final RectF box = new RectF(); final Bitmap folder, usb; final PorterDuffColorFilter dark = new PorterDuffColorFilter(Home.INK, PorterDuff.Mode.SRC_IN);
+    final RectF box = new RectF(); final Bitmap folder, usb;
     List<Entry> list = new ArrayList<>(); int sel, top; boolean ready, down, held, msgIsWork; String msg, job;
     String title; List<Action> menu; int pick;
     Bitmap picture; File shown; boolean opening;
@@ -334,17 +334,17 @@ public class Files extends Activity {
       if (list.size() > 0 && dir != null) { String n = (sel + 1) + T.t(" из ") + list.size(); text.setTypeface(normal); text.setTextSize(30); write(k, n, 1824 - text.measureText(n), 108, 30, Home.GREY, normal, 0); }
       if (!ready) write(k, waiting, 96, 240, 34, Home.GREY, normal, 0); else if (list.isEmpty()) write(k, "Папка пуста", 96, 240, 34, Home.GREY, normal, 0);
       for (int i = top; i < Math.min(list.size(), top + ROWS); i++) {
-        Entry e = list.get(i); boolean on = i == sel; float y = 150 + (i - top) * 104; box.set(96, y, 1824, y + 94); int ink = on ? Home.INK : Home.LIGHT;
-        fill.setColor(on ? Home.LIGHT : Home.DARK); k.drawRoundRect(box, 14, 14, fill);
-        text.setTypeface(normal); text.setTextSize(28); String s = e.info; float w = text.measureText(s); write(k, s, 1788 - w, y + 57, 28, on ? Home.INK : Home.GREY, normal, 0);
-        float x = 132; if (e.dir) { pic.setColorFilter(on ? dark : null); k.drawBitmap(e.root && i > 0 && !Pc.is(e.file) ? usb : folder, 128, y + 25, pic); pic.setColorFilter(null); x = 200; }
+        Entry e = list.get(i); boolean on = i == sel; float y = 150 + (i - top) * 104; box.set(96, y, 1824, y + 94); int ink = Home.LIGHT;
+        if (on) Home.frame(k, fill, box, 14); else { fill.setColor(Home.DARK); k.drawRoundRect(box, 14, 14, fill); }
+        text.setTypeface(normal); text.setTextSize(28); String s = e.info; float w = text.measureText(s); write(k, s, 1788 - w, y + 57, 28, on ? Home.SOFT : Home.GREY, normal, 0);
+        float x = 132; if (e.dir) { k.drawBitmap(e.root && i > 0 && !Pc.is(e.file) ? usb : folder, 128, y + 25, pic); x = 200; }
         write(k, e.name, x, y + 59, 34, ink, medium, 1788 - w - 40 - x);
       }
       if (msg == null && job == null && !FileWork.busy()) write(k, choose ? "Выберите картинку для фона.  Назад: выше" : dir != null && dir.equals(Pc.ROOT) ? "OK: открыть.  Удерживать OK: имя и пароль.  Назад: выше" : Pc.is(dir) ? "OK: открыть.  Назад: выше" : dir == null ? "OK: открыть.  Назад: главный экран" : clip != null ? "OK: открыть.  Удерживать OK: вставить и другое.  Назад: выше" : "OK: открыть.  Удерживать OK: копировать, удалить.  Назад: выше", 96, 1035, 26, Home.GREY, normal, 0);
       if (menu != null) {
         fill.setColor(0xC0000000); k.drawRect(0, 0, 1920, 1080, fill); float h = 130 + menu.size() * 92, y = 540 - h / 2;
         box.set(480, y, 1440, y + h); fill.setColor(0xFF242629); k.drawRoundRect(box, 20, 20, fill); write(k, title, 520, y + 68, 34, Home.SOFT, medium, 880);
-        for (int i = 0; i < menu.size(); i++) { float a = y + 104 + i * 92; box.set(500, a, 1420, a + 82); if (i == pick) { fill.setColor(Home.LIGHT); k.drawRoundRect(box, 14, 14, fill); } write(k, menu.get(i).name, 532, a + 52, 34, i == pick ? Home.INK : Home.LIGHT, medium, 860); }
+        for (int i = 0; i < menu.size(); i++) { float a = y + 104 + i * 92; box.set(500, a, 1420, a + 82); if (i == pick) Home.frame(k, fill, box, 14); write(k, menu.get(i).name, 532, a + 52, 34, Home.LIGHT, medium, 860); }
       }
       badge(k);
     }
