@@ -79,6 +79,12 @@ try {
   $answer = Invoke-Dial 'on'
   if ($answer -match '^OK') { Write-Host '  ready after a restart: tap the cast button in YouTube on the phone' } else { Write-Host "  $answer" -ForegroundColor Yellow }
 
+  if ((Invoke-Shell 'pm path top.rootu.lampa') -match '^package:') {
+    Write-Step 'Light mode of Lampa'
+    $answer = Invoke-Lampa
+    if ($answer -match '^OK') { Write-Host '  ready' } else { Write-Host "  $answer" -ForegroundColor Yellow }
+  }
+
   Write-Step 'Look of the system windows (optional)'
   Write-Host 'Volume bar, install window and the "no signal" plate in the same style. Adds three files to /system.'
   if ($Look -eq 'yes' -or ($Look -eq 'ask' -and (Confirm-Step 'Install them?'))) { $null = Install-Overlays }

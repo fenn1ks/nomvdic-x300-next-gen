@@ -17,6 +17,8 @@ final class Net {
     final String pkg, name, path, tag, file, sum;
     App(String p, String n, String u, String t, String f, String s) { pkg = p; name = n; path = u; tag = t; file = f; sum = s; }
   }
+  /** Parts of the system: SmartTube plays YouTube from a phone, DDD Player opens films from Files and Lampa, TV Bro is the browser. */
+  static final java.util.List<String> MAIN = java.util.Arrays.asList("org.smarttube.stable", "top.rootu.lampa", "top.rootu.dddplayer", "com.phlox.tvwebbrowser");
   /** Applications of other authors, from their own pages. The checksum is written here only where GitHub does not publish it. */
   static final App[] APPS = {
     new App("org.smarttube.stable", "SmartTube", "yuliskov/SmartTube/releases?per_page=12", "\\d+\\.\\d+s", "(?i).*stable.*arm64-v8a\\.apk", null),

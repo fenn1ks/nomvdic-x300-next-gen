@@ -13,13 +13,21 @@ final class Work {
   static final int WAIT = 0, RUN = 1, OK = 2, SKIP = 3, FAIL = 4;
   static final class Step { final String id, name; volatile int state; volatile String note = ""; Step(String i, String n) { id = i; name = n; } }
   static volatile List<Step> steps = new ArrayList<>(); static volatile boolean busy, done, undo, good, danger;
-  private static volatile Adb adb; private static final String TUBE = "org.smarttube.stable", JELLY = "org.jellyfin.androidtv";
+  private static volatile Adb adb; private static final String TUBE = "org.smarttube.stable", JELLY = "org.jellyfin.androidtv", LAMPA = "top.rootu.lampa";
 
-  static String t(String en, String uk, String ru) { String l = Locale.getDefault().getLanguage(); return "uk".equals(l) ? uk : "ru".equals(l) ? ru : en; }
+  static String t(String en, String uk, String ru) { return "uk".equals(lang) ? uk : "ru".equals(lang) ? ru : en; }
+  static final String[][] LANGS = {{"en", "English", "en-US"}, {"uk", "Українська", "uk-UA"}, {"ru", "Русский", "ru-RU"}};
+  static String lang = "en"; static boolean picked;   // picked: the user pressed a language, so the projector gets it too
+  /** English at first. When the new home screen is already there, the language of the projector. */
+  static void language(Context c) {
+    String s = c.getSharedPreferences("setup", 0).getString("lang", null); if (s != null) { lang = s; picked = true; } else if (!picked) lang = has(c, "local.x300.home") ? Locale.getDefault().getLanguage() : "en";
+  }
+  static void pick(Context c, String l) { lang = l; picked = true; c.getSharedPreferences("setup", 0).edit().putString("lang", l).apply(); }
   static boolean has(Context c, String pkg) { try { c.getPackageManager().getPackageInfo(pkg, 0); return true; } catch (PackageManager.NameNotFoundException x) { return false; } }
 
   static void install(Context c, boolean system, Collection<Net.App> apps, boolean look) {
     List<Step> l = new ArrayList<>(); l.add(new Step("link", t("Access to the projector", "Доступ до проєктора", "Доступ к проектору"))); l.add(new Step("home", t("New home screen", "Новий головний екран", "Новый главный экран"))); l.add(new Step("mirror", t("Screen mirroring from a phone", "Показ екрана з телефона", "Повтор экрана с телефона")));
+    if (picked && !lang.equals(Locale.getDefault().getLanguage())) for (String[] g : LANGS) if (g[0].equals(lang)) l.add(new Step("lang " + g[2], t("Language of the projector: ", "Мова проєктора: ", "Язык проектора: ") + g[1]));
     if (system) {
       l.add(new Step("certs", t("Fresh certificates", "Свіжі сертифікати", "Свежие сертификаты"))); l.add(new Step("zram", t("Compressed memory", "Стиснена пам’ять", "Сжатая память"))); l.add(new Step("eshare", t("Old EShare off", "Старий EShare вимкнено", "Старый EShare выключен")));
       l.add(new Step("webview", "WebView 96"));
@@ -27,6 +35,7 @@ final class Work {
     for (Net.App a : apps) l.add(new Step(a.pkg, a.name));
     boolean work = has(c, TUBE) || has(c, JELLY); for (Net.App a : apps) work |= a.pkg.equals(TUBE) || a.pkg.equals(JELLY); if (work) l.add(new Step("quiet", t("Applications do not start by themselves", "Програми не запускаються самі", "Программы не запускаются сами")));
     boolean tube = has(c, TUBE); for (Net.App a : apps) tube |= a.pkg.equals(TUBE); if (tube) l.add(new Step("dial", t("YouTube from a phone", "YouTube з телефона", "YouTube с телефона")));
+    boolean lampa = has(c, LAMPA); for (Net.App a : apps) lampa |= a.pkg.equals(LAMPA); if (lampa) l.add(new Step("lampa", t("Light mode of Lampa", "Полегшений режим Lampa", "Облегчённый режим Lampa")));
     if (look) l.add(new Step("look", t("Look of the system windows", "Вигляд системних вікон", "Вид системных окон"))); start(c, l, false);
   }
   static void remove(Context c) {
@@ -62,7 +71,8 @@ final class Work {
       clock(s); File f = new File(d, a.pkg + ".apk"); try { Net.app(a, f, p); s.note = t("installing", "встановлення", "устанавливаю"); answer(s, "app " + f); } finally { f.delete(); } return;
     }
     if (s.id.equals("dial")) { if (!has(c, TUBE)) { s.state = SKIP; s.note = t("no SmartTube", "немає SmartTube", "нет SmartTube"); return; } clock(s); }
-    answer(s, s.id);
+    answer(s, s.id); if (s.id.startsWith("lang ") && s.state == OK) c.getSharedPreferences("setup", 0).edit().remove("lang").apply();   // later the language is changed in the settings, another installation must not return it
+    if (s.id.equals("lampa") && s.state == SKIP) s.note = !has(c, LAMPA) ? t("no Lampa", "немає Lampa", "нет Lampa") : s.note.contains("WebView") ? t("needs the new WebView", "потрібен новий WebView", "нужен новый WebView") : s.note.startsWith("close") ? t("close Lampa and install again", "закрийте Lampa і встановіть ще раз", "закройте Lampa и установите ещё раз") : t("turn it on in Lampa", "увімкніть у самій Lampa", "включите в самой Lampa");
   }
   /** Runs one step of setup.sh and reads its last line. */
   private static String answer(Step s, String cmd) throws IOException {

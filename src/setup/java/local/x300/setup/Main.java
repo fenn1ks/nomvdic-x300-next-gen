@@ -21,7 +21,7 @@ public class Main extends Activity {
   private static String t(String en, String uk, String ru) { return Work.t(en, uk, ru); }
 
   @Override protected void onCreate(Bundle b) {
-    super.onCreate(b); if (Work.has(this, "local.x300.home")) apps.clear();   /* an update: nothing extra unless the user asks */ getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    super.onCreate(b); Work.language(this); if (Work.has(this, "local.x300.home")) apps.clear();   /* an update: nothing extra unless the user asks */ getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     box = new LinearLayout(this); box.setOrientation(LinearLayout.VERTICAL); box.setPadding(96, 48, 96, 32); box.setBackgroundColor(0xFF060607); setContentView(box);
   }
   @Override protected void onResume() { super.onResume(); tick.run(); }
@@ -40,7 +40,15 @@ public class Main extends Activity {
     } else progress();
   }
 
+  private void languages() {
+    LinearLayout row = new LinearLayout(this); add(row, 16); boolean first = true;
+    for (String[] g : Work.LANGS) {
+      TextView v = button(row, (g[0].equals(Work.lang) ? "●  " : "○  ") + g[1], () -> { Work.pick(this, g[0]); now = ""; show(); View f = box.findViewWithTag(g[0]); if (f != null) f.requestFocus(); });
+      v.setTag(g[0]); v.setTextSize(TypedValue.COMPLEX_UNIT_PX, 28); v.setPadding(24, 14, 24, 14); LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1); if (!first) p.leftMargin = 12; v.setLayoutParams(p); first = false;
+    }
+  }
   private void debug() {
+    languages();
     note(t("The installer needs debugging (ADB). Turn it on once:", "Встановлювачу потрібне налагодження (ADB). Увімкніть його один раз:", "Установщику нужна отладка (ADB). Включите её один раз:"));
     View first = button(box, t("1. About: press OK on \"Build\" 7 times", "1. Про пристрій: натисніть OK на «Збірка» 7 разів", "1. Об устройстве: нажмите OK на «Сборка» 7 раз"), () -> open(Settings.ACTION_DEVICE_INFO_SETTINGS));
     button(box, t("2. Developer options: turn on debugging", "2. Для розробників: увімкніть налагодження", "2. Для разработчиков: включите отладку"), () -> open(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
@@ -50,6 +58,7 @@ public class Main extends Activity {
   private void open(String a) { try { startActivity(new Intent(a)); } catch (Exception e) { Toast.makeText(this, t("This screen did not open", "Цей екран не відкрився", "Этот экран не открылся"), Toast.LENGTH_LONG).show(); } }
 
   private void choose() {
+    languages();
     note(t("Unofficial, at your own risk. Keep the projector on mains power. OK turns an item on or off.", "Неофіційно, на власний ризик. Тримайте проєктор увімкненим у розетку. OK вмикає або вимикає пункт.", "Неофициально, на свой риск. Держите проектор включённым в розетку. OK включает или выключает пункт."));
     TextView[] s = new TextView[2];
     s[0] = button(box, "", () -> { system = !system; s[0].setText(mark(system) + sys()); }); s[0].setText(mark(system) + sys());
@@ -57,13 +66,22 @@ public class Main extends Activity {
     LinearLayout row = null; int i = 0;
     for (Net.App a : Net.APPS) {
       if (i++ == 0) { row = new LinearLayout(this); add(row, 12); }
-      TextView[] v = new TextView[1]; v[0] = button(row, "", () -> { if (Work.has(this, a.pkg)) return; if (!apps.remove(a)) apps.add(a); v[0].setText(mark(apps.contains(a)) + a.name); });
-      boolean has = Work.has(this, a.pkg); v[0].setText(has ? a.name + t("\nalready there", "\nвже є", "\nуже есть") : mark(apps.contains(a)) + a.name); v[0].setPadding(14, 18, 14, 18); v[0].setGravity(android.view.Gravity.CENTER); v[0].setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 27); v[0].setMinLines(2); v[0].setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1)); if (i != 1) ((LinearLayout.LayoutParams) v[0].getLayoutParams()).leftMargin = 12;
+      TextView[] v = new TextView[1]; v[0] = button(row, "", () -> { if (Work.has(this, a.pkg)) return; if (!apps.remove(a)) apps.add(a); v[0].setText(mark(apps.contains(a)) + a.name + tip(a)); });
+      boolean has = Work.has(this, a.pkg); v[0].setText(has ? a.name + t("\nalready there", "\nвже є", "\nуже есть") : mark(apps.contains(a)) + a.name + tip(a)); if (Net.MAIN.contains(a.pkg)) outline(v[0]); v[0].setPadding(14, 18, 14, 18); v[0].setGravity(android.view.Gravity.CENTER); v[0].setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 27); v[0].setMinLines(2); v[0].setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1)); if (i != 1) ((LinearLayout.LayoutParams) v[0].getLayoutParams()).leftMargin = 12;
     }
+    add(text(t("Green frame: part of the system, recommended. SmartTube plays YouTube, also from a phone. DDD Player opens films from Files. Lampa is a film catalogue, TV Bro is the browser. Without SmartTube, YouTube from a phone does not work; without DDD Player, Files need another player.",
+      "Зелена рамка: частина системи, рекомендуємо. SmartTube показує YouTube, зокрема з телефона. DDD Player відкриває фільми з «Файлів». Lampa: каталог фільмів, TV Bro: браузер. Без SmartTube не працює YouTube з телефона, без DDD Player «Файлам» потрібен інший програвач.",
+      "Зелёная рамка: часть системы, рекомендуем. SmartTube показывает YouTube, в том числе с телефона. DDD Player открывает фильмы из «Файлов». Lampa: каталог фильмов, TV Bro: браузер. Без SmartTube не работает YouTube с телефона, без DDD Player «Файлам» нужен другой плеер."), 24, GREEN), 12);
+    add(text(t("Chrome can be installed separately, we may not include it. The last version for this projector (Android 6): ", "Chrome можна встановити окремо, додати його сюди ми не маємо права. Остання версія для цього проєктора (Android 6): ", "Chrome можно поставить отдельно, включить его сюда мы не имеем права. Последняя версия для этого проектора (Android 6): ") + "106.0.5249.126.", 24, GREY), 8);
     View go = button(box, t("INSTALL", "ВСТАНОВИТИ", "УСТАНОВИТЬ"), () -> { List<Net.App> l = new ArrayList<>(); for (Net.App a : Net.APPS) if (apps.contains(a) && !Work.has(this, a.pkg)) l.add(a); Work.install(this, system, l, look); show(); });
     TextView[] u = new TextView[1];
     u[0] = button(box, t("Remove everything and return the stock screen", "Видалити все й повернути заводський екран", "Удалить всё и вернуть заводской экран"), () -> { if (sure) { Work.remove(this); show(); } else { sure = true; u[0].setText(t("Press OK again to remove", "Натисніть OK ще раз, щоб видалити", "Нажмите OK ещё раз, чтобы удалить")); } });
     note(t("Applications are downloaded from the official pages of their authors. Stock files are kept, so everything can be returned.", "Застосунки завантажуються з офіційних сторінок авторів. Заводські файли зберігаються, тож усе можна повернути.", "Приложения скачиваются с официальных страниц авторов. Заводские файлы сохраняются, всё можно вернуть.")); go.requestFocus();
+  }
+  private static String tip(Net.App a) { return Net.MAIN.contains(a.pkg) ? t("\nrecommended", "\nрадимо", "\nрекомендуем") : ""; }
+  private static void outline(View v) {
+    StateListDrawable d = new StateListDrawable(); int[][] s = {{android.R.attr.state_focused}, {}};
+    for (int i = 0; i < 2; i++) { GradientDrawable g = (GradientDrawable) plate(i == 0 ? LIGHT : 0xFF132019); g.setStroke(3, GREEN); d.addState(s[i], g); } v.setBackground(d);
   }
   private static String mark(boolean on) { return on ? "☑  " : "☐  "; }
   private static String sys() { return t("Fresh certificates, WebView and memory (recommended, up to 90 MB)", "Свіжі сертифікати, WebView і пам’ять (рекомендовано, до 90 МБ)", "Свежие сертификаты, WebView и память (рекомендуется, до 90 МБ)"); }
@@ -72,8 +90,9 @@ public class Main extends Activity {
   private TextView[] lines;
   private void steps() {
     List<Work.Step> l = Work.steps; lines = new TextView[l.size()]; boolean many = l.size() > 10; for (int i = 0; i < lines.length; i++) add(lines[i] = text("", many ? 24 : 30, LIGHT), many ? 5 : 12); if (!Work.done) return;
-    View first = null; if (!Work.danger && l.get(1).state == Work.OK) first = button(box, t("Restart the projector", "Перезавантажити проєктор", "Перезагрузить проектор"), Work::restart);
-    View back = button(box, t("Back", "Назад", "Назад"), this::onBackPressed); (first == null ? back : first).requestFocus();
+    LinearLayout row = new LinearLayout(this); add(row, 12);   // side by side: a full installation has up to 19 lines above
+    TextView first = null; if (!Work.danger && l.get(1).state == Work.OK) { first = button(row, t("Restart the projector", "Перезавантажити проєктор", "Перезагрузить проектор"), Work::restart); first.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 2)); }
+    TextView back = button(row, t("Back", "Назад", "Назад"), this::onBackPressed); LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, -2, 1); if (first != null) p.leftMargin = 12; back.setLayoutParams(p); (first == null ? back : first).requestFocus();
   }
   private void progress() {
     List<Work.Step> l = Work.steps; if (lines == null || lines.length != l.size()) return;

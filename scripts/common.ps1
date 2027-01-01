@@ -33,6 +33,14 @@ function Invoke-Dial([string]$Step) {
   return $last
 }
 
+# The same for scripts\device\lampa.sh: "Lite version" of Lampa, which is easier for the projector.
+function Invoke-Lampa {
+  Send-Script 'lampa.sh' '/data/local/tmp/x300_lampa.sh'; $null = Invoke-Adb -s $script:Device push (Join-Path $PSScriptRoot 'device\lampa_light.tar') /data/local/tmp/x300_lampa.tar
+  $last = ((Invoke-Shell 'sh /data/local/tmp/x300_lampa.sh /data/local/tmp/x300_lampa.tar') -split "`n")[-1]
+  $null = Invoke-Shell 'rm /data/local/tmp/x300_lampa.sh /data/local/tmp/x300_lampa.tar'
+  return $last
+}
+
 function Write-Step([string]$Text) { Write-Host ''; Write-Host "== $Text" -ForegroundColor Cyan }
 function Confirm-Step([string]$Question) { return (Read-Host "$Question [y/N]") -match '^\s*(y|yes)\s*$' }
 

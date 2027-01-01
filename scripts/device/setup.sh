@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Runs on the projector as root, started by X300Setup. Usage: sh setup.sh check|home|mirror|certs|zram|eshare|webview|look|app FILE|quiet|dial|undo|clock|bye
+# Runs on the projector as root, started by X300Setup. Usage: sh setup.sh check|home|mirror|certs|zram|eshare|webview|look|app FILE|quiet|dial|lampa|lang NAME|undo|clock|bye
 # Does the same as scripts\install.ps1 and scripts\uninstall.ps1. The last line of the output is the answer: OK, SKIP or FAIL.
 F=${0%/*}
 B=/data/local/x300_next_gen
@@ -47,9 +47,14 @@ zram() {
   cp $F/zram.sh $T/x300_zram.sh && sh $F/system.sh zram; rm $T/x300_zram.sh 2>/dev/null
   true
 }
+lang() {   # the language of Android, in use after the restart
+  case "$1" in en-US|uk-UA|ru-RU) setprop persist.sys.locale $1;; *) fail unknown language;; esac
+  [ "$(getprop persist.sys.locale)" = "$1" ] && echo OK works after a restart || echo SKIP
+}
 quiet() { cp $F/quiet.sh $T/x300_quiet.sh && sh $F/system.sh quiet; }
 eshare() { sh $F/system.sh eshare; }
 dial() { sh $F/dial.sh on; }
+lampa() { sh $F/lampa.sh $F/lampa_light.tar; }
 webview() {   # no argument: is it needed? "files": X300Setup has downloaded and unpacked it
   if [ "$1" != files ]; then
     for n in $ANIM; do [ "$(settings get global $n)" = null ] && settings put global $n 0.5; done
@@ -81,7 +86,7 @@ undo() {   # the stock home screen first of all, so that the projector is never 
   for p in $STOCK; do part enable $p || fail $p; done
   k=com.android.inputmethod.latin/.LatinIME; o=$(busybox cat $B/keyboard.txt 2>/dev/null)
   [ -n "$o" ] && ime list -a -s | busybox tr -d '\r' | grep -qxF "$o" && k=$o
-  ime enable $k >/dev/null; ime set $k >/dev/null; rm $B/keyboard.txt 2>/dev/null
+  ime enable $k >/dev/null; ime set $k >/dev/null; rm $B/keyboard.txt $B/lampa_lite 2>/dev/null
   sh $F/mirror.sh off >/dev/null 2>&1; sh $F/dial.sh off >/dev/null 2>&1
   for p in $H local.x300.sound local.x300.screen; do [ -n "$(pm path $p)" ] && pm uninstall $p >/dev/null; [ -z "$(pm path $p)" ] || fail $p; done
   n=0; for o in $LOOK; do [ -e $O/$o ] && n=1; done; [ $n = 0 ] || unlook || fail remount
@@ -93,4 +98,4 @@ clock() { settings put global auto_time 0; settings put global auto_time 1; echo
 bye() { grep -v ' X300Setup$' $K > $T/x300_keys; busybox cat $T/x300_keys > $K; rm $T/x300_keys; echo OK; }   # the key of X300Setup is not needed any more
 
 s=$1; shift
-case "$s" in check|home|mirror|certs|zram|eshare|webview|look|app|quiet|dial|undo|clock|bye) $s "$@";; *) echo FAIL unknown step;; esac
+case "$s" in check|home|mirror|certs|zram|eshare|webview|look|app|quiet|dial|lampa|lang|undo|clock|bye) $s "$@";; *) echo FAIL unknown step;; esac

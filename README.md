@@ -152,7 +152,7 @@ How to change the background, update applications and use the developer section:
 ## Install from a USB drive, without a computer
 
 1. Copy `apk/X300Setup.apk` to a USB drive and plug it into the projector.
-2. Open the drive in the file manager of the projector and install the file. If Android asks, allow installing from unknown sources. Start **X300 Setup**.
+2. Open the drive in the file manager of the projector and install the file. If Android asks, allow installing from unknown sources. Start **X300 Setup** and choose the language at the top: English, Ukrainian or Russian. The projector switches to it after the restart.
 3. If debugging (ADB) is off, the application says so. Button 1 opens "About": press OK on the build number 7 times and go back. Button 2 opens the developer options: turn on debugging and go back.
 4. Choose what you want and press **INSTALL**. What each item does is described below.
 5. Keep the projector on mains power until the end, up to 15 minutes. Then press **Restart the projector**.
@@ -177,7 +177,7 @@ It adds three applications, gives them the permissions they need and switches of
 Three more steps are optional:
 
 - **Fresh certificates, WebView and memory** (recommended). Adds 81 root certificates, replaces the old WebView 48 with [Bromite](https://github.com/bromite/bromite) 96, turns on compressed memory (zram, 320 MB), makes animations shorter and moves away the old EShare receiver, which Android would start even when it is switched off. Sites and applications such as Lampa need this. It changes files in `/system`: the stock ones are kept on the projector, and only known versions are replaced.
-- **Applications**: SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin, Kodi. All or only the ones you choose. They are downloaded from the official pages of their authors and checked by SHA-256.
+- **Applications**: SmartTube, Lampa, DDD Player, TV Bro, Moonlight, Jellyfin, Kodi. All or only the ones you choose. The first four are marked as recommended, they are part of the system: SmartTube plays YouTube from your phone, DDD Player opens films from Files, Lampa is a film catalogue, TV Bro is the browser. They are downloaded from the official pages of their authors and checked by SHA-256.
 - **Look of the system windows**: the volume bar, the install window and the "no signal" plate in the same style. Adds three files to `/system/vendor/overlay`, only if your firmware has exactly the versions they were made for.
 
 ### YouTube from your phone
@@ -192,14 +192,15 @@ Chrome belongs to Google and may not be shared here, so TV Bro is the browser in
 
 ### Lampa
 
-Lampa is installed clean, as its authors publish it. It shows a catalogue of films, there are no extra modules or sources in it.
+Lampa is installed clean, as its authors publish it. It shows a catalogue of films, there are no extra modules or sources in it. We change one thing: “Lite version” is on from the start, so Lampa is easier for the projector. If Lampa is already on your projector, the installer turns this on once and leaves your history and other settings alone. You can turn it off in Lampa: Settings → Interface. Your choice stays.
 
 ## Update from an older version
 
 1. Open Settings → System → **App updates** and update **X300 Next Gen**, the first line.
 2. Coming from 3.36 or older? Open App updates again: there is a new line, **X300 Setup**. Install it, open it and press **INSTALL**. Debugging (ADB) has to be on for that, and a computer has to be disconnected. It adds screen mirroring and keeps your settings.
 3. Coming from 3.49 or older and want YouTube from your phone? Download the new `X300Setup.apk` from [Releases](https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest), open it and press **INSTALL** in the same way.
-4. Restart the projector.
+4. Coming from 3.52 or older and use Lampa? The same `X300Setup.apk` turns on its lighter mode. App updates alone cannot do that.
+5. Restart the projector.
 
 ## Uninstall
 

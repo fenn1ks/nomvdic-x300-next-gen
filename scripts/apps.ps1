@@ -1,10 +1,10 @@
 # Applications of other authors. They are not kept here: each one is downloaded from the official page of its author and checked.
 # Tag and File are patterns of the wanted release. Sha256 is set only where GitHub does not publish the checksum itself.
 $AppList = @(
-  @{ Name = 'SmartTube';  About = 'video';                        Pkg = 'org.smarttube.stable';      Path = 'yuliskov/SmartTube/releases?per_page=12';           Tag = '^\d+\.\d+s$'; File = 'stable.*arm64-v8a\.apk$' },
-  @{ Name = 'Lampa';      About = 'film catalogue, no sources';   Pkg = 'top.rootu.lampa';           Path = 'lampa-app/LAMPA/releases/latest';                   Tag = '.'; File = '^app-lite-release\.apk$' },
-  @{ Name = 'DDD Player'; About = 'player for films and files';   Pkg = 'top.rootu.dddplayer';       Path = 'usmanec/dddplayer/releases/latest';                 Tag = '.'; File = '^app-release\.apk$' },
-  @{ Name = 'TV Bro';     About = 'browser for a remote';         Pkg = 'com.phlox.tvwebbrowser';    Path = 'truefedex/tv-bro/releases/tags/v1.8.6';             Tag = '.'; File = '^tvbro1\.8\.6\.apk$'; Sha256 = 'b9a4fcf32990882d72e146429983c33778f0db2bfd1339d235cbc73fe1c397a9' },
+  @{ Name = 'SmartTube';  About = 'YouTube, also from a phone: part of the system, recommended';                     Pkg = 'org.smarttube.stable';      Path = 'yuliskov/SmartTube/releases?per_page=12';           Tag = '^\d+\.\d+s$'; File = 'stable.*arm64-v8a\.apk$' },
+  @{ Name = 'Lampa';      About = 'film catalogue, no sources: recommended';   Pkg = 'top.rootu.lampa';           Path = 'lampa-app/LAMPA/releases/latest';                   Tag = '.'; File = '^app-lite-release\.apk$' },
+  @{ Name = 'DDD Player'; About = 'opens films from Files: part of the system, recommended';   Pkg = 'top.rootu.dddplayer';       Path = 'usmanec/dddplayer/releases/latest';                 Tag = '.'; File = '^app-release\.apk$' },
+  @{ Name = 'TV Bro';     About = 'browser for a remote: recommended';         Pkg = 'com.phlox.tvwebbrowser';    Path = 'truefedex/tv-bro/releases/tags/v1.8.6';             Tag = '.'; File = '^tvbro1\.8\.6\.apk$'; Sha256 = 'b9a4fcf32990882d72e146429983c33778f0db2bfd1339d235cbc73fe1c397a9' },
   @{ Name = 'Moonlight';  About = 'games from a computer';        Pkg = 'com.limelight';             Path = 'moonlight-stream/moonlight-android/releases/latest'; Tag = '.'; File = '^app-nonRoot-release\.apk$' },
   @{ Name = 'Jellyfin';   About = 'media library of a computer';  Pkg = 'org.jellyfin.androidtv';    Path = 'jellyfin/jellyfin-androidtv/releases/latest';       Tag = '.'; File = '^jellyfin-androidtv-.*-release\.apk$' },
   # Kodi is not on GitHub: one tested version from its own site, with the checksum published there
@@ -37,6 +37,8 @@ function Get-AppFile($App) {
 function Install-Apps([string]$Mode) {
   if ($Mode -eq 'ask') {
     foreach ($a in $AppList) { Write-Host ("  {0,-11} {1}" -f $a.Name, $a.About) }
+    Write-Host '  Without SmartTube, YouTube from a phone does not work. Without DDD Player, Files need another player.'
+    Write-Host '  Chrome can be added separately through the my_apps folder. The last version for Android 6: 106.0.5249.126.'
     $key = Read-Host 'Install them? [a] all, [c] choose, [n] none'
     $Mode = if ($key -match '^\s*a') { 'all' } elseif ($key -match '^\s*c') { 'choose' } else { 'no' }
   }
