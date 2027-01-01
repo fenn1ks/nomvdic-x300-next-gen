@@ -13,7 +13,7 @@ final class Work {
   static final int WAIT = 0, RUN = 1, OK = 2, SKIP = 3, FAIL = 4;
   static final class Step { final String id, name; volatile int state; volatile String note = ""; Step(String i, String n) { id = i; name = n; } }
   static volatile List<Step> steps = new ArrayList<>(); static volatile boolean busy, done, undo, good, danger;
-  private static volatile Adb adb;
+  private static volatile Adb adb; private static final String TUBE = "org.smarttube.stable", JELLY = "org.jellyfin.androidtv";
 
   static String t(String en, String uk, String ru) { String l = Locale.getDefault().getLanguage(); return "uk".equals(l) ? uk : "ru".equals(l) ? ru : en; }
   static boolean has(Context c, String pkg) { try { c.getPackageManager().getPackageInfo(pkg, 0); return true; } catch (PackageManager.NameNotFoundException x) { return false; } }
@@ -25,6 +25,8 @@ final class Work {
       l.add(new Step("webview", "WebView 96"));
     }
     for (Net.App a : apps) l.add(new Step(a.pkg, a.name));
+    boolean work = has(c, TUBE) || has(c, JELLY); for (Net.App a : apps) work |= a.pkg.equals(TUBE) || a.pkg.equals(JELLY); if (work) l.add(new Step("quiet", t("Applications do not start by themselves", "Програми не запускаються самі", "Программы не запускаются сами")));
+    boolean tube = has(c, TUBE); for (Net.App a : apps) tube |= a.pkg.equals(TUBE); if (tube) l.add(new Step("dial", t("YouTube from a phone", "YouTube з телефона", "YouTube с телефона")));
     if (look) l.add(new Step("look", t("Look of the system windows", "Вигляд системних вікон", "Вид системных окон"))); start(c, l, false);
   }
   static void remove(Context c) {
@@ -59,6 +61,7 @@ final class Work {
       if (has(c, a.pkg)) { s.state = OK; s.note = t("already there", "вже є", "уже есть"); return; }
       clock(s); File f = new File(d, a.pkg + ".apk"); try { Net.app(a, f, p); s.note = t("installing", "встановлення", "устанавливаю"); answer(s, "app " + f); } finally { f.delete(); } return;
     }
+    if (s.id.equals("dial")) { if (!has(c, TUBE)) { s.state = SKIP; s.note = t("no SmartTube", "немає SmartTube", "нет SmartTube"); return; } clock(s); }
     answer(s, s.id);
   }
   /** Runs one step of setup.sh and reads its last line. */

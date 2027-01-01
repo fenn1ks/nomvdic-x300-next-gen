@@ -259,6 +259,9 @@ public class Home extends Activity {
       l.add(list("Высотный режим, выше 1500 м", new String[]{"Нет", "Да"}, () -> Hw.db(this, Hw.SYSTEM, "u8HighAltitudeMode"), v -> { Hw.db(this, Hw.SYSTEM, "u8HighAltitudeMode", v); Hw.cmd(Hw.CMD_ALTITUDE, v); }));
       l.add(list("Включаться при подаче питания", new String[]{"Нет", "Да"}, () -> Hw.powerOn() == 0 ? 0 : 1, v -> Hw.powerOn(v == 1 ? 2 : 0)));
       l.add(list("После включения открывать", new String[]{"Главный экран", "HDMI", "USB-C"}, () -> prefs.getInt("boot", 0), v -> prefs.edit().putInt("boot", v).apply()));
+      final String[] vol = new String[Hw.VOLUMES + 1]; vol[0] = "Как была"; for (int i = 1; i < vol.length; i++) vol[i] = String.valueOf(i * 5);
+      l.add(list("Громкость при включении", vol, () -> prefs.getInt("volume", 0) / 5, v -> prefs.edit().putInt("volume", v * 5).apply()));
+      l.add(list("Звук заставки", new String[]{"Выключен", "Включён"}, Hw::bootSound, Hw::bootSound));
       l.add(press("Подключить пульт по Bluetooth", "", () -> open(new Intent(this, Remote.class), "Экран не открылся")));
     } else if (tab == 3) {
       // Needs once: pm grant local.x300.home android.permission.WRITE_SECURE_SETTINGS. The network port 5555 is already permanent.

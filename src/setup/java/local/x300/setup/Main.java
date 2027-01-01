@@ -71,7 +71,7 @@ public class Main extends Activity {
 
   private TextView[] lines;
   private void steps() {
-    List<Work.Step> l = Work.steps; lines = new TextView[l.size()]; for (int i = 0; i < lines.length; i++) add(lines[i] = text("", 30, LIGHT), 12); if (!Work.done) return;
+    List<Work.Step> l = Work.steps; lines = new TextView[l.size()]; boolean many = l.size() > 10; for (int i = 0; i < lines.length; i++) add(lines[i] = text("", many ? 24 : 30, LIGHT), many ? 5 : 12); if (!Work.done) return;
     View first = null; if (!Work.danger && l.get(1).state == Work.OK) first = button(box, t("Restart the projector", "Перезавантажити проєктор", "Перезагрузить проектор"), Work::restart);
     View back = button(box, t("Back", "Назад", "Назад"), this::onBackPressed); (first == null ? back : first).requestFocus();
   }

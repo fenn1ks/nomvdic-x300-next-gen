@@ -73,6 +73,11 @@ try {
 
   Write-Step 'Applications of other authors (optional)'
   Install-Apps $Apps
+  Disable-AppStart
+
+  Write-Step 'YouTube from a phone'
+  $answer = Invoke-Dial 'on'
+  if ($answer -match '^OK') { Write-Host '  ready after a restart: tap the cast button in YouTube on the phone' } else { Write-Host "  $answer" -ForegroundColor Yellow }
 
   Write-Step 'Look of the system windows (optional)'
   Write-Host 'Volume bar, install window and the "no signal" plate in the same style. Adds three files to /system.'

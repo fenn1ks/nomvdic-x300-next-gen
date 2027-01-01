@@ -64,6 +64,15 @@ final class Hw {
     SharedPreferences p = c.getSharedPreferences("power", 0); int v = p.getInt("on", 0); if (v == 0) return;
     try { powerOn(v); if (powerOn() == v) p.edit().clear().commit(); android.util.Log.i("X300Home", "power-on mode returned: " + powerOn()); } catch (Throwable t) { android.util.Log.e("X300Home", "power restore", t); }
   }
+  static final int VOLUMES = 12;   // steps of 5, up to 60 of 100
+  /** The volume chosen for the start, 0 = as it was. */
+  static void bootVolume(Context c) {
+    int v = c.getSharedPreferences("home", 0).getInt("volume", 0); if (v <= 0) return; android.media.AudioManager a = (android.media.AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
+    int s = android.media.AudioManager.STREAM_MUSIC; a.setStreamVolume(s, Math.min(v, a.getStreamMaxVolume(s)), 0); android.util.Log.i("X300Home", "start volume " + v + ", now " + a.getStreamVolume(s));
+  }
+  /** The sound of the film at the start, the same call as in the stock menu. */
+  static int bootSound() throws Exception { return call(get("com.mstar.android.tv.TvFactoryManager"), "getPowerOnMusicMode") == 0 ? 0 : 1; }
+  static void bootSound(int v) throws Exception { call(get("com.mstar.android.tv.TvFactoryManager"), "setPowerOnMusicMode", v); }
   static void restart() throws Exception { proj("resetLedState", "0"); env("FRestar", "true"); prop("sys.powerctl", "reboot"); }   // ends like Android's own restart; both marks as in the stock menu
   /** Light off, sound stays; the system switches the light on by itself on any button. */
   static void lightOff() throws Exception { Object t = tv(); call(t, "SendCmdToTVOS", 34, 8, 0, 0); call(t, "SendCmdToTVOS", 12, 1, 0, 0); call(t, "SendCmdToTVOS", 5, 0, 0, 0); prop("mstar.bIsLedTurnOff", "true"); }

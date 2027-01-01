@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# Runs on the projector as root. Usage: system.sh certs|zram|eshare|webview|undo
+# Runs on the projector as root. Usage: system.sh certs|zram|quiet|eshare|webview|undo
 # Every stock file is copied to $B and compared before it is touched. The last line of the output is the answer.
 B=/data/local/x300_next_gen
 T=/data/local/tmp
@@ -9,6 +9,7 @@ W=/system/app/webview
 E=/system/app/EShareServer/EShareServer.apk
 ES_STOCK=d7c0a44a6fff7719e15a2e7651c0769a
 IR_STOCK=6f46c7d00e1195f8dfa153b2b5850ab8
+IR_SIZE=507
 WV_STOCK=79647fe5559a7229fe604ca0814d047f
 WV_NEW=b7e7b3fce795ed43338ea4ced9ae1a1b
 
@@ -16,7 +17,7 @@ sum() { busybox md5sum "$1" 2>/dev/null | busybox cut -c1-32; }
 rw() { mount -o remount,rw /system || { echo FAIL remount; exit 1; }; }
 ro() { sync; mount -o remount,ro /system 2>/dev/null; true; }   # stays writable until a restart if the replaced WebView is still in use
 keep() {   # keep STOCK_FILE NAME: a checked copy, made once
-  mkdir -p $B
+  mkdir -p $B; chmod 700 $B
   [ -s $B/$2 ] || cp $1 $B/$2
   cmp $1 $B/$2 >/dev/null || { echo FAIL backup $2; exit 1; }
 }
@@ -36,16 +37,20 @@ certs() {
   [ $bad = 0 ] && echo OK $n added || echo FAIL some certificates were not copied
 }
 
-zram() {
-  grep -q zram0 $IR && { echo OK already there; return; }
-  [ "$(sum $IR)" = $IR_STOCK ] || { echo SKIP another version of install-recovery.sh; return; }
-  keep $IR install-recovery.sh; rw
-  busybox cat $T/x300_zram.sh >> $IR
-  ro; rm $T/x300_zram.sh
-  s=$(busybox stat -c %s $B/install-recovery.sh); busybox dd if=$IR of=$T/x300_check bs=$s count=1 2>/dev/null; a=$(sum $T/x300_check); rm $T/x300_check   # the stock part must stay as it was
-  if grep -q 'swapon /dev/block/zram0' $IR && [ "$a" = $IR_STOCK ]; then echo OK works after a restart
-  else rw; busybox cat $B/install-recovery.sh > $IR; ro; echo FAIL returned the stock file; fi
+starts() {   # starts FILE WORDS: adds FILE to the script that Android runs at every power-on. The stock part of it always stays as it was
+  grep -qF "$2" $IR && { rm $1; echo OK already there; return; }
+  C=$T/x300_check; busybox dd if=$IR of=$C bs=$IR_SIZE count=1 2>/dev/null
+  [ "$(sum $C)" = $IR_STOCK ] || { rm $C $1; echo SKIP another version of install-recovery.sh; return; }
+  mkdir -p $B; chmod 700 $B; [ "$(sum $B/install-recovery.sh)" = $IR_STOCK ] || busybox cat $C > $B/install-recovery.sh
+  [ "$(sum $B/install-recovery.sh)" = $IR_STOCK ] || { echo FAIL backup install-recovery.sh; exit 1; }
+  busybox cat $IR > $C; busybox cat $IR $1 > $C.new; rw
+  busybox cat $C.new > $IR; ro
+  if cmp $C.new $IR >/dev/null && grep -qF "$2" $IR; then echo OK works after a restart
+  else rw; busybox cat $C > $IR; ro; echo FAIL returned the file as it was; fi
+  rm $C $C.new $1
 }
+zram() { starts $T/x300_zram.sh 'swapon /dev/block/zram0'; }
+quiet() { starts $T/x300_quiet.sh 'start of $p is off'; }
 
 eshare() {   # Android starts this old receiver even when it is switched off, so its file is moved away
   [ -e $E ] || { echo OK already there; return; }
@@ -117,4 +122,4 @@ undo() {   # only what this installer has changed
   ro; echo $r stock system files
 }
 
-case "$1" in certs|zram|eshare|webview|undo) $1;; *) echo FAIL unknown step;; esac
+case "$1" in certs|zram|quiet|eshare|webview|undo) $1;; *) echo FAIL unknown step;; esac

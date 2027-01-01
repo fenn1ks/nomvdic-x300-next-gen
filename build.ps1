@@ -28,7 +28,7 @@ function Build-Apk([string]$Source, [string]$Apk) {
     if ($Source -eq 'setup') {   # everything that the installer puts on the projector; aapt2 on Windows would write "\" in these names
       $x = "$o\assets\x300"; New-Item -ItemType Directory $x | Out-Null
       Copy-Item "$out\X300Home.apk", "$out\X300Sound.apk", "$out\X300Screen.apk", "$out\overlays\*.apk" $x; Copy-Item "$r\cacerts" "$x\certs" -Recurse
-      foreach ($f in 'system.sh', 'zram.sh', 'mirror.sh', 'setup.sh') { [IO.File]::WriteAllText("$x\$f", [IO.File]::ReadAllText("$r\scripts\device\$f").Replace("`r", ''), (New-Object Text.UTF8Encoding $false)) }
+      foreach ($f in 'system.sh', 'zram.sh', 'quiet.sh', 'mirror.sh', 'dial.sh', 'setup.sh') { [IO.File]::WriteAllText("$x\$f", [IO.File]::ReadAllText("$r\scripts\device\$f").Replace("`r", ''), (New-Object Text.UTF8Encoding $false)) }
       Push-Location $o; $in = Get-ChildItem assets -Recurse -File | ForEach-Object { $_.FullName.Substring($o.Length + 1).Replace('\', '/') }
       & "$Tools\aapt.exe" add "$o\u.apk" $in | Out-Null; Pop-Location; Test-Step 'aapt add assets'
     }

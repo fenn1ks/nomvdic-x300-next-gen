@@ -15,6 +15,7 @@ import java.util.*;
  */
 final class Dial {
   static final String TAG = "X300Home", APP = "org.smarttube.stable", ST = "urn:dial-multiscreen-org:service:dial:1", PATH = "/apps/YouTube";
+  private static final String MARK = "lc.x300.cast";   // survives our own process: after a lack of memory we must still know that a phone has started the film
   private static final int PORT = 8765, STEP = 15000, LEAVE = 120000;
   private static boolean on; private static volatile boolean ready, running; private static String[] id; private static Context c;
 
@@ -64,11 +65,11 @@ final class Dial {
   }
   private static void http() throws Exception {
     try (ServerSocket s = new ServerSocket()) {
-      s.setReuseAddress(true); s.bind(new InetSocketAddress(PORT)); ready = true; Log.i(TAG, "dial: ready"); long busy = -1;   // when SmartTube, started by a phone, was last on the screen; -1 = not started by a phone
+      s.setReuseAddress(true); s.bind(new InetSocketAddress(PORT)); ready = true; Log.i(TAG, "dial: ready"); long busy = "1".equals(Hw.prop(MARK)) && Running.state(APP) > 0 ? SystemClock.elapsedRealtime() + 30000 : -1; boolean kept = busy >= 0; running = kept;   // when SmartTube, started by a phone, was last on the screen; -1 = not started by a phone
       for (;;) {
         s.setSoTimeout(busy < 0 ? 0 : STEP);
         try (Socket k = s.accept()) { k.setSoTimeout(5000); if (answer(k)) busy = SystemClock.elapsedRealtime() + 30000; } catch (SocketTimeoutException e) { /* time to look at SmartTube */ } catch (IOException e) { if (s.isClosed()) throw e; }
-        if (busy < 0) { running = false; continue; } long now = SystemClock.elapsedRealtime(); int st = Running.state(APP);
+        if (kept != busy >= 0) Hw.prop(MARK, (kept = busy >= 0) ? "1" : "0"); if (busy < 0) { running = false; continue; } long now = SystemClock.elapsedRealtime(); int st = Running.state(APP);
         if (st == 2) busy = Math.max(busy, now); else if (st == 0 && now > busy) busy = -1; else if (st == 1 && now - busy > LEAVE) { Running.close(c, APP); busy = -1; } running = busy >= 0 && now - busy < STEP;   // left with Home: let the phone go, or it brings SmartTube back to the screen
       }
     } finally { ready = false; }
@@ -89,6 +90,8 @@ final class Dial {
     } else send(k, m.equals("DELETE") ? "200 OK" : "404 Not Found", "", "");
     return false;
   }
+  /** SmartTube switches its own start with the projector on again, so after the start it is closed, if nobody has opened it. Nothing has been played yet. */
+  static void quiet(Context x) { if (on && opened == 0 && !running && Running.state(APP) == 1) Running.close(x, APP); }
   private static volatile long opened;   // when the screen of SmartTube was opened, 0 = unknown
   /** Our screens call it when they start an application. */
   static void opened(String pkg) { if (on && APP.equals(pkg)) new Thread(Dial::mark).start(); }

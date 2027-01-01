@@ -26,7 +26,7 @@ public class ClockGuard extends BroadcastReceiver {
     try { Settings.Secure.putString(r, Settings.Secure.DEFAULT_INPUT_METHOD, ours); Log.i("X300Home", "keyboard was " + now + ", ours again"); } catch (SecurityException e) { Log.e("X300Home", "keyboard", e); }
   }
   @Override public void onReceive(Context c, Intent i) {
-    if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) { Hw.prop("dalvik.vm.dex2oat-swap", "true"); keyboard(c); final Context a = c.getApplicationContext(); new Thread(() -> Hw.powerRestore(a)).start(); }   // after our power off
+    if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) { Hw.prop("dalvik.vm.dex2oat-swap", "true"); keyboard(c); Hw.bootVolume(c); final Context a = c.getApplicationContext(); new Thread(() -> { Hw.powerRestore(a); android.os.SystemClock.sleep(30000); Dial.quiet(a); }).start(); }   // after our power off
     if (!mark()) watch(c);
   }
   private static boolean watching;

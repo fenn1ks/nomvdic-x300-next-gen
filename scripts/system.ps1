@@ -52,6 +52,12 @@ function Update-System {
   }
   $null = Invoke-Shell 'rm /data/local/tmp/x300_system.sh'
 }
+function Disable-AppStart {   # SmartTube and Jellyfin switch their own start back on, so the projector switches it off at every power-on
+  if ((Invoke-Shell 'pm path org.smarttube.stable; pm path org.jellyfin.androidtv') -notmatch 'package:') { return }
+  Send-Script 'system.sh' '/data/local/tmp/x300_system.sh'; Send-Script 'quiet.sh' '/data/local/tmp/x300_quiet.sh'
+  $null = Invoke-SystemStep 'quiet'
+  $null = Invoke-Shell 'rm /data/local/tmp/x300_system.sh'
+}
 function Restore-System {
   Send-Script 'system.sh' '/data/local/tmp/x300_system.sh'
   $last = Invoke-SystemStep 'undo'

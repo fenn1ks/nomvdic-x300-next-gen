@@ -472,6 +472,10 @@ final class En {
     "Окленд", "Auckland",
     "После включения открывать", "Open after power on",
     "Главный экран", "Home screen",
+    "Громкость при включении", "Volume at power on",
+    "Как была", "As it was",
+    "Звук заставки", "Start-up sound",
+    "Первое видео готовится, подождите", "Preparing the first video, please wait",
     "Открываю HDMI.  Любая кнопка: остаться здесь", "Opening HDMI.  Any key: stay here",
     "Открываю USB-C.  Любая кнопка: остаться здесь", "Opening USB-C.  Any key: stay here",
   };

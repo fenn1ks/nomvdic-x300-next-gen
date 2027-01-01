@@ -99,6 +99,7 @@ We tested the factory interface and ours on the same projector, five times each.
 - A five-band equalizer with sliders in each of our presets
 - Tuned with microphone measurements and by ear
 - Use the projector as a Bluetooth speaker for your phone, with the screen off
+- Choose the volume the projector starts with, and turn the start-up sound on or off
 
 **Files and apps**
 
@@ -181,7 +182,9 @@ Three more steps are optional:
 
 ### YouTube from your phone
 
-The factory way no longer works, but SmartTube can receive videos from the YouTube app. Turn it on once: SmartTube → Settings → Remote control → **Show in YouTube cast list (DIAL)**. Then tap the cast button in YouTube on the phone and choose SmartTube. The installer has already given SmartTube the permission for this. While SmartTube waits for the phone it stays in memory, so leave the option off if you don’t need it. After a restart open SmartTube once.
+The factory way no longer works, so we made our own. The installer sets everything up, there is nothing to look for in the settings: after the restart tap the cast button in YouTube on the phone and choose **NOMVDIC X300**. The phone must be in the same Wi-Fi network. SmartTube opens by itself and plays the video. The very first video after the installation takes about 40 seconds to start, later ones start in about 10. SmartTube does not wait in memory: two minutes after you leave it, it closes. If you install SmartTube later or clear its data, run X300 Setup once more.
+
+SmartTube and Jellyfin like to start together with the projector and take up memory. They even turn this back on by themselves, so the installer adds a few lines to the start script of the projector: it switches their start off every time. Uninstalling returns the stock script.
 
 ### Chrome and other applications
 
@@ -195,7 +198,8 @@ Lampa is installed clean, as its authors publish it. It shows a catalogue of fil
 
 1. Open Settings → System → **App updates** and update **X300 Next Gen**, the first line.
 2. Coming from 3.36 or older? Open App updates again: there is a new line, **X300 Setup**. Install it, open it and press **INSTALL**. Debugging (ADB) has to be on for that, and a computer has to be disconnected. It adds screen mirroring and keeps your settings.
-3. Restart the projector.
+3. Coming from 3.49 or older and want YouTube from your phone? Download the new `X300Setup.apk` from [Releases](https://github.com/fenn1ks/nomvdic-x300-next-gen/releases/latest), open it and press **INSTALL** in the same way.
+4. Restart the projector.
 
 ## Uninstall
 

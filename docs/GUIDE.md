@@ -80,6 +80,10 @@ Settings → **Power, remote**: lamp light (full, eco, battery saver), auto powe
 
 **Open after power on.** Choose HDMI or USB-C if you always watch through a TV stick. The input opens by itself 5 seconds after start; press any key during that time to stay on the home screen.
 
+**Volume at power on.** By default the projector starts as loud as it was. Choose a number from 5 to 60 and it will always start with that volume.
+
+**Start-up sound.** Turns the sound of the start-up video on or off.
+
 **Remote over Bluetooth.** Choose the line, then hold Settings and Back on the remote together for about 3 seconds and keep it near the projector. After that you do not need to aim it. Infrared keeps working too.
 
 The power button opens a menu: power off, turn the screen off (sound keeps playing), restart, Bluetooth speaker.

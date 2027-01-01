@@ -61,6 +61,16 @@ final class Running {
     return -1;
   }
   static void close(Context c, String pkg) { Log.i("X300Home", "close " + pkg); am(c).killBackgroundProcesses(pkg); }
+  /** Before a film from a phone: the firmware takes about 180 MB for the video at once, and if other applications hold them, Android closes everything, the film too. Quick, without measuring. Players are not touched. */
+  static void makeRoom(Context c, String keep) {
+    PackageManager pm = c.getPackageManager(); String[] dirs = new File("/proc").list(); Set<String> out = new HashSet<>(); int was = freeMb(c);
+    if (dirs != null) for (String d : dirs) if (Character.isDigit(d.charAt(0))) try {
+      String p = line("/proc/" + d + "/cmdline").trim(); int z = p.indexOf('\0'); if (z >= 0) p = p.substring(0, z); if (p.contains(":")) p = p.substring(0, p.indexOf(':'));
+      if (!p.contains(".") || p.contains("/") || p.equals(keep) || p.equals("top.rootu.dddplayer") || p.equals("org.xbmc.kodi") || needed(c, p) || !text("/proc/" + d + "/cgroup").contains("bg_non_interactive")) continue;
+      if ((pm.getApplicationInfo(p, 0).flags & ApplicationInfo.FLAG_SYSTEM) == 0 || p.equals("com.google.android.youtube.tv")) out.add(p);
+    } catch (PackageManager.NameNotFoundException | IOException x) { /* not an application, or it has just ended */ }
+    for (String p : out) close(c, p); Log.i("X300Home", "room for the film: " + was + " -> " + freeMb(c) + " MB");
+  }
   /** Everything in the background. Lampa stays while its film is on the screen: the player reports the watched place to it. */
   static int closeAll(Context c, List<App> l) {
     boolean film = false; int n = 0; for (App a : l) film |= a.busy && !"top.rootu.lampa".equals(a.pkg);

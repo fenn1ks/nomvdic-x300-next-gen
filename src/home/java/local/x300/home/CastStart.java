@@ -17,7 +17,7 @@ import org.json.*;
  */
 public class CastStart extends IntentService {
   private static final String API = "https://www.youtube.com/api/lounge/", TAG = Dial.TAG;
-  private String[] id; private String session = "", token; private boolean shown; private int sent; private volatile long end, at; private volatile String playing; private volatile JSONObject now; private volatile int from;
+  private String[] id; private String session = "", token; private boolean shown; private int sent; private volatile long end, at, heard; private volatile String playing; private volatile JSONObject now; private volatile int from;
   private static final int PLAYS = 3500, TAKEN = 13000;   // after the opening of a video: it plays; SmartTube has taken over (it counts its 10 seconds anew from the opening)
   public CastStart() { super("cast"); }
 
@@ -25,24 +25,33 @@ public class CastStart extends IntentService {
     String code = i == null ? null : i.getStringExtra("code"); id = Dial.ids(this); if (code == null || id == null) return; long t0 = SystemClock.elapsedRealtime();
     try {
       if (i.getBooleanExtra("listening", false)) { register(code); if (Running.state(Dial.APP) != 2) open(null); return; }
-      open(null);   // never close SmartTube here: a video window closed by force is suspected of freezing the projector
+      Running.makeRoom(this, Dial.APP); open(null);   // never close SmartTube here: a video window closed by force is suspected of freezing the projector
       Matcher m = Pattern.compile("\"loungeToken\"\\s*:\\s*\"([^\"]+)\"").matcher(post(API + "pairing/get_lounge_token_batch", "screen_ids", id[0])); if (!m.find()) throw new IOException("no token"); token = m.group(1);
       String bind = API + "bc/bind?device=LOUNGE_SCREEN&theme=cl&capabilities=dsp%2Cmic%2Cdpa&enforce_screen_id_secret_validation=true&mdxVersion=2&VER=8&v=2&t=1&app=lb-v4&zx=" + Long.toString(t0, 36) + "&name=" + e(id[4]) + "&id=" + e(id[2]) + "&loungeIdToken=" + e(m.group(1)) + "&screenIdSecret=" + e(id[1]);
       String hello = post(bind + "&RID=1337&AID=42", "count", "0"); session = "&SID=" + e(find(hello, "\\[\"c\",\"([^\"]+)")) + "&gsessionid=" + e(find(hello, "\\[\"S\",\"([^\"]+)")); int aid = 0; for (Matcher n = Pattern.compile("\\[(\\d+),\\[").matcher(hello); n.find(); ) aid = Math.max(aid, Integer.parseInt(n.group(1)));
       register(code); listen(bind, aid, t0);
+      for (long till = SystemClock.elapsedRealtime() + 60000; shown && !sounds() && SystemClock.elapsedRealtime() < till && Running.state(Dial.APP) == 2; ) SystemClock.sleep(500);   // nothing to control yet
       for (int k = 0; k < 3 && shown && Running.state(Dial.APP) == 2; k++) if (tell()) break;
     } catch (Exception e) { Log.w(TAG, "dial: " + e); }
   }
+  private boolean told;
+  /** The sound is the only sign, visible from outside, that the film really plays. The very first film of a new SmartTube needs about half a minute of preparation. */
+  private boolean sounds() {
+    boolean s = ((android.media.AudioManager) getSystemService(AUDIO_SERVICE)).isMusicActive(); long now = SystemClock.elapsedRealtime(); if (s && heard == 0 && now - opened > 2500) heard = now;
+    if (!s && heard == 0 && !told && opened > 0 && now - opened > 11000) { told = true; new android.os.Handler(getMainLooper()).post(() -> android.widget.Toast.makeText(this, T.t("Первое видео готовится, подождите"), android.widget.Toast.LENGTH_LONG).show()); }
+    return s;
+  }
+  private volatile long opened;
   /** Reads what the phone sends until SmartTube has taken over. */
   private void listen(String bind, int aid, long t0) throws Exception {
     HttpURLConnection h = (HttpURLConnection) new URL(bind + "&RID=rpc&CI=0&AID=" + aid + session).openConnection(); h.setConnectTimeout(8000); h.setReadTimeout(1000); String last = null; end = t0 + 30000; StringBuilder b = new StringBuilder();
-    Thread stop = new Thread(() -> { while (SystemClock.elapsedRealtime() < end) { SystemClock.sleep(300); if (at > 0 && SystemClock.elapsedRealtime() - at > PLAYS) plays(bind); } h.disconnect(); }); stop.setDaemon(true); stop.start();   // a quiet connection holds the reading for half a minute
+    Thread stop = new Thread(() -> { while (SystemClock.elapsedRealtime() < end) { SystemClock.sleep(300); boolean s = sounds(); if (at > 0 && SystemClock.elapsedRealtime() - at > PLAYS && s) plays(bind); } h.disconnect(); }); stop.setDaemon(true); stop.start();   // a quiet connection holds the reading for half a minute
     try (InputStream in = open(h, end)) {
       while (SystemClock.elapsedRealtime() < end) {
         int x; try { x = in.read(); } catch (SocketTimeoutException e) { continue; } if (x < 0) break; if (x != '\n') { b.append((char) x); continue; }
         String s = new String(b.toString().getBytes("ISO-8859-1"), "UTF-8"); b.setLength(0); { Matcher w = Pattern.compile("^[^\"]{0,12}\"(\\w+)\"").matcher(s); if (w.find()) Log.i(TAG, "dial: got " + w.group(1)); } int p = s.indexOf("[\"setPlaylist\",{"); if (p < 0) continue;
         JSONObject o = (JSONObject) new JSONTokener(s.substring(p + 15)).nextValue(); String v = o.optString("videoId"); if (!v.matches("[A-Za-z0-9_-]{6,20}") || v.equals(last)) continue; last = v; int sec = (int) o.optDouble("currentTime", 0);
-        open("https://www.youtube.com/watch?v=" + v + (sec > 0 ? "&t=" + sec + "s" : "")); Log.i(TAG, "dial: video after " + (SystemClock.elapsedRealtime() - t0) + " ms"); shown = true; now = o; from = sec; playing = v; at = SystemClock.elapsedRealtime(); end = at + TAKEN;
+        Running.makeRoom(this, Dial.APP); open("https://www.youtube.com/watch?v=" + v + (sec > 0 ? "&t=" + sec + "s" : "")); Log.i(TAG, "dial: video after " + (SystemClock.elapsedRealtime() - t0) + " ms"); shown = true; now = o; from = sec; playing = v; heard = 0; at = opened = SystemClock.elapsedRealtime(); end = at + TAKEN;
         say(bind, v, o, "" + sec, 3, 0);
       }
     } catch (IOException e) { if (SystemClock.elapsedRealtime() < end) throw e; } finally { h.disconnect(); } Log.i(TAG, "dial: handed over after " + (SystemClock.elapsedRealtime() - t0) + " ms");
@@ -52,8 +61,8 @@ public class CastStart extends IntentService {
   }
   /** By now the video is on the screen: the phone must not wait for the takeover. Not in the reading thread, a quiet connection holds it. */
   private void plays(String bind) {
-    long t = at; at = 0; String v = playing; int d = length(v); if (d == 0 || at > 0 || SystemClock.elapsedRealtime() > end - 1500) return;   // unknown, another video is already opening, or SmartTube is about to speak itself
-    String s = "" + (from + Math.max(0, SystemClock.elapsedRealtime() - t - 4500) / 1000f); say(bind, v, now, s, 1, d); state(bind, s, d);
+    at = 0; String v = playing; int d = length(v); if (d == 0 || at > 0 || SystemClock.elapsedRealtime() > end - 1500) return;   // unknown, another video is already opening, or SmartTube is about to speak itself
+    String s = "" + (from + Math.max(0, SystemClock.elapsedRealtime() - heard) / 1000f); say(bind, v, now, s, 1, d); state(bind, s, d);
   }
   /** The phone removes its waiting circle only after this message. */
   private void state(String bind, String sec, int d) {

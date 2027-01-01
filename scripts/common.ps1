@@ -25,6 +25,14 @@ function Invoke-Mirror([string]$Step) {
   return $last
 }
 
+# The same for scripts\device\dial.sh: YouTube from a phone.
+function Invoke-Dial([string]$Step) {
+  Send-Script 'dial.sh' '/data/local/tmp/x300_dial.sh'
+  $last = ((Invoke-Shell "sh /data/local/tmp/x300_dial.sh $Step") -split "`n")[-1]
+  $null = Invoke-Shell 'rm /data/local/tmp/x300_dial.sh'
+  return $last
+}
+
 function Write-Step([string]$Text) { Write-Host ''; Write-Host "== $Text" -ForegroundColor Cyan }
 function Confirm-Step([string]$Question) { return (Read-Host "$Question [y/N]") -match '^\s*(y|yes)\s*$' }
 
