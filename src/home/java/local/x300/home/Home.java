@@ -358,11 +358,12 @@ public class Home extends Activity {
       add(1, "Картинка", R.drawable.pic, () -> settings(0));
       add(1, "Wi-Fi", R.drawable.wifi, () -> open(new Intent(Home.this, Net.class), "Wi-Fi не открылся"));
       add(1, "Bluetooth", R.drawable.bt, () -> open(new Intent(Home.this, Net.class).putExtra("bt", true), "Bluetooth не открылся"));
-      add(1, "Настройки", R.drawable.gear, () -> settings(1));
+      add(1, "Настройки", R.drawable.gear, () -> settings(-1));
       rebuild();
     }
     void audio() { page = AUDIO; audio = Math.max(0, playing); band = -1; level = new int[12]; loadEq(); readSound(); invalidate(); }
-    void settings(int t) { page = SET; tab = t; item = 0; inside = true; set = rows(t); refresh(set); focus(); }
+    /** -1: the list of sections, none is entered yet. */
+    void settings(int t) { page = SET; tab = Math.max(0, t); item = 0; inside = t >= 0; set = rows(tab); refresh(set); focus(); }
     // Equalizer of the preset in focus. The view keeps the levels, the worker thread saves the latest ones.
     void loadEq() {
       final int p = audio;

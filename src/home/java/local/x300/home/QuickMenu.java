@@ -173,7 +173,7 @@ final class QuickMenu extends View {
     else if (t == CAST) start(new Intent(MIRROR));
     else if (t == WIFI) start(new Intent(c, Net.class));
     else if (t == BT) start(new Intent(c, Net.class).putExtra("bt", true));
-    else if (t == SETTINGS) start(new Intent(c, Home.class).putExtra("set", 1));
+    else if (t == SETTINGS) start(new Intent(c, Home.class).putExtra("set", -1));
   }
 
   // ---- remote control
