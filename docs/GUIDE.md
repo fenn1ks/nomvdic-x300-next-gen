@@ -28,7 +28,7 @@ Press the **Settings** button on the remote while watching. Up and down go throu
 
 | Section | What is there |
 |---|---|
-| Sound | Eight presets and five bands |
+| Sound | Nine presets and four simple sliders |
 | Picture | Mode, brightness, contrast, aspect ratio, HDR, 3D |
 | Memory | Running applications: OK switches, left closes, or close all in background |
 | More | Sleep timer, focus, monitor |
@@ -39,9 +39,13 @@ Below them: sources, files, Wi-Fi, Bluetooth and settings. Press the Settings bu
 
 The **Sound** icon on the home screen.
 
-- **Movie +** and **Music +**: improved factory modes. **Clear**, **Punch**, **Rich**: three presets tuned by measurements and by ear.
+- For music: **Rich, bass +** (on from the start), **Rich** with lighter bass, and the bright **Music +**.
+- For films: **Films** with clear speech, **Films, rich** with more bass for battles, and the bright **Movie +**.
+- **User**: your own sound.
 - **Movie, factory** and **Music, factory**: the sound as it was.
-- OK turns a preset on. Down opens the bands: 100 Hz, 500 Hz, 1500 Hz, 5 kHz, 10 kHz, up to 5 dB each way. Hold OK to restore the defaults.
+- Up and down choose a preset, OK turns it on. Right opens twelve bands from 80 Hz to 12.5 kHz: left and right choose a band, up and down move it. Hold OK to restore the defaults, Back returns to the presets.
+- The bands can be lowered further than raised: that protects the small speakers. Minus values are normal, they are counted from the level of the amplifier.
+- The side panel has four sliders instead of twelve, each moves three neighbouring bands.
 
 ## Updating applications
 

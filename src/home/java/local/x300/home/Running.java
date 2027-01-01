@@ -38,8 +38,10 @@ final class Running {
       int[] p = new int[r.pids.size()]; for (int i = 0; i < p.length; i++) p[i] = r.pids.get(i);
       int kb = 0; for (Debug.MemoryInfo m : am(c).getProcessMemoryInfo(p)) if (m != null) kb += m.getTotalPss(); r.mb = (r.mb + kb) >> 10;
     }
-    List<App> l = new ArrayList<>(found.values()); Collections.sort(l, (x, y) -> y.mb - x.mb); return l;
+    tidy(); List<App> l = new ArrayList<>(found.values()); Collections.sort(l, (x, y) -> y.mb - x.mb); return l;
   }
+  /** Names and icons of other applications leave up to 20 MB of native memory, which Android does not count and therefore does not free for a long time. Takes about 20 ms, only on a worker thread. */
+  static void tidy() { Runtime.getRuntime().gc(); System.runFinalization(); }
   private static String line(String f) throws IOException { try (BufferedReader r = new BufferedReader(new FileReader(f), 256)) { String s = r.readLine(); return s == null ? "" : s; } }
   private static String text(String f) throws IOException { StringBuilder b = new StringBuilder(); try (BufferedReader r = new BufferedReader(new FileReader(f), 256)) { for (String s; (s = r.readLine()) != null; ) b.append(s).append('\n'); } return b.toString(); }
   /** KB pushed out to the compressed memory. */

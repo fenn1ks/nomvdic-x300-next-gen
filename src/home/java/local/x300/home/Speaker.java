@@ -26,7 +26,7 @@ public class Speaker extends Activity {
   static void soundBack(Context c) {
     try {
       int m = Hw.db(c, Hw.SOUND, "SoundMode"); if (m >= 0) Hw.sound(m);
-      if (m == 1) for (int hz : Home.HZ) Hw.call(Hw.tv(), "SendCmdToTVOS", Hw.CMD_BAND, Hw.db(c, Hw.SYSTEM, "u8EQ" + hz), hz, 0);
+      if (m == 1) for (int hz : Sound.HZ5) Hw.call(Hw.tv(), "SendCmdToTVOS", Hw.CMD_BAND, Hw.db(c, Hw.SYSTEM, "u8EQ" + hz), hz, 0);
     } catch (Throwable t) { Log.e("X300Home", "speaker sound", t); }
     c.startService(new Intent().setClassName("local.x300.sound", "local.x300.sound.SoundService").putExtra("temp", new int[0]).putExtra("delay", 400));
   }

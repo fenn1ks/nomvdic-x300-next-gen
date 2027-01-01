@@ -29,10 +29,11 @@ public class Updates extends Activity {
     boolean newer() { return url != null && (have == null || compare(news, have) > 0); }
   }
   /** The receiver of the phone screen needs settings that only the installer can make: until it is there, the installer is offered instead. */
-  private static final String SETUP = "local.x300.setup", SCREEN = "local.x300.screen";
+  private static final String SETUP = "local.x300.setup", SCREEN = "local.x300.screen", SOUND = "local.x300.sound";
   // TV Bro 1.8.6 is the last one for Android 6. SmartTube publishes test versions in the same list, the usual ones end with "s".
   private static final App[] APPS = {
     new App("local.x300.home", "X300 Next Gen", "Этот экран, автор fenn1ks", "fenn1ks/nomvdic-x300-next-gen/releases/latest", ".*", "X300Home\\.apk"),
+    new App(SOUND, "X300 Sound", "Пресеты звука и эквалайзер", "fenn1ks/nomvdic-x300-next-gen/releases/latest", ".*", "X300Sound-(\\d+(?:\\.\\d+)+)\\.apk"),
     new App(SETUP, "X300 Setup", "Добавит повтор экрана с телефона", "fenn1ks/nomvdic-x300-next-gen/releases/latest", ".*", "X300Setup\\.apk"),
     new App(SCREEN, "Повтор экрана", "Экран телефона на стене", "fenn1ks/nomvdic-x300-next-gen/releases/latest", ".*", "X300Screen-(\\d+(?:\\.\\d+)+)\\.apk"),
     new App("org.smarttube.stable", "SmartTube", "YouTube без рекламы", "yuliskov/SmartTube/releases?per_page=12", "\\d+\\.\\d+s", "(?i).*stable.*arm64-v8a\\.apk"),
@@ -72,7 +73,7 @@ public class Updates extends Activity {
 
   private static File file() { return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "x300_update.apk"); }
   private void installed(App a) {
-    try { a.have = getPackageManager().getPackageInfo(a.pkg, 0).versionName; a.icon = getPackageManager().getApplicationIcon(a.pkg); if (a.part < 0 && !a.newer()) a.state = ""; } catch (PackageManager.NameNotFoundException x) { a.have = null; a.icon = null; }
+    try { a.have = getPackageManager().getPackageInfo(a.pkg, 0).versionName; a.icon = a.pkg.equals(SOUND) ? getDrawable(R.drawable.snd) : getPackageManager().getApplicationIcon(a.pkg); if (a.part < 0 && !a.newer()) a.state = ""; } catch (PackageManager.NameNotFoundException x) { a.have = null; a.icon = null; }
   }
   private void refresh() {
     List<App> l = new ArrayList<>(); for (App a : APPS) installed(a); boolean ready = false; for (App a : APPS) if (a.pkg.equals(SCREEN)) ready = a.have != null;
@@ -167,7 +168,7 @@ public class Updates extends Activity {
       for (int i = 0; i < list.length; i++) {
         App a = list[i]; place(i); boolean f = i == sel; int ink = f ? Home.INK : Home.LIGHT, soft = f ? 0xFF55524C : Home.GREY; fill.setColor(f ? Home.LIGHT : Home.DARK); k.drawRoundRect(box, 18, 18, fill);
         if (a.part >= 0) { fill.setColor(f ? 0xFFD3CDBD : 0xFF2C2F32); k.save(); k.clipRect(box.left, box.top, box.left + box.width() * a.part / 100, box.bottom); k.drawRoundRect(box, 18, 18, fill); k.restore(); }
-        float y = box.centerY() - 50; if (a.icon != null) { if (f && (a.pkg.equals(SETUP) || a.pkg.equals(SCREEN))) { fill.setColor(0xFF26282B); k.drawRoundRect(124, y + 10, 204, y + 90, 16, 16, fill); } a.icon.setBounds(124, (int) y + 10, 204, (int) y + 90); a.icon.draw(k); } else { fill.setColor(f ? 0xFFD9D5CB : 0xFF26282B); k.drawRoundRect(124, y + 10, 204, y + 90, 16, 16, fill); String c = a.name.substring(0, 1); write(k, c, 164 - width(c, 40) / 2, y + 64, 40, ink, 0); }
+        float y = box.centerY() - 50; if (a.icon != null) { if (f && (a.pkg.equals(SETUP) || a.pkg.equals(SCREEN) || a.pkg.equals(SOUND))) { fill.setColor(0xFF26282B); k.drawRoundRect(124, y + 10, 204, y + 90, 16, 16, fill); } a.icon.setBounds(124, (int) y + 10, 204, (int) y + 90); a.icon.draw(k); } else { fill.setColor(f ? 0xFFD9D5CB : 0xFF26282B); k.drawRoundRect(124, y + 10, 204, y + 90, 16, 16, fill); String c = a.name.substring(0, 1); write(k, c, 164 - width(c, 40) / 2, y + 64, 40, ink, 0); }
         write(k, a.name, 240, y + 45, 36, ink, 0); write(k, a.about, 240, y + 83, 27, soft, 760);
         String top, low; boolean call = false;
         if (a.part >= 0) { top = a.state.isEmpty() ? T.t("Скачиваю ") + a.part + "%" : a.state; low = "Назад: отменить"; }

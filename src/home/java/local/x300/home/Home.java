@@ -21,9 +21,6 @@ public class Home extends Activity {
   static final String TAG = "X300Home";
   static final int COLS = 5, HOLD_MS = 600;
   static final String[] FAV_DEFAULT = {"org.smarttube.stable", "com.google.android.youtube.tv", "top.rootu.lampa", "com.android.chrome", "top.rootu.dddplayer", "org.videolan.vlc"};   // only the installed ones are shown
-  // Sound presets: name, SoundMode of the stock menu, 1 = stock sound without our equalizer
-  static final String[] MODES = {"Фильм +", "Музыка +", "Чистый", "Драйв", "Объёмный", "Фильм, заводской", "Музыка, заводская", "Пользователь"};
-  static final int[] MODE_IDS = {0, 2, 2, 2, 2, 0, 2, 1}, MODE_FLAT = {0, 0, 0, 0, 0, 1, 1, 0};
   static final int HDMI = 23, USB_C = 24;    // inputSrc values used by the stock launcher
 
   static class Tile {
@@ -36,7 +33,7 @@ public class Home extends Activity {
   private SharedPreferences prefs;
   private final List<Tile> apps = new ArrayList<>(), favTiles = new ArrayList<>(); private boolean loading;
   private final List<String> fav = new ArrayList<>();
-  private boolean online, wired; private int soundMode = -1;
+  private boolean online, wired; private int playing = -1;
   private boolean visible; static volatile boolean shown;   // shown: for PhoneSound
 
   private final BroadcastReceiver events = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) {
@@ -74,7 +71,7 @@ public class Home extends Activity {
     registerReceiver(events, f);
     minute.run(); ClockGuard.watch(this); Dial.start(this);
     ui.removeCallbacks(freeBack); loadBack(); if (view.page == Screen.SET) refresh(view.set);
-    bg.post(this::loadFav); bg.post(measure); ui.postDelayed(closeStock, 20000); bootSource();
+    bg.post(this::loadFav); bg.post(() -> { try { Sound.first(this); } catch (Throwable t) { Log.e(TAG, "first sound", t); } }); bg.post(measure); ui.postDelayed(closeStock, 20000); bootSource();
   }
   @Override protected void onStop() {
     visible = false; stay(); ui.postDelayed(freeBack, 3000); bg.removeCallbacks(measure); ui.removeCallbacks(closeStock); unregisterReceiver(events); ui.removeCallbacks(minute); view.reset();
@@ -113,6 +110,7 @@ public class Home extends Activity {
   private boolean two() { return prefs.getInt("rows", 1) == 2; }
   private int favMax() { return two() ? 2 * COLS - 1 : COLS - 1; }
   /** Only the tiles of the main page are kept in memory. */
+  private final Runnable tidy = Running::tidy;
   private void loadFav() {
     final PackageManager pm = getPackageManager(); final List<Tile> list = new ArrayList<>();
     for (String p : new ArrayList<>(fav)) {
@@ -120,7 +118,7 @@ public class Home extends Activity {
       Tile t = null; for (Tile o : favTiles) if (p.equals(o.pkg)) t = o;
       try { ApplicationInfo a = pm.getApplicationInfo(p, 0); list.add(t != null ? t : tile(pm, a)); } catch (PackageManager.NameNotFoundException x) { /* removed */ }
     }
-    ui.post(() -> { favTiles.clear(); favTiles.addAll(list); view.rebuild(); });
+    ui.post(() -> { favTiles.clear(); favTiles.addAll(list); view.rebuild(); }); bg.removeCallbacks(tidy); bg.postDelayed(tidy, 2000);
   }
   /** All applications: loaded when the page opens and dropped when it closes. */
   private void loadAll() {
@@ -135,7 +133,7 @@ public class Home extends Activity {
       final List<Tile> list = new ArrayList<>();
       for (ApplicationInfo a : found.values()) { Tile t = tile(pm, a); t.system = (a.flags & ApplicationInfo.FLAG_SYSTEM) != 0; list.add(t); }
       Collections.sort(list, (x, y) -> x.system != y.system ? (x.system ? 1 : -1) : x.name.compareToIgnoreCase(y.name));
-      ui.post(() -> { loading = false; if (view.page == Screen.ALL) { apps.clear(); apps.addAll(list); view.rebuild(); } });
+      ui.post(() -> { loading = false; if (view.page == Screen.ALL) { apps.clear(); apps.addAll(list); view.rebuild(); } }); bg.removeCallbacks(tidy); bg.postDelayed(tidy, 2000);
     });
   }
   private static int color(String p) {
@@ -189,8 +187,8 @@ public class Home extends Activity {
 
   private void readSound() {
     bg.post(() -> {
-      int m = -1; try { m = Sound.mode(this); } catch (Throwable t) { Log.e(TAG, "sound", t); }
-      final int r = m; ui.post(() -> { soundMode = r; view.soundRead(); });
+      int m = -1; try { Sound.first(this); m = Sound.current(this, Sound.mode(this)); } catch (Throwable t) { Log.e(TAG, "sound", t); }
+      final int r = m; ui.post(() -> { playing = r; view.soundRead(); });
     });
   }
   private void setSound(final int i) {
@@ -198,7 +196,7 @@ public class Home extends Activity {
       boolean ok = true;
       try { Sound.set(this, i); } catch (Throwable x) { Log.e(TAG, "sound " + i, x); ok = false; }
       final boolean r = ok;
-      ui.post(() -> { if (!r) view.say("Режим звука не переключился"); readSound(); });
+      ui.post(() -> { if (!r) view.say(!Sound.fixed(i) && !Sound.ready(this) ? "Сначала обновите X300 Sound: Система → Обновления приложений" : "Режим звука не переключился", 5000); readSound(); });
     });
   }
 
@@ -305,12 +303,7 @@ public class Home extends Activity {
     return "нет сети";
   }
 
-  // ---- equalizer: 5 stock bands, stock limit of 5 dB. Presets 0 and 2 live in X300Sound, "User" in the stock settings.
-  static final int[] HZ = {100, 500, 1500, 5000, 10000};
   static final String[] BAND = {"Бас, 100 Гц", "Нижняя середина, 500 Гц", "Голос, 1500 Гц", "Чёткость, 5 кГц", "Верх, 10 кГц"};
-  static final int[][] DEF = {{1, -2, 3, 2, 5}, {4, -4, 1, 3, 4}, {-3, -4, 2, 1, 4}, {0, -4, 2, 1, 4}, {0, -2, 2, 1, 4}, null, null, {4, -4, 1, 3, 4}};
-  private int[] eq(int preset) throws Exception { return Sound.eq(this, preset); }
-  private void eq(int preset, int[] v) throws Exception { Sound.eq(this, preset, v); }
   /** Manual keystone switches the automatic one off, as in the stock menu. */
   private Row keystone(String name, final String get, final String set) {
     return range(name, -40, 40, () -> Hw.num(Hw.proj(get), 0), v -> { if ("true".equals(Hw.proj("getKeysStoneEnable"))) Hw.proj("setKeysStoneEnable", "false"); Hw.proj(set, String.valueOf(v)); });
@@ -339,7 +332,7 @@ public class Home extends Activity {
     final RectF box = new RectF(), tmp = new RectF();
     final PorterDuffColorFilter dark = new PorterDuffColorFilter(INK, PorterDuff.Mode.SRC_IN);
     final Bitmap wifi, old, clean, logo, plus; boolean corner, cleaning; int spot;   // corner = a small button at the top has the focus; spot 0 = clean the memory, 1 = stock menu
-    int page = MAIN, r, c, all, scroll, audio, band = -1; int[] level = new int[5];
+    int page = MAIN, r, c, all, scroll, audio, band = -1; int[] level = new int[12];
     private int minute = -1; private String clock, date;
     final Shader neon = new LinearGradient(L + 290, 0, L + 425, 0, new int[]{0xFF4AA3F0, 0xFF9A7CF0, 0xFFE05CE6}, null, Shader.TileMode.CLAMP);   // colours of the logo
     Backdrop back;
@@ -365,17 +358,18 @@ public class Home extends Activity {
       add(1, "Настройки", R.drawable.gear, () -> settings(1));
       rebuild();
     }
-    void audio() { page = AUDIO; audio = 0; band = -1; loadEq(); readSound(); invalidate(); }
+    void audio() { page = AUDIO; audio = Math.max(0, playing); band = -1; level = new int[12]; loadEq(); readSound(); invalidate(); }
     void settings(int t) { page = SET; tab = t; item = 0; inside = true; set = rows(t); refresh(set); focus(); }
     // Equalizer of the preset in focus. The view keeps the levels, the worker thread saves the latest ones.
     void loadEq() {
       final int p = audio;
-      bg.post(() -> { int[] v = new int[5]; try { if (DEF[p] != null) v = eq(p); } catch (Throwable t) { Log.e(TAG, "eq", t); } final int[] q = v; ui.post(() -> { if (p == audio) { level = q; invalidate(); } }); });
+      bg.post(() -> { int[] v = new int[12]; try { v = Sound.eq(Home.this, p); } catch (Throwable t) { Log.e(TAG, "eq", t); } final int[] q = v; ui.post(() -> { if (p == audio) { level = q; invalidate(); } }); });
     }
     final Runnable save = new Runnable() { public void run() {
-      try { eq(audio, level.clone()); Log.i(TAG, "eq " + MODES[audio] + " " + Arrays.toString(level)); } catch (Throwable t) { Log.e(TAG, "eq", t); ui.post(() -> say("Не удалось изменить")); }
+      try { Sound.eq(Home.this, audio, level.clone()); Log.i(TAG, "eq " + Sound.NAMES[audio] + " " + Arrays.toString(level)); } catch (Throwable t) { Log.e(TAG, "eq", t); ui.post(() -> say("Не удалось изменить")); }
     }};
-    void saveEq(int[] v) { level = v; bg.removeCallbacks(save); bg.postDelayed(save, 120); invalidate(); }
+    void saveEq(int[] v) { level = v; bg.removeCallbacks(save); bg.postDelayed(save, 350);   // the amplifier is silent for a moment while it takes new numbers
+       invalidate(); }
     void leave() { if (page == ALL) { apps.clear(); bg.post(Home.this::loadFav); } page = MAIN; set = new ArrayList<>(); }
     /** The logo belongs to the maker of the projector, so it is not in our file: it is read from the stock application of this very projector. */
     Bitmap stockLogo() {
@@ -404,9 +398,9 @@ public class Home extends Activity {
     void say(String s) { say(s, 2500); }
     void say(String s, int ms) { msg = T.t(s); ui.removeCallbacks(hide); ui.postDelayed(hide, ms); invalidate(); }
     void focus() { zoomFrom = SystemClock.uptimeMillis(); invalidate(); }
-    void soundRead() { if (page == AUDIO && band < 0) { for (int i = 0; i < MODE_IDS.length; i++) if (current(i)) audio = i; loadEq(); } invalidate(); }
+    void soundRead() { if (page == AUDIO && band < 0 && playing >= 0) { audio = playing; level = new int[12]; loadEq(); } invalidate(); }
 
-    boolean current(int i) { return Sound.is(Home.this, i, soundMode); }
+    boolean current(int i) { return i == playing; }
 
     // -- layout
 
@@ -426,10 +420,13 @@ public class Home extends Activity {
       });
     }
     void placeAll(int i, RectF o) { float w = rowW(0), x = L + i % COLS * (w + GAP), y = ALL_TOP + (i / COLS - scroll) * (ALL_H + GAP); o.set(x, y, x + w, y + ALL_H); }
-    float chipW(int i) { text.setTypeface(medium); text.setTextSize(31); return text.measureText(T.t(MODES[i])) + 60; }
-    float chipK() { float s = -18; for (int n = 0; n < MODES.length; n++) s += chipW(n) + 18; return Math.min(1, W / s); }   // all presets in one row
-    void placeAudio(int i, RectF o) { float s = chipK(), x = L; for (int n = 0; n < i; n++) x += (chipW(n) + 18) * s; o.set(x, 172, x + chipW(i) * s, 264); }
-    void placeBand(int i, RectF o) { float w = W / 5f; o.set(L + i * w + 8, 330, L + (i + 1) * w - 8, 930); }
+    // The list of presets at the left, the curve of the chosen one at the right.
+    static final float EX = 610, EW = 1214, ETOP = 470, EH = 400; final Path path = new Path(); final float[] py = new float[14], px = new float[14];
+    final Shader rainbow = new LinearGradient(EX, 0, EX + EW, 0, new int[]{0xFF5C8CEB, 0xFF8C68E8, 0xFFE278AA}, null, Shader.TileMode.CLAMP);
+    int hue(float t) { int[] a = {0x5C, 0x8C, 0xEB}, b = {0x8C, 0x68, 0xE8}, c = {0xE2, 0x78, 0xAA}; int r = 0xFF; for (int i = 0; i < 3; i++) { float v = t < .5f ? a[i] + (b[i] - a[i]) * t * 2 : b[i] + (c[i] - b[i]) * (t * 2 - 1); r = r << 8 | Math.round(v); } return r; }
+    void placeAudio(int i, RectF o) { float y = 210 + i / 3 * 280 + i % 3 * 78; o.set(L, y, L + 400, y + 70); }
+    void placeBand(int i, RectF o) { float w = EW / 12; o.set(EX + i * w + 3, 440, EX + (i + 1) * w - 3, 970); }
+    float levelY(float v) { return ETOP + (Sound.TOP - v) * EH / (Sound.TOP - Sound.LOW); }
     void write(Canvas k, String s, float x, float base, float size, int color, Typeface f, float max) {
       s = T.t(s); text.setTypeface(f); text.setTextSize(size); text.setColor(color);
       if (max > 0 && text.measureText(s) > max) s = TextUtils.ellipsize(s, text, max, TextUtils.TruncateAt.END).toString();
@@ -512,23 +509,35 @@ public class Home extends Activity {
     }
     void drawAudio(Canvas k) {
       write(k, "Звук", L, 122, 52, LIGHT, medium, 0);
-      for (int i = 0; i < MODES.length; i++) {
-        placeAudio(i, box); boolean on = i == audio && band < 0, active = current(i);
-        fill.setColor(on ? LIGHT : active ? 0xFF3B3D40 : DARK); k.drawRoundRect(box, 14, 14, fill);
-        write(k, MODES[i], box.left + 30 * chipK(), box.centerY() + 11, 31 * chipK(), on ? INK : LIGHT, medium, 0);
-        if (active) { fill.setColor(on ? INK : LIGHT); k.drawRect(box.left + 30, box.bottom - 14, box.right - 30, box.bottom - 9, fill); }
+      for (int i = 0; i < Sound.N; i++) {
+        placeAudio(i, box); boolean on = i == audio && band < 0, active = current(i); if (i % 3 == 0) write(k, Sound.GROUPS[i / 3], L, box.top - 16, 25, GREY, normal, 0);
+        fill.setColor(on ? LIGHT : active || i == audio ? 0xFF3B3D40 : DARK); k.drawRoundRect(box, 13, 13, fill);
+        if (active) { fill.setColor(on ? INK : LIGHT); tmp.set(L + 12, box.top + 16, L + 18, box.bottom - 16); k.drawRoundRect(tmp, 3, 3, fill); }
+        write(k, Sound.NAMES[i], L + 34, box.centerY() + 11, 30, on ? INK : LIGHT, medium, 350);
       }
-      boolean stock = DEF[audio] == null;
-      for (int i = 0; i < 5; i++) {
-        placeBand(i, box); boolean on = i == band; int ink = on ? INK : stock ? 0xFF5E5C58 : SOFT; float x = box.centerX(), top = box.top + 105, h = 340, y = top + (5 - level[i]) * h / 10;
-        if (on) { fill.setColor(LIGHT); k.drawRoundRect(box, 14, 14, fill); }
-        middle(k, (level[i] > 0 ? "+" : "") + level[i], x, box.top + 66, 46, ink, medium);
-        fill.setColor(on ? 0xFFB9B5AB : 0xFF3B3D40); tmp.set(x - 9, top, x + 9, top + h); k.drawRoundRect(tmp, 9, 9, fill);
-        fill.setColor(ink); tmp.set(x - 9, Math.min(y, top + h / 2), x + 9, Math.max(y, top + h / 2)); k.drawRect(tmp, fill);
-        tmp.set(x - 38, y - 11, x + 38, y + 11); k.drawRoundRect(tmp, 11, 11, fill);
-        String[] s = T.t(BAND[i]).split(", "); middle(k, s[0], x, box.bottom - 84, 30, ink, medium); middle(k, s[1], x, box.bottom - 40, 28, ink, normal);
+      int n = 12; boolean stock = Sound.fixed(audio);
+      fill.setColor(0xC0151617); tmp.set(EX - 70, 178, EX + EW, 408); k.drawRoundRect(tmp, 16, 16, fill);
+      if (band < 0) {
+        write(k, current(audio) ? "Сейчас играет" : "OK: включить", EX - 34, 250, 30, GREY, medium, 0); write(k, Sound.NAMES[audio], EX - 34, 318, 50, LIGHT, medium, 0); write(k, Sound.ABOUT[audio], EX - 34, 370, 29, SOFT, normal, EW);
+      } else {
+        write(k, T.t(Sound.HZ[band]).replaceAll("([кk])", " $1") + T.t(band > 5 ? "Гц" : " Гц"), EX - 34, 262, 34, GREY, medium, 0); write(k, Sound.MEANS[band], EX - 34, 340, 48, LIGHT, medium, 850);
+        right(k, Sound.text(Sound.base(audio, band) + level[band]) + T.t(" дБ"), EX + EW - 40, 336, 80, LIGHT, medium);
+        if (level[band] != 0) right(k, T.t("в пресете ") + Sound.text(Sound.base(audio, band)), EX + EW - 40, 384, 27, GREY, normal);
+        placeBand(band, box); fill.setColor(0x1EF1EEE6); k.drawRoundRect(box, 14, 14, fill);
       }
-      if (msg == null) hint(k, band >= 0 ? "Вверх и вниз: громче или тише.  Удерживать OK: вернуть исходные.  Назад: пресеты" : stock ? "OK: включить.  Заводской звук не меняется" : "OK: включить.  Вниз: настроить полосы");
+      if (stock) { middle(k, "Заводской звук не меняется", EX + EW / 2, 700, 32, GREY, normal); if (msg == null) hint(k, "Вверх и вниз: выбрать.  OK: включить"); return; }
+      for (int v = -12; v <= 12; v += 6) { fill.setColor(v == 0 ? 0x40F1EEE6 : 0x12F1EEE6); k.drawRect(EX, levelY(v) - 1, EX + EW, levelY(v) + 1, fill); right(k, (v > 0 ? "+" : "") + v, EX - 16, levelY(v) + 8, 22, GREY, normal); }
+      float w = EW / n; for (int i = 0; i < n; i++) { px[i + 1] = EX + w * (i + .5f); py[i + 1] = levelY(Sound.base(audio, i) + level[i]); } px[0] = EX; py[0] = py[1]; px[n + 1] = EX + EW; py[n + 1] = py[n];
+      path.rewind(); path.moveTo(px[0], py[0]);
+      for (int i = 0; i <= n; i++) { int a = Math.max(0, i - 1), d = Math.min(n + 1, i + 2); path.cubicTo(px[i] + (px[i + 1] - px[a]) / 6, py[i] + (py[i + 1] - py[a]) / 6, px[i + 1] - (px[d] - px[i]) / 6, py[i + 1] - (py[d] - py[i]) / 6, px[i + 1], py[i + 1]); }
+      line.setShader(rainbow); line.setStrokeWidth(6); k.drawPath(path, line); line.setShader(null); line.setStrokeWidth(8);
+      path.lineTo(EX + EW, levelY(0)); path.lineTo(EX, levelY(0)); path.close(); fill.setShader(rainbow); fill.setAlpha(70); k.drawPath(path, fill); fill.setShader(null); fill.setAlpha(255);
+      for (int i = 0; i < n; i++) {
+        float x = px[i + 1], y = py[i + 1]; boolean on = i == band; int c = on ? LIGHT : hue(i / (n - 1f)); fill.setColor(c);
+        k.drawRect(x - 3, Math.min(y, levelY(0)), x + 3, Math.max(y, levelY(0)), fill); tmp.set(x - (on ? 30 : 22), y - (on ? 11 : 8), x + (on ? 30 : 22), y + (on ? 11 : 8)); k.drawRoundRect(tmp, 11, 11, fill);
+        middle(k, Sound.HZ[i], x, 930, on ? 31 : 27, on ? LIGHT : GREY, medium);
+      }
+      if (msg == null) hint(k, band >= 0 ? "Вверх и вниз: громче или тише.  Удерживать OK: вернуть исходные.  Назад: пресеты" : "Вверх и вниз: выбрать.  OK: включить.  Вправо: настроить полосы");
     }
     void middle(Canvas k, String s, float x, float base, float size, int ink, Typeface f) { s = T.t(s); text.setTypeface(f); text.setTextSize(size); write(k, s, x - text.measureText(s) / 2, base, size, ink, f, 0); }
     void right(Canvas k, String s, float x, float base, float size, int ink, Typeface f) { s = T.t(s); text.setTypeface(f); text.setTextSize(size); write(k, s, x - text.measureText(s), base, size, ink, f, 0); }
@@ -572,7 +581,7 @@ public class Home extends Activity {
       if (corner) { if (spot == 0) clean(); else factory(); } else rows.get(r).get(c).run.run();
     }
     void onHold() {
-      if (page == AUDIO && band >= 0) { saveEq(DEF[audio].clone()); say("Вернул исходные"); }
+      if (page == AUDIO && band >= 0) { saveEq(new int[12]); say("Вернул исходные"); }
       else if (page == ALL && all < apps.size()) {
         String p = apps.get(all).pkg;
         if (fav.remove(p)) say("Убрано с главного экрана");
@@ -602,9 +611,9 @@ public class Home extends Activity {
       if (dx == 0 && dy == 0) return false;
       if (msg != null) { msg = null; ui.removeCallbacks(hide); }
       if (page == AUDIO) {
-        if (band >= 0) { if (dx != 0) band = Math.max(0, Math.min(4, band + dx)); else { int[] v = level.clone(); v[band] = Math.max(-5, Math.min(5, v[band] - dy)); if (v[band] != level[band]) saveEq(v); } }
-        else if (dx != 0) { int n = Math.max(0, Math.min(MODES.length - 1, audio + dx)); if (n != audio) { audio = n; loadEq(); } }
-        else if (dy > 0) { if (DEF[audio] == null) say("Заводской звук не меняется"); else { if (!current(audio)) setSound(audio); band = 0; } }
+        if (band >= 0) { if (dx != 0) band = Math.min(11, band + dx); else { int[] v = level.clone(); v[band] = Math.max(Sound.min(audio, band), Math.min(Sound.max(audio, band), v[band] - dy)); if (v[band] != level[band]) saveEq(v); else say(dy < 0 ? "Выше нельзя: бережём динамики" : "Ниже нельзя", 1500); } }
+        else if (dy != 0) { int n = Math.max(0, Math.min(Sound.N - 1, audio + dy)); if (n != audio) { audio = n; level = new int[12]; loadEq(); } }
+        else if (dx > 0) { if (Sound.fixed(audio)) say("Заводской звук не меняется"); else { if (!current(audio)) setSound(audio); band = 0; } }
       }
       else if (page == SET) {
         if (!inside) { if (dx > 0) { inside = true; item = 0; } else if (dy != 0) { int n = Math.max(0, Math.min(TABS.length - 1, tab + dy)); if (n != tab) { tab = n; item = 0; set = rows(tab); refresh(set); } } }
@@ -645,8 +654,8 @@ public class Home extends Activity {
       if (e.getAction() == MotionEvent.ACTION_DOWN) return true;
       if (e.getAction() != MotionEvent.ACTION_UP) return super.onTouchEvent(e);
       float x = e.getX() * 1920 / getWidth(), y = e.getY() * 1080 / getHeight();
-      if (page == AUDIO) { for (int i = 0; i < MODES.length; i++) { placeAudio(i, box); if (box.contains(x, y)) { audio = i; band = -1; loadEq(); act(); return true; } }
-        for (int i = 0; i < 5 && DEF[audio] != null; i++) { placeBand(i, box); if (box.contains(x, y)) { if (!current(audio)) setSound(audio); band = i; int[] v = level.clone(); v[i] = Math.max(-5, Math.min(5, Math.round(5 - (y - box.top - 105) / 34))); saveEq(v); return true; } } return true; }
+      if (page == AUDIO) { for (int i = 0; i < Sound.N; i++) { placeAudio(i, box); if (box.contains(x, y)) { audio = i; band = -1; level = new int[12]; loadEq(); act(); return true; } }
+        for (int i = 0; i < 12 && !Sound.fixed(audio); i++) { placeBand(i, box); if (box.contains(x, y)) { if (!current(audio)) setSound(audio); band = i; int[] v = level.clone(); v[i] = Math.max(Sound.min(audio, i), Math.min(Sound.max(audio, i), Math.round((levelY(0) - y) * (Sound.TOP - Sound.LOW) / EH - Sound.base(audio, i)))); saveEq(v); return true; } } return true; }
       if (page == SET) {
         for (int i = 0; i < TABS.length; i++) { placeTab(i, box); if (box.contains(x, y)) { settings(i); return true; } }
         for (int i = 0; i < set.size(); i++) { placeRow(i, box); if (box.contains(x, y)) { inside = true; item = i; Row w = set.get(i); if (w.press != null) w.press.run(); else change(w, x > (box.left + box.right) / 2 ? 1 : -1, set); invalidate(); return true; } }

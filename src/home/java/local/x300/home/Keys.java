@@ -37,6 +37,8 @@ public class Keys extends InputMethodService {
   @Override public View onCreateInputView() { return view = new Board(this); }
   // The projector pretends to have a hardware keyboard, so Android would hide this one.
   @Override public boolean onEvaluateInputViewShown() { super.onEvaluateInputViewShown(); return true; }
+  /** A remote over Bluetooth counts as a real keyboard, and then Android ignores the request of an application to open ours. */
+  @Override public boolean onShowInputRequested(int flags, boolean again) { return true; }
   @Override public boolean onEvaluateFullscreenMode() { return false; }
 
   @Override public void onStartInputView(EditorInfo e, boolean again) {
@@ -91,6 +93,10 @@ public class Keys extends InputMethodService {
     else c = (c + dx + count(r)) % count(r);
     view.invalidate();
   }
+  // Search screens made for TV ask for it ("escapeNorth"): Up from the top row goes to the suggestions, which are between the text and the keyboard.
+  private boolean gone;
+  private boolean north() { EditorInfo i = getCurrentInputEditorInfo(); return i != null && i.privateImeOptions != null && i.privateImeOptions.contains("escapeNorth"); }
+  private void out() { gone = true; requestHideSelf(0); ui.postDelayed(new Runnable() { public void run() { if (!isInputViewShown()) sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_DOWN); } }, 250); }
   private static boolean ok(int k) { return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER; }
 
   // The stock HDMI and USB-C player asks "exit?" on Back and then opens the stock home screen by name. That one is off, so the
@@ -114,13 +120,14 @@ public class Keys extends InputMethodService {
     switch (k) {
       case KeyEvent.KEYCODE_DPAD_LEFT: move(-1, 0); return true;
       case KeyEvent.KEYCODE_DPAD_RIGHT: move(1, 0); return true;
-      case KeyEvent.KEYCODE_DPAD_UP: move(0, -1); return true;
+      case KeyEvent.KEYCODE_DPAD_UP: if (r > 0 || !north()) move(0, -1); else if (e.getRepeatCount() == 0) out(); return true;
       case KeyEvent.KEYCODE_DPAD_DOWN: move(0, 1); return true;
     }
     return super.onKeyDown(k, e);
   }
   @Override public boolean onKeyUp(int k, KeyEvent e) {
     if (k == KeyEvent.KEYCODE_BACK && leaving) { leaving = false; return true; }
+    if (k == KeyEvent.KEYCODE_DPAD_UP && gone) { gone = false; return true; }
     if (view == null || !isInputViewShown() || (e.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0) return super.onKeyUp(k, e);
     if (ok(k)) { ui.removeCallbacks(hold); boolean press = down && !held; down = false; if (press) type(code(r, c), false); return true; }
     if (k >= KeyEvent.KEYCODE_DPAD_UP && k <= KeyEvent.KEYCODE_DPAD_RIGHT) return true;
@@ -148,7 +155,7 @@ public class Keys extends InputMethodService {
         k.drawText(T.t(s), box.centerX(), box.centerY() + (y == 4 ? 11 : 15), text);
       }
       text.setTextSize(24); text.setColor(0xFFB9BBB8);
-      k.drawText(T.t("OK: ввести.  Удерживать OK: заглавная буква, на «Стереть» удалить всё.  Назад: закрыть"), 960, TOP + 5 * H + 4 * GAP + 38, text);
+      k.drawText(T.t(north() ? "OK: ввести.  Удерживать OK: заглавная буква.  Вверх с цифр: к подсказкам.  Назад: закрыть" : "OK: ввести.  Удерживать OK: заглавная буква, на «Стереть» удалить всё.  Назад: закрыть"), 960, TOP + 5 * H + 4 * GAP + 38, text);
     }
     @Override public boolean onTouchEvent(MotionEvent e) {
       if (e.getAction() != MotionEvent.ACTION_UP) return true;

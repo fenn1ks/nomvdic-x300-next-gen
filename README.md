@@ -17,7 +17,7 @@ A new interface for the **NOMVDIC X300** projector (Android 6): faster, tidier a
 - **iPhone and Android screens on the wall.** The factory receiver no longer works properly; ours does.
 - **A fast home screen** with your favourite apps, inputs, files and settings.
 - **Settings without leaving the film.** Press Settings and a panel slides in at the side.
-- **Better sound.** Eight presets, five of them ours, with a simple equalizer.
+- **Better sound.** Six presets of our own for music and films, and a twelve-band equalizer.
 - **A remote you don’t have to aim**, once it is paired over Bluetooth.
 - **An on-screen keyboard made for the remote**: just arrows and OK.
 - **Films straight from your computer**, from a shared Windows folder.
@@ -60,7 +60,7 @@ We tested the factory interface and ours on the same projector, five times each.
 |---|---|---|
 | Choppy frames when you move around the menu | 93% | 5% |
 | Processor load when idle (one core) | about 40% | about 0.2% |
-| Memory used by the home screen | 28 MB | 13 MB |
+| Memory used by the home screen | 28 MB | 15 MB |
 | Extra memory from compression* | none | about 50 MB |
 | Free memory while no phone is connected** | about 480 MB | about 530 MB |
 | Time to go back to the home screen | 86 ms | 77 ms |
@@ -72,7 +72,7 @@ We tested the factory interface and ours on the same projector, five times each.
 ## Good to know from day one
 
 - **Pair the remote over Bluetooth.** It is easy to miss: out of the box the remote uses infrared, so you have to aim it. Pair it once in Settings → Power, remote → Connect remote over Bluetooth.
-- **Try the sound presets.** Movie +, Music +, Clear, Punch and Rich are ours. Each has five sliders (100, 500, 1500, 5000 and 10000 Hz); the factory menu has them only in User mode. The factory presets are still there to compare.
+- **Try the sound presets.** “Rich, bass +” is already on and suits most music. For films choose Films or “Films, rich”. Each of our presets has twelve bands you can move. The factory presets are still there to compare.
 - **The keyboard opens by itself** in most apps. Hold a key for a capital letter, hold delete to clear everything. Apps with their own keyboard, such as YouTube, keep using it.
 
 ## All features
@@ -95,8 +95,8 @@ We tested the factory interface and ours on the same projector, five times each.
 
 **Sound**
 
-- Eight presets: Movie +, Music +, Clear, Punch, Rich, two factory ones and your own
-- A five-band equalizer with sliders in each of our presets
+- Nine presets: “Rich, bass +”, Rich and Music + for music, Films, “Films, rich” and Movie + for films, your own, and two factory ones
+- A twelve-band equalizer, 80 Hz to 12.5 kHz, in every preset except the factory ones. It works right in the amplifier
 - Tuned with microphone measurements and by ear
 - Use the projector as a Bluetooth speaker for your phone, with the screen off
 - Choose the volume the projector starts with, and turn the start-up sound on or off
@@ -137,8 +137,8 @@ We looked at how the amplifier in the projector is set up and measured the sound
 | Voice clarity, 1.6–2.5 kHz | −8…−9 dB |
 | Highs above 8 kHz | about −9 dB |
 
-- **What works now:** five presets that make the sound clearer and more balanced. Pick one and adjust it if you like.
-- **What’s next:** a twelve-band equalizer that works right in the amplifier, plus new presets. The first tests went well, but it’s not in the download yet.
+- **What we changed:** our presets take away the extra boom and bring voices and details back. When we measured the first versions with a microphone, the sound at 8 kHz rose by about 6 dB and at 10 kHz by about 13 dB, with no more distortion than before.
+- **How we chose:** we measured with a microphone, then listened to music of different styles, film dialogue, battles and a trailer, and kept only what sounded better.
 - **What we leave alone:** the factory protection for the speakers. And no miracles: small speakers are always quieter at the very top.
 
 How to change the background, update applications and use the developer section: **[user guide](docs/GUIDE.md)**.

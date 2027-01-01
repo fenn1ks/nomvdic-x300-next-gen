@@ -18,7 +18,6 @@ final class QuickMenu extends View {
   // The column of icons at the right edge. From HDMI on: the same buttons as on the main screen, OK opens them at once.
   private static final String[] TABS = {"Звук", "Картинка", "Память", "Ещё", "HDMI", "USB-C", "USB-флешка", "Файлы", "Повтор экрана", "Wi-Fi", "Bluetooth", "Настройки"};
   private static final int[] ICONS = {R.drawable.snd, R.drawable.pic, R.drawable.clean, R.drawable.more, R.drawable.hdmi, R.drawable.usbc, R.drawable.usb, R.drawable.dir, R.drawable.mirror, R.drawable.wifi, R.drawable.bt, R.drawable.gear};
-  private static final String[] BANDS = {"Бас", "Низкие", "Голос", "Чёткость", "Верхние"};
   private static QuickMenu open;
   private static final Intent MIRROR = new Intent().setClassName("local.x300.screen", "local.x300.screen.Cast"); private final boolean cast; private volatile boolean tune;   // the receiver of phone screens is installed
 
@@ -36,7 +35,7 @@ final class QuickMenu extends View {
   private final Handler ui = new Handler(Looper.getMainLooper()); private final HandlerThread worker = new HandlerThread("quick"); private Handler bg;
   private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG); private final TextPaint text = new TextPaint(Paint.ANTI_ALIAS_FLAG); private final RectF box = new RectF(), tmp = new RectF();
   private final Bitmap[] icon = new Bitmap[ICONS.length]; private final Paint pic = new Paint(Paint.FILTER_BITMAP_FLAG); private final PorterDuffColorFilter dark = new PorterDuffColorFilter(Home.INK, PorterDuff.Mode.SRC_IN);
-  private volatile int tab; private int item = -1, pending, preset = -1; private List<Row> rows = new ArrayList<>(); private String note = ""; private boolean down;   // item -1 = the icons have the focus
+  private volatile int tab; private int item = -1, pending; private List<Row> rows = new ArrayList<>(); private String note = ""; private boolean down;   // item -1 = the icons have the focus
   private final Runnable timeout = this::close;
   private final BroadcastReceiver away = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { close(); } };   // Home button and others
 
@@ -49,7 +48,7 @@ final class QuickMenu extends View {
   }
   private void close() {
     if (open == this) open = null; removeCallbacks(timeout); if (!isAttachedToWindow()) return;
-    try { getContext().unregisterReceiver(away); } catch (IllegalArgumentException x) { /* closed already */ } wm().removeView(this); worker.quitSafely();
+    try { getContext().unregisterReceiver(away); } catch (IllegalArgumentException x) { /* closed already */ } wm().removeView(this); if (bg != null) bg.post(Running::tidy); worker.quitSafely();
   }
   private void wait_() { removeCallbacks(timeout); postDelayed(timeout, tab == MEMORY ? 30000 : 15000); }
 
@@ -69,11 +68,12 @@ final class QuickMenu extends View {
   private List<Row> build(int t) throws Exception {
     final Context c = getContext(); List<Row> l = new ArrayList<>();
     if (t == SOUND) {
-      final int now = Sound.current(c); preset = now;
-      for (int i = 0; i < Home.MODES.length; i++) { final int n = i; Row r = new Row(Home.MODES[i]); r.mark = i == now; r.press = () -> work(() -> Sound.set(c, n), true); l.add(r); }
-      if (now >= 0 && Home.DEF[now] != null) for (int i = 0; i < 5; i++) {
-        final int k = i; l.add(bar(BANDS[i], -5, 5, () -> Sound.eq(c, now)[k], v -> { int[] e = Sound.eq(c, now); e[k] = v; Sound.eq(c, now, e); }));
+      final int now = Sound.current(c, Sound.mode(c)); final boolean old = !Sound.ready(c);
+      for (int i = 0; i < Sound.N; i++) { if (old && !Sound.fixed(i)) continue; final int n = i; Row r = new Row(Sound.NAMES[i]); r.mark = i == now; r.press = () -> work(() -> Sound.set(c, n), true); l.add(r); }
+      if (now >= 0 && !old && !Sound.fixed(now)) for (int i = 0; i < 4; i++) {
+        final int z = i; Row r = new Row(Sound.ZONES[i]); r.bar = true; r.min = -6; r.max = 5; r.read = () -> String.valueOf(Sound.zone(Sound.eq(c, now), z)); r.change = d -> Sound.eq(c, now, Sound.zone(now, Sound.eq(c, now), z, d)); l.add(r);
       }
+
     } else if (t == PICTURE) {
       l.add(list("Режим", new String[]{"Яркий", "Стандартный", "Мягкий", "Пользователь"}, () -> Hw.call(Hw.picture(), "getPictureMode"), v -> Hw.call(Hw.picture(), "setPictureMode", v)));
       l.add(pic("Яркость", 0)); l.add(pic("Контраст", 1)); l.add(pic("Насыщенность", 2)); l.add(pic("Резкость", 3));
@@ -210,7 +210,7 @@ final class QuickMenu extends View {
   // ---- drawing, for a 1920x1080 screen
 
   private static final int X = 1060, W = 700;
-  private void place(int i) { if (i < 0) { int n = -1 - i, step = cast ? 80 : 87; if (!cast && n >= CAST) { if (n == CAST) { box.setEmpty(); return; } n--; } float y = 54 + n * step + (n < HDMI ? 0 : 15); box.set(X + W + 30, y, X + W + 114, y + step - 7); } else { int step = rows.size() > 12 ? 60 : rows.size() > 11 ? 66 : rows.size() > 10 ? 71 : 78; float y = 154 + i * step; box.set(X + 20, y, X + W - 20, y + step - 6); } }
+  private void place(int i) { if (i < 0) { int n = -1 - i, step = cast ? 80 : 87; if (!cast && n >= CAST) { if (n == CAST) { box.setEmpty(); return; } n--; } float y = 54 + n * step + (n < HDMI ? 0 : 15); box.set(X + W + 30, y, X + W + 114, y + step - 7); } else { int step = rows.size() > 13 ? 56 : rows.size() > 12 ? 60 : rows.size() > 11 ? 66 : rows.size() > 10 ? 71 : 78; float y = 154 + i * step; box.set(X + 20, y, X + W - 20, y + step - 6); } }
   private void write(Canvas k, String s, float x, float y, float size, int color, float max) {
     s = T.t(s); text.setTextSize(size); text.setColor(color); if (max > 0) s = TextUtils.ellipsize(s, text, max, TextUtils.TruncateAt.END).toString(); k.drawText(s, x, y, text);
   }
@@ -230,7 +230,7 @@ final class QuickMenu extends View {
       Row r = rows.get(i); place(i); boolean on = i == item; int ink = on ? Home.INK : Home.LIGHT; float y = box.centerY(), right = box.right - 28;
       if (on || r.mark) { fill.setColor(on ? Home.LIGHT : 0xFF26282B); k.drawRoundRect(box, 14, 14, fill); }
       if (r.bar) {
-        int v = Hw.num(r.value, r.min), zero = Math.max(0, r.min); float a = box.left + 290, b = right - 82, u = (b - a) / (r.max - r.min), p = a + (v - r.min) * u, z = r.min < 0 ? (a + b) / 2 : a + (zero - r.min) * u;
+        int v = Hw.num(r.value, r.min), zero = Math.max(0, r.min); float a = box.left + 290, b = right - 82, u = (b - a) / (r.max - r.min), p = a + (v - r.min) * u, z = a + (zero - r.min) * u;
         write(k, r.name, box.left + 28, y + 11, 31, ink, 250);
         fill.setColor(on ? 0xFFB9B5AB : 0xFF4A4C4F); tmp.set(a, y - 5, b, y + 5); k.drawRoundRect(tmp, 5, 5, fill);
         fill.setColor(ink); k.drawRect(Math.min(p, z), y - 5, Math.max(p, z), y + 5, fill); k.drawCircle(p, y, 13, fill);
